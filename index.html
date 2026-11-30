@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v1.6.0</title>
+  <title>Mis Cuentas & Préstamos v1.7.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -409,7 +409,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v1.6.0 · Escáner Masivo</span>
+        <span class="badge">v1.7.0 · Escáner Masivo</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -417,6 +417,7 @@
           <input type="checkbox" id="verTodoHistorial" onchange="renderTodo()" />
           Todo el historial
         </label>
+        <button onclick="cargarDatosBD()">Sincronizar</button>
         <button onclick="alternarTema()">Tema</button>
         <button onclick="cerrarSesion()">Salir</button>
       </div>
@@ -601,6 +602,9 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const INTEGRANTES = ["César", "Javier", "Menita", "Mario"];
+    const PERSONA_ID_MAP = { 1: "César", 2: "Javier", 3: "Menita", 4: "Mario" };
+    const PERSONA_NOMBRE_A_ID = { "César": 1, "Javier": 2, "Menita": 3, "Mario": 4 };
+
     let state = {
       boletas: [],
       prestamos: [],
@@ -612,6 +616,8 @@
       },
       scanItems: []
     };
+
+    let realtimeChannel = null;
 
     (function initDefaults() {
       const hoy = new Date();
@@ -641,12 +647,67 @@
       return "$" + Math.round(Number(valor || 0)).toLocaleString("es-CL");
     }
 
-    function obtenerFechaRegistro(item) {
-      return item?.fecha || item?.fecha_vencimiento || item?.vencimiento || item?.created_at || "";
+    function fechaBoleta(b) {
+      return b?.fecha || b?.fecha_vencimiento || b?.periodo_mes || b?.creado_en || "";
     }
 
-    function ordenarPorFechaDesc(lista) {
-      return [...(lista || [])].sort((a, b) => String(obtenerFechaRegistro(b)).localeCompare(String(obtenerFechaRegistro(a))));
+    function montoBoleta(b) {
+      return Number(b?.monto_total ?? b?.monto ?? b?.monto_fijo_cesar ?? 0);
+    }
+
+    function conceptoBoleta(b) {
+      return b?.concepto || b?.servicio || b?.alias_referencia || "Sin concepto";
+    }
+
+    function responsableBoleta(b) {
+      const raw = b?.tipo_reparto || b?.pagado_por || "Compartida";
+      const low = String(raw).toLowerCase();
+      if (low === "compartida" || low === "dividida" || low === "hogar" || low === "igual") return "Compartida";
+      return raw;
+    }
+
+    function estadoBoleta(b) {
+      return String(b?.estado || b?.estado_boleta || "pendiente").toLowerCase();
+    }
+
+    function fechaPrestamo(p) {
+      return p?.fecha_entrega || p?.fecha_cobro || p?.periodo_mes || p?.creado_en || "";
+    }
+
+    function montoPrestamo(p) {
+      return Number(p?.monto_total_cobrar || p?.monto_original || p?.monto || 0);
+    }
+
+    function nombrePersonaPrestamo(p) {
+      if (p?.persona) return p.persona;
+      if (p?.persona_id != null && PERSONA_ID_MAP[Number(p.persona_id)]) {
+        return PERSONA_ID_MAP[Number(p.persona_id)];
+      }
+      return p?.persona_id != null ? `Persona #${p.persona_id}` : "Sin persona";
+    }
+
+    function detallePrestamo(p) {
+      return p?.concepto || p?.nota_cobro || p?.notas || "-";
+    }
+
+    function ordenarDesc(lista, fnFecha) {
+      return [...(lista || [])].sort((a, b) => String(fnFecha(b)).localeCompare(String(fnFecha(a))));
+    }
+
+    function suscribirCambiosTiempoReal() {
+      if (realtimeChannel || typeof db.channel !== "function") return;
+      realtimeChannel = db
+        .channel("mis-cuentas-v170-sync")
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => {
+          cargarDatosBD();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos" }, () => {
+          cargarDatosBD();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_config" }, () => {
+          cargarConfiguracionInicial();
+        })
+        .subscribe();
     }
 
     async function cargarConfiguracionInicial() {
@@ -676,6 +737,7 @@
         sessionStorage.setItem("cuentas_auth", "1");
         document.getElementById("loginView").style.display = "none";
         document.getElementById("appView").style.display = "block";
+        suscribirCambiosTiempoReal();
         await cargarDatosBD();
       } else {
         document.getElementById("loginError").style.display = "block";
@@ -691,11 +753,14 @@
       location.reload();
     }
 
-    function alternarTema() {
+    async function alternarTema() {
       const actual = document.documentElement.getAttribute("data-theme");
       const nuevo = actual === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", nuevo);
       state.config.tema = nuevo;
+      await db
+        .from("mis_cuentas_config")
+        .upsert([{ id: 1, tema: nuevo, actualizado_en: new Date().toISOString() }]);
     }
 
     function cambiarTab(btn) {
@@ -713,22 +778,25 @@
       ]);
 
       if (resBoletas.error) mostrarError("Error cargando cuentas: " + resBoletas.error.message);
-      else state.boletas = ordenarPorFechaDesc(resBoletas.data || []);
+      else state.boletas = ordenarDesc(resBoletas.data || [], fechaBoleta);
 
       if (resPrestamos.error) mostrarError("Error cargando préstamos: " + resPrestamos.error.message);
-      else state.prestamos = ordenarPorFechaDesc(resPrestamos.data || []);
+      else state.prestamos = ordenarDesc(resPrestamos.data || [], fechaPrestamo);
 
       if (resConfig.data) {
         state.config = { ...state.config, ...resConfig.data };
         document.getElementById("geminiKeyInput").value = state.config.gemini_api_key || "";
+        if (state.config.tema) {
+          document.documentElement.setAttribute("data-theme", state.config.tema);
+        }
       }
 
       const chkTodo = document.getElementById("verTodoHistorial");
       const mes = document.getElementById("filtroMes").value;
       if (chkTodo && !chkTodo.checked && mes) {
         const hayDelMes =
-          state.boletas.some(b => String(obtenerFechaRegistro(b)).startsWith(mes)) ||
-          state.prestamos.some(p => String(obtenerFechaRegistro(p)).startsWith(mes));
+          state.boletas.some(b => String(fechaBoleta(b)).startsWith(mes)) ||
+          state.prestamos.some(p => String(fechaPrestamo(p)).startsWith(mes));
         if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0)) {
           chkTodo.checked = true;
         }
@@ -737,12 +805,12 @@
       renderTodo();
     }
 
-    function filtrarPorPeriodo(lista) {
+    function filtrarPorPeriodo(lista, fnFecha) {
       const verTodo = document.getElementById("verTodoHistorial").checked;
       const mes = document.getElementById("filtroMes").value;
       document.getElementById("badgePeriodo").textContent = verTodo ? "Todo el historial" : mes;
       if (verTodo || !mes) return lista;
-      return lista.filter(item => String(obtenerFechaRegistro(item)).startsWith(mes));
+      return lista.filter(item => String(fnFecha(item)).startsWith(mes));
     }
 
     function renderTodo() {
@@ -751,22 +819,22 @@
     }
 
     function renderResumenYCartola() {
-      const boletasFiltradas = filtrarPorPeriodo(state.boletas);
-      const prestamosFiltrados = filtrarPorPeriodo(state.prestamos);
+      const boletasFiltradas = filtrarPorPeriodo(state.boletas, fechaBoleta);
+      const prestamosFiltrados = filtrarPorPeriodo(state.prestamos, fechaPrestamo);
 
-      const pendientes = boletasFiltradas.filter(b => (b.estado || "pendiente").toLowerCase() !== "pagada");
-      const compartidas = pendientes.filter(b => (b.responsable || "Compartida") === "Compartida");
-      const totalCompartido = compartidas.reduce((acc, b) => acc + Number(b.monto || 0), 0);
+      const pendientes = boletasFiltradas.filter(b => estadoBoleta(b) !== "pagada");
+      const compartidas = pendientes.filter(b => responsableBoleta(b) === "Compartida");
+      const totalCompartido = compartidas.reduce((acc, b) => acc + montoBoleta(b), 0);
       const cuotaCompartida = totalCompartido / INTEGRANTES.length;
 
       const contResumen = document.getElementById("resumenPersonas");
       contResumen.innerHTML = "";
 
       INTEGRANTES.forEach(persona => {
-        const propias = pendientes.filter(b => b.responsable === persona);
-        const totalPropias = propias.reduce((acc, b) => acc + Number(b.monto || 0), 0);
-        const prestamosActivos = prestamosFiltrados.filter(p => p.persona === persona && (p.estado || "pendiente").toLowerCase() !== "pagado");
-        const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + Number(p.monto || 0), 0);
+        const propias = pendientes.filter(b => responsableBoleta(b) === persona);
+        const totalPropias = propias.reduce((acc, b) => acc + montoBoleta(b), 0);
+        const prestamosActivos = prestamosFiltrados.filter(p => nombrePersonaPrestamo(p) === persona && String(p.estado || "pendiente").toLowerCase() !== "pagado" && String(p.estado || "pendiente").toLowerCase() !== "saldado");
+        const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + montoPrestamo(p), 0);
 
         const totalPersona = cuotaCompartida + totalPropias + totalPrestamos;
         const cantItems = compartidas.length + propias.length;
@@ -799,14 +867,15 @@
       }
 
       boletasFiltradas.forEach(b => {
-        const pagada = (b.estado || "pendiente").toLowerCase() === "pagada";
-        const fechaMostrar = obtenerFechaRegistro(b);
+        const est = estadoBoleta(b);
+        const pagada = est === "pagada";
+        const fechaMostrar = fechaBoleta(b);
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${b.concepto || b.servicio || "Sin concepto"}</td>
-          <td>${b.responsable || "Compartida"}</td>
+          <td>${conceptoBoleta(b)}</td>
+          <td>${responsableBoleta(b)}</td>
           <td>${fechaMostrar ? String(fechaMostrar).slice(0, 10) : "-"}</td>
-          <td>${formatoCLP(b.monto)}</td>
+          <td>${formatoCLP(montoBoleta(b))}</td>
           <td><span class="status-pill ${pagada ? "status-pagada" : "status-pendiente"}">${pagada ? "Pagada" : "Pendiente"}</span></td>
           <td style="display:flex;gap:6px;">
             <button class="btn-sm" onclick="alternarEstadoBoleta(${b.id}, '${pagada ? "pendiente" : "pagada"}')">${pagada ? "Reabrir" : "Pagar"}</button>
@@ -835,12 +904,16 @@
         return;
       }
 
+      const periodoMes = `${fecha.slice(0, 7)}-01`;
       const { error } = await db.from("mis_cuentas_boletas").insert([{
         concepto,
-        monto,
+        servicio: concepto,
+        monto_total: monto,
         fecha,
-        responsable,
-        estado: "pendiente"
+        periodo_mes: periodoMes,
+        tipo_reparto: responsable,
+        estado: "pendiente",
+        estado_boleta: "pendiente"
       }]);
 
       if (error) {
@@ -855,7 +928,10 @@
     }
 
     async function alternarEstadoBoleta(id, nuevoEstado) {
-      const { error } = await db.from("mis_cuentas_boletas").update({ estado: nuevoEstado }).eq("id", id);
+      const { error } = await db
+        .from("mis_cuentas_boletas")
+        .update({ estado: nuevoEstado, estado_boleta: nuevoEstado })
+        .eq("id", id);
       if (error) mostrarError("Error actualizando estado: " + error.message);
       else await cargarDatosBD();
     }
@@ -868,7 +944,7 @@
     }
 
     function renderPrestamos() {
-      const lista = filtrarPorPeriodo(state.prestamos);
+      const lista = filtrarPorPeriodo(state.prestamos, fechaPrestamo);
       const tbody = document.getElementById("tablaPrestamosBody");
       tbody.innerHTML = "";
 
@@ -878,14 +954,15 @@
       }
 
       lista.forEach(p => {
-        const pagado = (p.estado || "pendiente").toLowerCase() === "pagado";
-        const fechaMostrar = obtenerFechaRegistro(p);
+        const est = String(p.estado || "pendiente").toLowerCase();
+        const pagado = est === "pagado" || est === "saldado";
+        const fechaMostrar = fechaPrestamo(p);
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${p.persona}</td>
-          <td>${p.detalle || "-"}</td>
+          <td>${nombrePersonaPrestamo(p)}</td>
+          <td>${detallePrestamo(p)}</td>
           <td>${fechaMostrar ? String(fechaMostrar).slice(0, 10) : "-"}</td>
-          <td>${formatoCLP(p.monto)}</td>
+          <td>${formatoCLP(montoPrestamo(p))}</td>
           <td><span class="status-pill ${pagado ? "status-pagada" : "status-pendiente"}">${pagado ? "Saldado" : "Activo"}</span></td>
           <td style="display:flex;gap:6px;">
             <button class="btn-sm" onclick="alternarEstadoPrestamo(${p.id}, '${pagado ? "pendiente" : "pagado"}')">${pagado ? "Reactivar" : "Saldar"}</button>
@@ -907,11 +984,15 @@
         return;
       }
 
+      const personaId = PERSONA_NOMBRE_A_ID[persona] || 1;
+      const periodoMes = `${fecha.slice(0, 7)}-01`;
       const { error } = await db.from("mis_cuentas_prestamos").insert([{
-        persona,
-        detalle,
-        monto,
-        fecha,
+        persona_id: personaId,
+        concepto: detalle,
+        monto_original: monto,
+        monto_total_cobrar: monto,
+        fecha_entrega: fecha,
+        periodo_mes: periodoMes,
         estado: "pendiente"
       }]);
 
@@ -1075,7 +1156,16 @@ Reglas:
           const fecha = document.getElementById(`scanFec_${idx}`).value;
           const responsable = document.getElementById(`scanRes_${idx}`).value;
           if (concepto && monto > 0) {
-            lote.push({ concepto, monto, fecha, responsable, estado: "pendiente" });
+            lote.push({
+              concepto,
+              servicio: concepto,
+              monto_total: monto,
+              fecha,
+              periodo_mes: fecha ? `${fecha.slice(0, 7)}-01` : null,
+              tipo_reparto: responsable,
+              estado: "pendiente",
+              estado_boleta: "pendiente"
+            });
           }
         }
       });
@@ -1108,9 +1198,10 @@ Reglas:
       if (sessionStorage.getItem("cuentas_auth") === "1") {
         document.getElementById("loginView").style.display = "none";
         document.getElementById("appView").style.display = "block";
+        suscribirCambiosTiempoReal();
         await cargarDatosBD();
       }
     })();
   </script>
 </body>
-</html>
+</html> >ssssssssssssssssssddddd
