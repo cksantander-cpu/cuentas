@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v1.5.2</title>
+  <title>Mis Cuentas & Préstamos v1.6.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -49,7 +49,6 @@
       overflow-x: hidden;
     }
 
-    /* Marca de agua sutil en el fondo */
     body::before {
       content: "";
       position: fixed;
@@ -69,7 +68,6 @@
       z-index: 1;
     }
 
-    /* Pantalla de Login */
     .login-wrapper {
       min-height: 100vh;
       display: flex;
@@ -117,7 +115,6 @@
       color: var(--text-muted);
     }
 
-    /* Header */
     header {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
@@ -205,7 +202,6 @@
       font-size: 0.8rem;
     }
 
-    /* Tabs */
     nav.tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -395,7 +391,6 @@
 </head>
 <body>
 
-  <!-- VISTA LOGIN -->
   <div id="loginView" class="login-wrapper">
     <div class="login-card">
       <img src="logo.png" alt="Logo Mis Cuentas" class="login-logo-subtle" onerror="this.style.display='none'" />
@@ -409,13 +404,12 @@
     </div>
   </div>
 
-  <!-- VISTA PRINCIPAL -->
   <div id="appView" class="app-layer" style="display:none;">
     <header>
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v1.5.2 · Escáner Masivo</span>
+        <span class="badge">v1.6.0 · Escáner Masivo</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -439,7 +433,6 @@
       <div id="globalError" class="alert-error"></div>
       <div id="globalOk" class="alert-ok"></div>
 
-      <!-- TAB 1: CARTOLA -->
       <section id="tabCartola" class="section active">
         <div class="card">
           <h3>
@@ -469,7 +462,6 @@
         </div>
       </section>
 
-      <!-- TAB 2: CUENTAS + ESCÁNER MASIVO -->
       <section id="tabCuentas" class="section">
         <div class="card">
           <h3>Escáner Inteligente Masivo con Gemini IA</h3>
@@ -534,7 +526,6 @@
         </div>
       </section>
 
-      <!-- TAB 3: PRÉSTAMOS -->
       <section id="tabPrestamos" class="section">
         <div class="card">
           <h3>Registrar Préstamo o Adelanto</h3>
@@ -584,7 +575,6 @@
         </div>
       </section>
 
-      <!-- TAB 4: CONFIG -->
       <section id="tabConfig" class="section">
         <div class="card">
           <h3>Configuración de Gemini IA & Sistema</h3>
@@ -651,6 +641,14 @@
       return "$" + Math.round(Number(valor || 0)).toLocaleString("es-CL");
     }
 
+    function obtenerFechaRegistro(item) {
+      return item?.fecha || item?.fecha_vencimiento || item?.vencimiento || item?.created_at || "";
+    }
+
+    function ordenarPorFechaDesc(lista) {
+      return [...(lista || [])].sort((a, b) => String(obtenerFechaRegistro(b)).localeCompare(String(obtenerFechaRegistro(a))));
+    }
+
     async function cargarConfiguracionInicial() {
       const { data, error } = await db
         .from("mis_cuentas_config")
@@ -709,20 +707,31 @@
 
     async function cargarDatosBD() {
       const [resBoletas, resPrestamos, resConfig] = await Promise.all([
-        db.from("mis_cuentas_boletas").select("*").order("fecha", { ascending: false }),
-        db.from("mis_cuentas_prestamos").select("*").order("fecha", { ascending: false }),
+        db.from("mis_cuentas_boletas").select("*"),
+        db.from("mis_cuentas_prestamos").select("*"),
         db.from("mis_cuentas_config").select("*").eq("id", 1).maybeSingle()
       ]);
 
       if (resBoletas.error) mostrarError("Error cargando cuentas: " + resBoletas.error.message);
-      else state.boletas = resBoletas.data || [];
+      else state.boletas = ordenarPorFechaDesc(resBoletas.data || []);
 
       if (resPrestamos.error) mostrarError("Error cargando préstamos: " + resPrestamos.error.message);
-      else state.prestamos = resPrestamos.data || [];
+      else state.prestamos = ordenarPorFechaDesc(resPrestamos.data || []);
 
       if (resConfig.data) {
         state.config = { ...state.config, ...resConfig.data };
         document.getElementById("geminiKeyInput").value = state.config.gemini_api_key || "";
+      }
+
+      const chkTodo = document.getElementById("verTodoHistorial");
+      const mes = document.getElementById("filtroMes").value;
+      if (chkTodo && !chkTodo.checked && mes) {
+        const hayDelMes =
+          state.boletas.some(b => String(obtenerFechaRegistro(b)).startsWith(mes)) ||
+          state.prestamos.some(p => String(obtenerFechaRegistro(p)).startsWith(mes));
+        if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0)) {
+          chkTodo.checked = true;
+        }
       }
 
       renderTodo();
@@ -733,7 +742,7 @@
       const mes = document.getElementById("filtroMes").value;
       document.getElementById("badgePeriodo").textContent = verTodo ? "Todo el historial" : mes;
       if (verTodo || !mes) return lista;
-      return lista.filter(item => String(item.fecha || "").startsWith(mes));
+      return lista.filter(item => String(obtenerFechaRegistro(item)).startsWith(mes));
     }
 
     function renderTodo() {
@@ -791,11 +800,12 @@
 
       boletasFiltradas.forEach(b => {
         const pagada = (b.estado || "pendiente").toLowerCase() === "pagada";
+        const fechaMostrar = obtenerFechaRegistro(b);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${b.concepto || b.servicio || "Sin concepto"}</td>
           <td>${b.responsable || "Compartida"}</td>
-          <td>${b.fecha || "-"}</td>
+          <td>${fechaMostrar ? String(fechaMostrar).slice(0, 10) : "-"}</td>
           <td>${formatoCLP(b.monto)}</td>
           <td><span class="status-pill ${pagada ? "status-pagada" : "status-pendiente"}">${pagada ? "Pagada" : "Pendiente"}</span></td>
           <td style="display:flex;gap:6px;">
@@ -869,11 +879,12 @@
 
       lista.forEach(p => {
         const pagado = (p.estado || "pendiente").toLowerCase() === "pagado";
+        const fechaMostrar = obtenerFechaRegistro(p);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${p.persona}</td>
           <td>${p.detalle || "-"}</td>
-          <td>${p.fecha || "-"}</td>
+          <td>${fechaMostrar ? String(fechaMostrar).slice(0, 10) : "-"}</td>
           <td>${formatoCLP(p.monto)}</td>
           <td><span class="status-pill ${pagado ? "status-pagada" : "status-pendiente"}">${pagado ? "Saldado" : "Activo"}</span></td>
           <td style="display:flex;gap:6px;">
