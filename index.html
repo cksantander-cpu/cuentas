@@ -1,34 +1,121 @@
 <!DOCTYPE html>
-<html lang="es-CL">
+<html lang="es-CL" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v0.1</title>
+  <title>Mis Cuentas & Préstamos v1.1</title>
+  <link id="faviconLink" rel="icon" type="image/png" href="./logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+    :root, [data-theme="dark"] {
+      --bg: #07130d;
+      --bg-elevated: #0b1d14;
+      --card: rgba(16, 37, 26, 0.90);
+      --card-2: #163324;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --muted-soft: #94b8a6;
       --primary: #10b981;
-      --primary-dark: #059669;
+      --primary-hover: #059669;
+      --primary-text: #022c22;
       --danger: #ef4444;
       --warn: #f59e0b;
-      --info: #38bdf8;
-      --border: #334155;
+      --info: #34d399;
+      --border: #1e4632;
+      --watermark-opacity: 0.08;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
+
+    [data-theme="light"] {
+      --bg: #ecfdf5;
+      --bg-elevated: #d1fae5;
+      --card: rgba(255, 255, 255, 0.92);
+      --card-2: #dcfce7;
+      --text: #064e3b;
+      --muted: #047857;
+      --muted-soft: #3b6e5c;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-text: #ffffff;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --info: #0d9488;
+      --border: #a7f3d0;
+      --watermark-opacity: 0.09;
+      --shadow: 0 8px 20px rgba(6, 78, 59, 0.10);
+    }
+
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
     body {
       margin: 0;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 80px;
+      padding-bottom: 85px;
+      min-height: 100vh;
+      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
+
+    /* Fondo con el logo agobiado como marca de agua centrada */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: var(--logo-bg, url('./logo.png'));
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: min(440px, 78vw);
+      opacity: var(--watermark-opacity);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header, nav.tabs, .container, #loginOverlay {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Pantalla de Login */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .login-logo {
+      width: 128px;
+      height: 128px;
+      object-fit: cover;
+      border-radius: 24px;
+      border: 3px solid var(--primary);
+      margin-bottom: 12px;
+      background: #182330;
+    }
+    .login-box h1 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
     header {
-      background: #020617;
-      padding: 14px 16px;
+      background: var(--bg-elevated);
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -39,59 +126,93 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    header h1 { margin: 0; font-size: 1.05rem; color: var(--primary); }
-    .mes-box { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #182330;
+    }
+    header h1 { margin: 0; font-size: 1.02rem; color: var(--primary); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     input, select, textarea, button {
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       padding: 9px 10px;
       font-size: 0.9rem;
     }
+    input:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
     button {
       cursor: pointer;
       font-weight: 600;
       background: var(--card-2);
+      transition: transform 0.06s ease, background-color 0.15s ease;
     }
-    button.primary { background: var(--primary); color: #022c22; border: none; }
-    button.primary:hover { background: var(--primary-dark); color: #fff; }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border: none;
+    }
+    button.primary:hover { background: var(--primary-hover); color: #fff; }
     button.danger { background: var(--danger); color: #fff; border: none; }
     button.small { padding: 5px 9px; font-size: 0.78rem; }
+
     nav.tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      background: #020617;
+      background: var(--bg-elevated);
       border-bottom: 1px solid var(--border);
     }
     nav.tabs button {
       border: none;
       border-radius: 0;
       padding: 12px 6px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       background: transparent;
-      color: var(--muted);
+      color: var(--muted-soft);
       border-bottom: 3px solid transparent;
     }
     nav.tabs button.active {
       color: var(--primary);
       border-bottom-color: var(--primary);
-      background: rgba(16, 185, 129, 0.08);
+      background: rgba(16, 185, 129, 0.12);
     }
+
     .container { max-width: 960px; margin: 0 auto; padding: 14px; }
     .section { display: none; }
     .section.active { display: block; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 15px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
     }
-    .card h2, .card h3 { margin-top: 0; font-size: 1rem; }
+    .card h2 { margin-top: 0; font-size: 1.02rem; color: var(--primary); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted-soft); margin-bottom: 4px; font-weight: 600; }
+
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -101,7 +222,8 @@
     }
     .b-pendiente { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
     .b-transferido { background: rgba(16, 185, 129, 0.2); color: var(--primary); }
-    .b-propio { background: rgba(56, 189, 248, 0.2); color: var(--info); }
+    .b-propio { background: rgba(13, 148, 136, 0.2); color: var(--info); }
+
     .checks-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .check-pill {
       display: inline-flex;
@@ -109,7 +231,7 @@
       gap: 5px;
       background: var(--bg);
       border: 1px solid var(--border);
-      padding: 5px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: 0.82rem;
       cursor: pointer;
@@ -127,29 +249,59 @@
     .ocr-card {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
     }
-    .muted { color: var(--muted); font-size: 0.82rem; }
+    .muted { color: var(--muted-soft); font-size: 0.82rem; }
     .monto { font-weight: 700; font-variant-numeric: tabular-nums; }
     .status-bar {
-      font-size: 0.8rem;
-      padding: 8px 12px;
-      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
       margin-bottom: 12px;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--info);
+      border: 1px solid var(--primary);
     }
   </style>
 </head>
 <body>
 
+<!-- ======================================================================== -->
+<!-- LOGIN OVERLAY                                                            -->
+<!-- ======================================================================== -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <img id="loginLogoImg" class="login-logo" src="./logo.png" alt="Logo Mis Cuentas" />
+    <h1>Mis Cuentas & Préstamos</h1>
+    <p class="muted" style="margin-bottom:16px;">Acceso privado — v1.1</p>
+    <div style="text-align:left; margin-bottom:12px;">
+      <label>PIN / Clave de acceso</label>
+      <input type="password" id="loginPinInput" placeholder="Ingresa tu PIN" style="width:100%;" onkeydown="if(event.key==='Enter') intentarLogin()" />
+    </div>
+    <label class="check-pill" style="width:100%; justify-content:center; margin-bottom:14px;">
+      <input type="checkbox" id="loginRecordar" checked />
+      Mantener sesión iniciada en este equipo
+    </label>
+    <button class="primary" style="width:100%; padding:11px;" onclick="intentarLogin()">Entrar</button>
+    <p id="loginErrorMsg" style="color:var(--danger); font-size:0.82rem; margin:10px 0 0; display:none;">PIN incorrecto.</p>
+  </div>
+</div>
+
+<!-- ======================================================================== -->
+<!-- ENCABEZADO PRINCIPAL                                                     -->
+<!-- ======================================================================== -->
 <header>
-  <h1>Mis Cuentas & Préstamos <span class="muted">v0.1</span></h1>
-  <div class="mes-box">
-    <span>Mes:</span>
-    <input type="month" id="filtroMes" />
+  <div class="brand">
+    <img id="headerLogoImg" src="./logo.png" alt="Logo" />
+    <div>
+      <h1>Mis Cuentas & Préstamos <span class="muted">v1.1</span></h1>
+    </div>
+  </div>
+  <div class="header-actions">
+    <input type="month" id="filtroMes" style="padding:6px 8px;" />
+    <button class="small" id="btnTheme" onclick="toggleTheme()">☀️ Claro</button>
+    <button class="small" onclick="cerrarSesion()">Salir</button>
   </div>
 </header>
 
@@ -164,7 +316,7 @@
   <div id="statusMsg" class="status-bar" style="display:none;"></div>
 
   <!-- ====================================================================== -->
-  <!-- TAB 1: CARTOLA POR PERSONA (QUÉ ME TIENE QUE DEPOSITAR CADA UNO)      -->
+  <!-- TAB 1: CARTOLA POR PERSONA                                             -->
   <!-- ====================================================================== -->
   <section id="tab-cartola" class="section active">
     <div class="card">
@@ -175,31 +327,31 @@
   </section>
 
   <!-- ====================================================================== -->
-  <!-- TAB 2: NIVEL 1 - CUENTAS Y LECTOR DE PANTALLAZO                       -->
+  <!-- TAB 2: ESCANEAR BOLETA + INGRESO MANUAL                                -->
   <!-- ====================================================================== -->
   <section id="tab-cuentas" class="section">
-    <!-- Lector IA de pantallazo -->
+    <!-- 1. Escaneo IA -->
     <div class="card">
-      <h2>1. Leer Pantallazo (Servipag / Boleta)</h2>
-      <p class="muted">Sube una captura y revisa cada fila antes de guardarla en PostgreSQL.</p>
+      <h2>1. Escanear Boleta / Pantallazo (Reparto Automático)</h2>
+      <p class="muted">Sube la foto de una boleta o pantallazo de Servipag; la IA lee el monto, sugiere la regla y lo reparte.</p>
       <div class="grid-2">
         <div>
-          <label>Imagen / Pantallazo</label>
+          <label>Foto de Boleta / Pantallazo</label>
           <input type="file" id="inputImagen" accept="image/*" />
         </div>
         <div style="display:flex; align-items:flex-end;">
-          <button class="primary" style="width:100%;" onclick="procesarPantallazo()">Detectar Cuentas de la Foto</button>
+          <button class="primary" style="width:100%;" onclick="procesarPantallazo()">Escanear y Calcular Reparto</button>
         </div>
       </div>
       <div id="previewOcrContainer" style="margin-top:14px;"></div>
     </div>
 
-    <!-- Ingreso manual -->
+    <!-- 2. Ingreso Manual -->
     <div class="card">
-      <h2>2. Ingreso Manual de Cuenta</h2>
+      <h2>2. Ingresar Cuenta Totalmente a Mano</h2>
       <div class="grid-3">
         <div>
-          <label>Servicio</label>
+          <label>Servicio / Cuenta</label>
           <input type="text" id="manServicio" placeholder="Ej: CGE, Mundo, Entel" />
         </div>
         <div>
@@ -207,7 +359,7 @@
           <input type="text" id="manAlias" placeholder="Ej: luz topo, Mario remigi" />
         </div>
         <div>
-          <label>N° Cliente / RUT</label>
+          <label>N° Cliente / RUT (opcional)</label>
           <input type="text" id="manIdCliente" placeholder="Ej: 5744059" />
         </div>
         <div>
@@ -215,7 +367,7 @@
           <input type="number" id="manMonto" placeholder="139100" />
         </div>
         <div>
-          <label>Vencimiento</label>
+          <label>Fecha Vencimiento</label>
           <input type="date" id="manVence" />
         </div>
         <div>
@@ -229,7 +381,7 @@
       </div>
 
       <div id="boxIndividual" style="margin-top:10px;">
-        <label>¿De quién es esta cuenta?</label>
+        <label>¿A quién corresponde esta cuenta?</label>
         <select id="manPersonaUnica"></select>
       </div>
 
@@ -239,7 +391,7 @@
           <input type="number" id="manMontoFijo" value="30000" />
         </div>
         <div class="muted" style="align-self:center;">
-          Ej: $30.000 (2 meses × $15.000 refri). El saldo se divide entre los marcados abajo.
+          Ej: $30.000 (2 meses × $15.000 refri). El saldo se reparte en partes iguales entre los marcados abajo.
         </div>
       </div>
 
@@ -249,7 +401,7 @@
       </div>
 
       <div style="margin-top:12px;">
-        <button class="primary" onclick="guardarCuentaManual()">Guardar Cuenta del Mes</button>
+        <button class="primary" onclick="guardarCuentaManual()">Guardar y Repartir Cuenta</button>
       </div>
     </div>
 
@@ -261,7 +413,7 @@
   </section>
 
   <!-- ====================================================================== -->
-  <!-- TAB 3: NIVEL 2 - PRÉSTAMOS / DEUDAS ENTREGADAS                        -->
+  <!-- TAB 3: PRÉSTAMOS / DEUDAS ENTREGADAS                                   -->
   <!-- ====================================================================== -->
   <section id="tab-prestamos" class="section">
     <div class="card">
@@ -304,7 +456,7 @@
   </section>
 
   <!-- ====================================================================== -->
-  <!-- TAB 4: CONFIGURACIÓN (SUPABASE + GEMINI API + PERSONAS)               -->
+  <!-- TAB 4: CONFIGURACIÓN (SUPABASE + GEMINI + SEGURIDAD + LOGO)            -->
   <!-- ====================================================================== -->
   <section id="tab-config" class="section">
     <div class="card">
@@ -322,10 +474,23 @@
           <label>Gemini API Key (Google AI Studio — Gratis)</label>
           <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." autocapitalize="off" autocorrect="off" spellcheck="false" />
         </div>
+        <div>
+          <label>PIN / Clave de acceso (Login)</label>
+          <input type="text" id="cfgPinLogin" placeholder="1984" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        </div>
       </div>
       <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="primary" onclick="guardarConfig()">Guardar Configuración</button>
         <button onclick="cargarTodo()">Probar Conexión y Recargar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Logo Personalizado (Login y Fondo)</h2>
+      <p class="muted">Por defecto carga <code>./logo.png</code> desde tu repositorio, o puedes cargarlo directo aquí en este dispositivo.</p>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="file" id="cfgLogoFile" accept="image/*" onchange="cargarLogoLocal(event)" />
+        <button class="small" onclick="resetLogoDefault()">Usar ./logo.png del repo</button>
       </div>
     </div>
 
@@ -348,6 +513,94 @@
   let prestamosActivos = [];
   let ocrItemsDetectados = [];
 
+  // --------------------------------------------------------------------------
+  // 1. TEMA CLARO / OSCURO VERDE
+  // --------------------------------------------------------------------------
+  function aplicarTema(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('mc_theme', theme);
+    const btn = document.getElementById('btnTheme');
+    if (btn) btn.textContent = theme === 'dark' ? '☀️ Claro' : '🌙 Oscuro';
+  }
+
+  function toggleTheme() {
+    const actual = document.documentElement.getAttribute('data-theme') || 'dark';
+    aplicarTema(actual === 'dark' ? 'light' : 'dark');
+  }
+
+  aplicarTema(localStorage.getItem('mc_theme') || 'dark');
+
+  // --------------------------------------------------------------------------
+  // 2. LOGO EN LOGIN, HEADER, FAVICON Y MARCA DE AGUA DE FONDO
+  // --------------------------------------------------------------------------
+  function aplicarLogo(src) {
+    document.getElementById('loginLogoImg').src = src;
+    document.getElementById('headerLogoImg').src = src;
+    document.getElementById('faviconLink').href = src;
+    document.body.style.setProperty('--logo-bg', `url('${src}')`);
+  }
+
+  const logoGuardado = localStorage.getItem('mc_custom_logo');
+  if (logoGuardado) aplicarLogo(logoGuardado);
+
+  function cargarLogoLocal(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      localStorage.setItem('mc_custom_logo', reader.result);
+      aplicarLogo(reader.result);
+      showStatus('Logo aplicado en Login, Encabezado y Fondo.');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetLogoDefault() {
+    localStorage.removeItem('mc_custom_logo');
+    aplicarLogo('./logo.png');
+    showStatus('Restaurado a ./logo.png');
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. LOGIN / SESIÓN
+  // --------------------------------------------------------------------------
+  function getPinGuardado() {
+    return localStorage.getItem('mc_login_pin') || '1984';
+  }
+
+  function checkLogin() {
+    const authLocal = localStorage.getItem('mc_auth_ok') === '1';
+    const authSession = sessionStorage.getItem('mc_auth_ok') === '1';
+    if (authLocal || authSession) {
+      document.getElementById('loginOverlay').style.display = 'none';
+    }
+  }
+
+  function intentarLogin() {
+    const ingresado = document.getElementById('loginPinInput').value.trim();
+    const recordar = document.getElementById('loginRecordar').checked;
+    if (ingresado === getPinGuardado()) {
+      if (recordar) localStorage.setItem('mc_auth_ok', '1');
+      else sessionStorage.setItem('mc_auth_ok', '1');
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('loginErrorMsg').style.display = 'none';
+    } else {
+      document.getElementById('loginErrorMsg').style.display = 'block';
+    }
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem('mc_auth_ok');
+    sessionStorage.removeItem('mc_auth_ok');
+    document.getElementById('loginPinInput').value = '';
+    document.getElementById('loginOverlay').style.display = 'flex';
+  }
+
+  checkLogin();
+
+  // --------------------------------------------------------------------------
+  // 4. FECHAS Y NAVEGACIÓN
+  // --------------------------------------------------------------------------
   const hoy = new Date();
   const yyyy = hoy.getFullYear();
   const mm = String(hoy.getMonth() + 1).padStart(2, '0');
@@ -370,7 +623,8 @@
     const el = document.getElementById('statusMsg');
     el.style.display = 'block';
     el.style.background = isError ? 'rgba(239, 68, 68, 0.18)' : 'rgba(16, 185, 129, 0.16)';
-    el.style.color = isError ? '#fca5a5' : '#6ee7b7';
+    el.style.borderColor = isError ? 'var(--danger)' : 'var(--primary)';
+    el.style.color = isError ? '#fca5a5' : 'var(--text)';
     el.textContent = msg;
     setTimeout(() => { el.style.display = 'none'; }, 5000);
   }
@@ -383,13 +637,20 @@
     return document.getElementById('filtroMes').value + '-01';
   }
 
+  // --------------------------------------------------------------------------
+  // 5. CONFIGURACIÓN SUPABASE & GEMINI
+  // --------------------------------------------------------------------------
   function initConfig() {
     const url = localStorage.getItem('mc_supa_url') || '';
     const key = localStorage.getItem('mc_supa_key') || '';
     const gem = localStorage.getItem('mc_gemini_key') || '';
+    const pin = getPinGuardado();
+
     document.getElementById('cfgSupaUrl').value = url;
     document.getElementById('cfgSupaKey').value = key;
     document.getElementById('cfgGeminiKey').value = gem;
+    document.getElementById('cfgPinLogin').value = pin;
+
     if (url && key) {
       sb = window.supabase.createClient(url, key);
       cargarTodo();
@@ -403,6 +664,7 @@
     let url = document.getElementById('cfgSupaUrl').value.trim();
     let key = document.getElementById('cfgSupaKey').value.trim();
     const gem = document.getElementById('cfgGeminiKey').value.trim();
+    const pin = document.getElementById('cfgPinLogin').value.trim() || '1984';
 
     if (key.startsWith('Sb_publishable_')) {
       key = 's' + key.slice(1);
@@ -412,6 +674,8 @@
     localStorage.setItem('mc_supa_url', url);
     localStorage.setItem('mc_supa_key', key);
     localStorage.setItem('mc_gemini_key', gem);
+    localStorage.setItem('mc_login_pin', pin);
+
     if (url && key) {
       sb = window.supabase.createClient(url, key);
       showStatus('Configuración guardada.');
@@ -470,6 +734,9 @@
     document.getElementById('boxParticipantes').style.display = tipo !== 'individual' ? 'block' : 'none';
   }
 
+  // --------------------------------------------------------------------------
+  // 6. CÁLCULO Y GUARDADO DE CUENTAS / REPARTO
+  // --------------------------------------------------------------------------
   function calcularDesglose({ servicio, alias, montoTotal, tipoReparto, personaUnicaId, montoFijoCesar, participantesIds }) {
     const cesar = personas.find(p => p.es_propietario_cuenta);
     const filas = [];
@@ -606,13 +873,16 @@
     }
   }
 
+  // --------------------------------------------------------------------------
+  // 7. ESCANEO DE BOLETA / PANTALLAZO CON GEMINI IA
+  // --------------------------------------------------------------------------
   async function procesarPantallazo() {
     const fileInput = document.getElementById('inputImagen');
     const apiKey = localStorage.getItem('mc_gemini_key');
     if (!apiKey) return showStatus('Falta tu Gemini API Key en la pestaña Config.', true);
-    if (!fileInput.files || !fileInput.files[0]) return showStatus('Selecciona una imagen primero.', true);
+    if (!fileInput.files || !fileInput.files[0]) return showStatus('Selecciona una foto o pantallazo primero.', true);
 
-    showStatus('Analizando pantallazo con IA...');
+    showStatus('Escaneando boleta con IA...');
     const file = fileInput.files[0];
     const base64 = await new Promise((resolve) => {
       const reader = new FileReader();
@@ -620,12 +890,12 @@
       reader.readAsDataURL(file);
     });
 
-    const prompt = `Extrae todas las cuentas/boletas visibles en este pantallazo (ej. Servipag).
+    const prompt = `Extrae todas las cuentas o boletas visibles en esta imagen (puede ser una boleta individual de servicio o un listado como Servipag).
 Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni texto adicional, con estas claves exactas:
-- "servicio": string (ej. "CGE", "Entel PCS Movil", "Cencosud Tarjeta", "Mundo (hogar y móvil)", "Pago Total TAG")
+- "servicio": string (ej. "CGE", "Entel PCS Movil", "Cencosud Tarjeta", "Mundo (hogar y móvil)", "Agua", "Pago Total TAG")
 - "alias": string o "" (ej. "mama2 cenco", "luz topo", "Mario remigi", "Mena CELU")
 - "id_cliente": string o "" (RUT o número de cliente)
-- "monto": number entero en CLP (0 si dice "Consultar")
+- "monto": number entero en CLP (total a pagar; 0 si dice "Consultar")
 - "vencimiento": string en formato "YYYY-MM-DD" o "" si no aparece
 - "estado": string ("vencida", "vence_hoy", "vence_prox", "consultar", "pendiente")`;
 
@@ -648,9 +918,9 @@ Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni tex
       rawText = rawText.replace(/```json|```/g, '').trim();
       ocrItemsDetectados = JSON.parse(rawText);
       renderPreviewOcr();
-      showStatus(`Se detectaron ${ocrItemsDetectados.length} filas en la imagen.`);
+      showStatus(`Escaneo listo: ${ocrItemsDetectados.length} boleta(s) detectada(s).`);
     } catch (err) {
-      showStatus('No se pudo leer el pantallazo: ' + err.message, true);
+      showStatus('No se pudo leer la imagen: ' + err.message, true);
     }
   }
 
@@ -660,7 +930,7 @@ Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni tex
     const menita = personas.find(p => p.nombre.toLowerCase().includes('menita'));
     const javier = personas.find(p => p.nombre.toLowerCase().includes('javier'));
 
-    if (txt.includes('cge') || txt.includes('luz topo')) {
+    if (txt.includes('cge') || txt.includes('luz')) {
       return { tipo: 'fijo_mas_reparto', personaId: '', fijo: 30000 };
     }
     if (txt.includes('mario') || txt.includes('109032891')) {
@@ -675,7 +945,7 @@ Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni tex
     if (txt.includes('mundo')) {
       return { tipo: 'partes_iguales', personaId: '', fijo: 0 };
     }
-    return { tipo: 'individual', personaId: menita?.id || '', fijo: 0 };
+    return { tipo: 'partes_iguales', personaId: menita?.id || '', fijo: 0 };
   }
 
   function renderPreviewOcr() {
@@ -693,7 +963,7 @@ Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni tex
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <label class="check-pill" style="border-color:var(--primary);">
               <input type="checkbox" id="ocr_chk_${idx}" ${checkedDefault} />
-              <strong>Incluir esta fila</strong>
+              <strong>Incluir esta boleta</strong>
             </label>
             <span class="badge b-pendiente">${it.estado || 'pendiente'}</span>
           </div>
@@ -754,7 +1024,7 @@ Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni tex
         </div>
       `;
     }).join('') + `
-      <button class="primary" style="width:100%;" onclick="guardarSeleccionOcr()">Guardar Filas Marcadas en PostgreSQL</button>
+      <button class="primary" style="width:100%;" onclick="guardarSeleccionOcr()">Cargar y Repartir en PostgreSQL</button>
     `;
   }
 
@@ -789,7 +1059,7 @@ Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni tex
       });
       if (ok) guardadas++;
     }
-    showStatus(`Se guardaron ${guardadas} cuentas del pantallazo.`);
+    showStatus(`Se cargaron y repartieron ${guardadas} cuenta(s).`);
     document.getElementById('previewOcrContainer').innerHTML = '';
     ocrItemsDetectados = [];
     cargarTodo();
@@ -821,6 +1091,9 @@ Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni tex
     cargarTodo();
   }
 
+  // --------------------------------------------------------------------------
+  // 8. PRÉSTAMOS
+  // --------------------------------------------------------------------------
   async function guardarPrestamo() {
     const persona_id = Number(document.getElementById('prestDeudor').value);
     const monto_original = Number(document.getElementById('prestMonto').value);
@@ -894,6 +1167,9 @@ Devuelve ÚNICAMENTE un JSON válido (un arreglo de objetos) sin markdown ni tex
     cargarTodo();
   }
 
+  // --------------------------------------------------------------------------
+  // 9. CARTOLA POR PERSONA Y WHATSAPP
+  // --------------------------------------------------------------------------
   function renderCartolas() {
     const cont = document.getElementById('contenedorCartolas');
     if (!personas.length) {
