@@ -1,42 +1,122 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v1.5.1</title>
+  <title>Mis Cuentas & Préstamos v1.5.2</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #071912;
-      --card: #0c241b;
-      --card-2: #113024;
-      --border: #1d4d3a;
+      --bg-main: #071912;
+      --bg-card: #0d261c;
+      --bg-input: #081c14;
+      --border: #184433;
+      --text-main: #e8f5ee;
+      --text-muted: #8cb3a2;
       --accent: #10b981;
       --accent-hover: #059669;
-      --text: #ecfdf5;
-      --muted: #86efac;
-      --warn: #f59e0b;
       --danger: #ef4444;
+      --warning: #f59e0b;
+      --watermark-opacity: 0.045;
     }
-    body.light {
-      --bg: #f0fdf4;
-      --card: #ffffff;
-      --card-2: #dcfce7;
-      --border: #86efac;
+
+    [data-theme="light"] {
+      --bg-main: #f3f7f5;
+      --bg-card: #ffffff;
+      --bg-input: #f8fbf9;
+      --border: #cfe0d8;
+      --text-main: #102a20;
+      --text-muted: #4b6b5d;
       --accent: #059669;
       --accent-hover: #047857;
-      --text: #064e3b;
-      --muted: #166534;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --watermark-opacity: 0.05;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg-main);
+      color: var(--text-main);
       min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
     }
+
+    /* Marca de agua sutil en el fondo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url("logo.png");
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: min(440px, 68vw);
+      opacity: var(--watermark-opacity);
+      pointer-events: none;
+      z-index: 0;
+      filter: grayscale(15%);
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Pantalla de Login */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-logo-subtle {
+      width: 74px;
+      height: 74px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin: 0 auto 12px;
+      display: block;
+      opacity: 0.88;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .login-card h2 {
+      margin: 4px 0 6px;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .login-card p {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Header */
     header {
-      background: var(--card);
+      background: var(--bg-card);
       border-bottom: 1px solid var(--border);
       padding: 12px 20px;
       display: flex;
@@ -45,795 +125,967 @@
       justify-content: space-between;
       gap: 12px;
     }
+
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
       font-size: 1.15rem;
       color: var(--accent);
     }
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--card-2);
+
+    .badge {
+      background: rgba(16, 185, 129, 0.14);
       border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .brand-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .brand span.ver {
-      font-size: 0.78rem;
-      background: var(--card-2);
-      padding: 2px 8px;
+      color: var(--text-main);
+      padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--muted);
+      font-size: 0.78rem;
     }
+
     .header-controls {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
     }
+
     input, select, button {
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg-input);
+      color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
+
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: 0.15s;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
-    button.primary {
+
+    button:hover { opacity: 0.92; }
+
+    .btn-primary {
       background: var(--accent);
-      color: #032216;
+      color: #04130d;
       border-color: var(--accent);
     }
-    button.primary:hover { background: var(--accent-hover); color: #fff; }
-    button.danger { background: rgba(239,68,68,0.15); border-color: var(--danger); color: #fca5a5; }
-    nav {
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+
+    /* Tabs */
+    nav.tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      background: var(--card);
+      background: var(--bg-card);
       border-bottom: 1px solid var(--border);
     }
-    nav button {
+
+    nav.tabs button {
       border: none;
       border-radius: 0;
-      padding: 13px 8px;
       background: transparent;
-      color: var(--muted);
+      padding: 13px 8px;
+      color: var(--text-muted);
       border-bottom: 3px solid transparent;
     }
-    nav button.active {
-      color: var(--accent);
+
+    nav.tabs button.active {
+      color: var(--text-main);
       border-bottom-color: var(--accent);
-      background: rgba(16,185,129,0.06);
+      background: rgba(16, 185, 129, 0.06);
     }
+
     main {
-      max-width: 1040px;
+      max-width: 1120px;
       margin: 20px auto;
       padding: 0 16px 40px;
     }
-    .alert {
-      padding: 12px 16px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      display: none;
-      font-size: 0.92rem;
-    }
-    .alert.error { display: block; background: rgba(239,68,68,0.14); border: 1px solid var(--danger); color: #fecaca; }
-    .alert.ok { display: block; background: rgba(16,185,129,0.14); border: 1px solid var(--accent); color: #a7f3d0; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
     .card {
-      background: var(--card);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
       margin-bottom: 18px;
     }
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.08rem;
+
+    .card h3 {
+      margin: 0 0 12px;
       color: var(--accent);
+      font-size: 1.05rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.13);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    [data-theme="light"] .alert-error { color: #991b1b; }
+
+    .alert-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
     .person-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 0;
+      padding: 12px 0;
       border-bottom: 1px solid var(--border);
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .person-row:last-child { border-bottom: none; }
-    .badge {
-      font-size: 0.74rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      margin-left: 6px;
-    }
-    .amount-warn { color: var(--warn); font-weight: 700; font-size: 1.05rem; }
-    .amount-ok { color: var(--accent); font-weight: 700; font-size: 1.05rem; }
-    .scan-box {
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      background: rgba(16,185,129,0.04);
-      margin-bottom: 16px;
-    }
-    .batch-list {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
       gap: 10px;
     }
-    .batch-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: 28px 1.6fr 1fr 1.1fr 1.1fr;
-      gap: 8px;
+
+    .person-row:last-child { border-bottom: none; }
+
+    .person-name {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
       align-items: center;
+      gap: 8px;
     }
-    @media (max-width: 760px) {
-      .batch-item { grid-template-columns: 28px 1fr; }
+
+    .person-detail {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
     }
+
+    .person-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .amount-highlight {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.96rem;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select { width: 100%; }
+
+    .table-wrap { overflow-x: auto; }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
+
     th, td {
       text-align: left;
       padding: 10px 8px;
       border-bottom: 1px solid var(--border);
     }
-    th { color: var(--muted); font-weight: 600; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .login-wrap {
-      max-width: 380px;
-      margin: 80px auto;
-      padding: 24px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      text-align: center;
+
+    th { color: var(--accent); font-weight: 600; }
+
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .status-pendiente {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+
+    .status-pagada {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .scanner-box {
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      background: rgba(16, 185, 129, 0.04);
+      margin-bottom: 16px;
     }
   </style>
 </head>
 <body>
 
-<div id="loginView" class="login-wrap" style="display:none;">
-  <div class="brand-logo" style="margin:0 auto 12px;width:48px;height:48px;">
-    <img id="loginLogoImg" src="logo.png" alt="Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-    <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-weight:800;color:var(--accent);">MC</span>
+  <!-- VISTA LOGIN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <img src="logo.png" alt="Logo Mis Cuentas" class="login-logo-subtle" onerror="this.style.display='none'" />
+      <h2>Mis Cuentas & Préstamos</h2>
+      <p>Ingresa tu PIN para acceder a la cartola del hogar</p>
+      <div class="field" style="margin-bottom:12px;">
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN de acceso" style="text-align:center;font-size:1.1rem;letter-spacing:4px;" />
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="verificarPin()">Entrar</button>
+      <div id="loginError" style="color:var(--danger);font-size:0.84rem;margin-top:10px;display:none;">PIN incorrecto</div>
+    </div>
   </div>
-  <h2 style="color:var(--accent);margin-top:0;">Mis Cuentas & Préstamos v1.5.1</h2>
-  <p style="color:var(--muted);font-size:0.9rem;">Ingresa PIN de acceso</p>
-  <input type="password" id="pinInput" placeholder="PIN" style="width:100%;margin-bottom:12px;text-align:center;" />
-  <button class="primary" style="width:100%;" onclick="checkPin()">Entrar</button>
-</div>
 
-<div id="appView">
-  <header>
-    <div class="brand">
-      <div class="brand-logo">
-        <img id="headerLogoImg" src="logo.png" alt="Logo Mis Cuentas" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-        <span id="headerLogoFallback" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-weight:800;color:var(--accent);">MC</span>
+  <!-- VISTA PRINCIPAL -->
+  <div id="appView" class="app-layer" style="display:none;">
+    <header>
+      <div class="brand">
+        <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <h1>Mis Cuentas & Préstamos</h1>
+        <span class="badge">v1.5.2 · Escáner Masivo</span>
       </div>
-      <span>Mis Cuentas & Préstamos</span>
-      <span class="ver">v1.5.1 · Escáner Masivo</span>
-    </div>
-    <div class="header-controls">
-      <input type="month" id="mesFiltro" onchange="cargarTodo()" />
-      <label style="font-size:0.85rem;display:flex;align-items:center;gap:5px;cursor:pointer;">
-        <input type="checkbox" id="todoHistorial" onchange="cargarTodo()" /> Todo el historial
-      </label>
-      <button onclick="toggleTheme()">Tema</button>
-      <button onclick="logout()">Salir</button>
-    </div>
-  </header>
-
-  <nav>
-    <button class="active" onclick="showTab('cartola', this)">Cartola</button>
-    <button onclick="showTab('cuentas', this)">Cuentas</button>
-    <button onclick="showTab('prestamos', this)">Préstamos</button>
-    <button onclick="showTab('config', this)">Config</button>
-  </nav>
-
-  <main>
-    <div id="alertBox" class="alert"></div>
-
-    <!-- TAB 1: CARTOLA -->
-    <section id="tab-cartola" class="tab-panel active">
-      <div class="card">
-        <h2>
-          <span>Resumen por Persona — Lo que deben transferir a César</span>
-          <span class="badge" id="mesBadge"></span>
-        </h2>
-        <div id="resumenPersonas"></div>
+      <div class="header-controls">
+        <input type="month" id="filtroMes" onchange="renderTodo()" />
+        <label style="font-size:0.85rem;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="verTodoHistorial" onchange="renderTodo()" />
+          Todo el historial
+        </label>
+        <button onclick="alternarTema()">Tema</button>
+        <button onclick="cerrarSesion()">Salir</button>
       </div>
+    </header>
 
-      <div class="card">
-        <h2>Detalle de Cuentas Registradas</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Concepto</th>
-                <th>Asignado a</th>
-                <th>Fecha / Venc.</th>
-                <th>Monto</th>
-                <th>Estado</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody id="tablaBoletas"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+    <nav class="tabs">
+      <button class="active" data-tab="tabCartola" onclick="cambiarTab(this)">Cartola</button>
+      <button data-tab="tabCuentas" onclick="cambiarTab(this)">Cuentas</button>
+      <button data-tab="tabPrestamos" onclick="cambiarTab(this)">Préstamos</button>
+      <button data-tab="tabConfig" onclick="cambiarTab(this)">Config</button>
+    </nav>
 
-    <!-- TAB 2: CUENTAS -->
-    <section id="tab-cuentas" class="tab-panel">
-      <div class="card scan-box">
-        <h2>Escáner Inteligente Masivo (Gemini IA)</h2>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">
-          Sube una boleta individual o un pantallazo completo (Servipag, banco, estado de cuenta) para extraer todas las cuentas juntas.
-        </p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <input type="file" id="boletaImg" accept="image/*" />
-          <button class="primary" id="btnScan" onclick="escanearMasivo()">Escanear Imagen con IA</button>
+    <main>
+      <div id="globalError" class="alert-error"></div>
+      <div id="globalOk" class="alert-ok"></div>
+
+      <!-- TAB 1: CARTOLA -->
+      <section id="tabCartola" class="section active">
+        <div class="card">
+          <h3>
+            <span>Resumen por Persona — Lo que deben transferir a César</span>
+            <span class="badge" id="badgePeriodo"></span>
+          </h3>
+          <div id="resumenPersonas"></div>
         </div>
 
-        <div id="batchContainer" style="display:none;margin-top:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <strong style="color:var(--accent);" id="batchCountLabel">0 cuentas detectadas</strong>
-            <div style="display:flex;gap:8px;">
-              <button onclick="limpiarBatch()">Descartar</button>
-              <button class="primary" onclick="guardarBatchSeleccionado()">Guardar Seleccionadas en Cartola</button>
+        <div class="card">
+          <h3>Detalle de Cuentas Registradas</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Concepto</th>
+                  <th>Asignado a</th>
+                  <th>Fecha / Venc.</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCartolaBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CUENTAS + ESCÁNER MASIVO -->
+      <section id="tabCuentas" class="section">
+        <div class="card">
+          <h3>Escáner Inteligente Masivo con Gemini IA</h3>
+          <div class="scanner-box">
+            <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
+              Sube una boleta o una captura con múltiples cuentas (ej. Servipag / banco). Gemini detectará todas las filas para revisarlas antes de guardar.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <input type="file" id="scanFile" accept="image/*" />
+              <button class="btn-primary" id="btnEscanear" onclick="escanearImagenMasiva()">Analizar Imagen con IA</button>
+              <span id="scanStatus" style="font-size:0.84rem;color:var(--text-muted);"></span>
+            </div>
+
+            <div id="scanPreviewBox" style="display:none;margin-top:14px;">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Usar</th>
+                      <th>Concepto</th>
+                      <th>Monto ($)</th>
+                      <th>Fecha</th>
+                      <th>Responsable</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scanPreviewBody"></tbody>
+                </table>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:10px;">
+                <button class="btn-primary" onclick="guardarLoteEscaneado()">Guardar Cuentas Seleccionadas</button>
+                <button class="btn-danger" onclick="limpiarPreviewScan()">Cancelar</button>
+              </div>
             </div>
           </div>
-          <div id="batchList" class="batch-list"></div>
-        </div>
-      </div>
 
-      <div class="card">
-        <h2>Ingreso Manual Individual</h2>
-        <div class="grid-2">
-          <div>
-            <label style="font-size:0.82rem;color:var(--muted);">Servicio / Concepto</label>
-            <input type="text" id="manualConcepto" placeholder="Ej: Luz CGE / Agua / Mundo" style="width:100%;margin-top:4px;" />
-          </div>
-          <div>
-            <label style="font-size:0.82rem;color:var(--muted);">Monto Total ($ CLP)</label>
-            <input type="number" id="manualMonto" placeholder="45000" style="width:100%;margin-top:4px;" />
-          </div>
-          <div>
-            <label style="font-size:0.82rem;color:var(--muted);">Fecha Boleta / Vencimiento</label>
-            <input type="date" id="manualFecha" style="width:100%;margin-top:4px;" />
-          </div>
-          <div>
-            <label style="font-size:0.82rem;color:var(--muted);">Responsable</label>
-            <select id="manualResponsable" style="width:100%;margin-top:4px;">
-              <option value="Compartida">Compartida (Hogar)</option>
-              <option value="César">César</option>
-              <option value="Menita">Menita</option>
-              <option value="Mario">Mario</option>
-              <option value="Javier">Javier</option>
-            </select>
+          <h3>Ingreso Manual de Cuenta</h3>
+          <div class="grid-form">
+            <div class="field">
+              <label>Concepto / Servicio</label>
+              <input type="text" id="cuentaConcepto" placeholder="Ej: Luz Frontel, Agua, Internet" />
+            </div>
+            <div class="field">
+              <label>Monto ($ CLP)</label>
+              <input type="number" id="cuentaMonto" placeholder="25000" />
+            </div>
+            <div class="field">
+              <label>Fecha / Vencimiento</label>
+              <input type="date" id="cuentaFecha" />
+            </div>
+            <div class="field">
+              <label>Asignado a</label>
+              <select id="cuentaResponsable">
+                <option value="Compartida">Compartida (÷ 4)</option>
+                <option value="César">César</option>
+                <option value="Menita">Menita</option>
+                <option value="Mario">Mario</option>
+                <option value="Javier">Javier</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="agregarCuentaManual()">Guardar Cuenta</button>
           </div>
         </div>
-        <div style="margin-top:14px;">
-          <button class="primary" onclick="guardarCuentaManual()">Guardar Cuenta</button>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 3: PRÉSTAMOS -->
-    <section id="tab-prestamos" class="tab-panel">
-      <div class="card">
-        <h2>Nuevo Préstamo / Adelanto</h2>
-        <div class="grid-2">
-          <div>
-            <label style="font-size:0.82rem;color:var(--muted);">Persona</label>
-            <select id="prestamoPersona" style="width:100%;margin-top:4px;">
-              <option value="Javier">Javier</option>
-              <option value="Menita">Menita</option>
-              <option value="Mario">Mario</option>
-              <option value="César">César</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:0.82rem;color:var(--muted);">Motivo / Descripción</label>
-            <input type="text" id="prestamoDetalle" placeholder="Ej: Transferencia / Compra" style="width:100%;margin-top:4px;" />
-          </div>
-          <div>
-            <label style="font-size:0.82rem;color:var(--muted);">Monto ($ CLP)</label>
-            <input type="number" id="prestamoMonto" placeholder="20000" style="width:100%;margin-top:4px;" />
-          </div>
-          <div>
-            <label style="font-size:0.82rem;color:var(--muted);">Fecha</label>
-            <input type="date" id="prestamoFecha" style="width:100%;margin-top:4px;" />
+      <!-- TAB 3: PRÉSTAMOS -->
+      <section id="tabPrestamos" class="section">
+        <div class="card">
+          <h3>Registrar Préstamo o Adelanto</h3>
+          <div class="grid-form">
+            <div class="field">
+              <label>Persona</label>
+              <select id="prestamoPersona">
+                <option value="Javier">Javier</option>
+                <option value="Menita">Menita</option>
+                <option value="Mario">Mario</option>
+                <option value="César">César</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Detalle / Motivo</label>
+              <input type="text" id="prestamoDetalle" placeholder="Ej: Transferencia urgente" />
+            </div>
+            <div class="field">
+              <label>Monto ($ CLP)</label>
+              <input type="number" id="prestamoMonto" placeholder="20000" />
+            </div>
+            <div class="field">
+              <label>Fecha</label>
+              <input type="date" id="prestamoFecha" />
+            </div>
+            <button class="btn-primary" onclick="agregarPrestamo()">Guardar Préstamo</button>
           </div>
         </div>
-        <div style="margin-top:14px;">
-          <button class="primary" onclick="guardarPrestamo()">Registrar Préstamo</button>
-        </div>
-      </div>
 
-      <div class="card">
-        <h2>Préstamos Activos e Historial</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Persona</th>
-                <th>Detalle</th>
-                <th>Fecha</th>
-                <th>Monto</th>
-                <th>Estado</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody id="tablaPrestamos"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: CONFIG -->
-    <section id="tab-config" class="tab-panel">
-      <div class="card">
-        <h2>Configuración de Gemini IA & Sistema</h2>
-        <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
-          La clave se almacena centralizada en Supabase (<code>mis_cuentas_config</code>) para usarla desde cualquier dispositivo sin reconfigurar.
-        </p>
-        <div style="max-width:520px;">
-          <label style="font-size:0.85rem;color:var(--muted);">Gemini API Key (Guardada en BD)</label>
-          <input type="password" id="geminiKeyInput" placeholder="AQ.Ab8RN6..." style="width:100%;margin:6px 0 12px;" />
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="primary" onclick="guardarApiKey()">Guardar en Base de Datos</button>
-            <button onclick="toggleKeyVis()">Mostrar / Ocultar Clave</button>
+        <div class="card">
+          <h3>Historial de Préstamos</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Persona</th>
+                  <th>Detalle</th>
+                  <th>Fecha</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaPrestamosBody"></tbody>
+            </table>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
-</div>
+      </section>
 
-<script>
-  const SUPABASE_URL = 'https://wvhxryvtzpnbxblmivz.supabase.co';
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aHhyeXZ0enBuYnhibG1pdnoiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTczMjQ3NDYzNCwiZXhwIjoyMDQ4MDUwNjM0fQ.5nQ-qS9h6iC_G-aM1o8J7m3zK-o8Q-gT7c9m0X4z2pA';
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      <!-- TAB 4: CONFIG -->
+      <section id="tabConfig" class="section">
+        <div class="card">
+          <h3>Configuración de Gemini IA & Sistema</h3>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0;">
+            La clave se lee y almacena centralizada en Supabase (<code>mis_cuentas_config</code>, <code>id = 1</code>) para usarla desde cualquier dispositivo sin reconfigurar.
+          </p>
+          <div class="field" style="max-width:520px;margin-bottom:12px;">
+            <label>Gemini API Key (Guardada en BD)</label>
+            <input type="password" id="geminiKeyInput" placeholder="AQ.Ab8RN6..." />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn-primary" onclick="guardarApiKeyBD()">Guardar en Base de Datos</button>
+            <button onclick="toggleMostrarClave()">Mostrar / Ocultar Clave</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-  const PERSONAS_HOGAR = ['César', 'Javier', 'Menita', 'Mario'];
-  let GEMINI_API_KEY = '';
-  let itemsEscaneados = [];
+  <script>
+    // =========================================================
+    // CONEXIÓN SUPABASE (Proyecto compartido: tnfalnmqbiotppnkjssf)
+    // =========================================================
+    const SUPABASE_URL = "https://tnfalnmqbiotppnkjssf.supabase.co";
+    const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_SUPABASE_ANON_KEY";
 
-  function showAlert(msg, type = 'ok') {
-    const el = document.getElementById('alertBox');
-    el.textContent = msg;
-    el.className = 'alert ' + type;
-    if (type === 'ok') setTimeout(() => { el.style.display = 'none'; }, 5000);
-  }
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  function formatCLP(n) {
-    return '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
-  }
+    const INTEGRANTES = ["César", "Javier", "Menita", "Mario"];
+    let state = {
+      boletas: [],
+      prestamos: [],
+      config: {
+        id: 1,
+        gemini_api_key: "",
+        pin_acceso: "1984",
+        tema: "dark"
+      },
+      scanItems: []
+    };
 
-  function showTab(id, btn) {
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
-    btn.classList.add('active');
-  }
+    // Inicialización de fechas por defecto
+    (function initDefaults() {
+      const hoy = new Date();
+      const yyyy = hoy.getFullYear();
+      const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+      const dd = String(hoy.getDate()).padStart(2, "0");
+      document.getElementById("filtroMes").value = `${yyyy}-${mm}`;
+      document.getElementById("cuentaFecha").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("prestamoFecha").value = `${yyyy}-${mm}-${dd}`;
+    })();
 
-  function toggleTheme() {
-    document.body.classList.toggle('light');
-  }
-
-  function checkPin() {
-    const val = document.getElementById('pinInput').value.trim();
-    if (val === '1984' || val === '1234' || val.length >= 4) {
-      localStorage.setItem('cuentas_auth', '1');
-      document.getElementById('loginView').style.display = 'none';
-      document.getElementById('appView').style.display = 'block';
-      initApp();
-    } else {
-      alert('PIN incorrecto');
+    function mostrarError(msg) {
+      const el = document.getElementById("globalError");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 7000);
     }
-  }
 
-  function logout() {
-    localStorage.removeItem('cuentas_auth');
-    location.reload();
-  }
+    function mostrarOk(msg) {
+      const el = document.getElementById("globalOk");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 4500);
+    }
 
-  async function cargarConfig() {
-    try {
-      const { data, error } = await sb.from('mis_cuentas_config').select('*').limit(1).maybeSingle();
-      if (!error && data && data.gemini_api_key) {
-        GEMINI_API_KEY = data.gemini_api_key.trim();
-        document.getElementById('geminiKeyInput').value = GEMINI_API_KEY;
+    function formatoCLP(valor) {
+      return "$" + Math.round(Number(valor || 0)).toLocaleString("es-CL");
+    }
+
+    async function cargarConfiguracionInicial() {
+      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes("PEGA_AQUI")) {
+        mostrarError("Falta pegar tu SUPABASE_ANON_KEY del proyecto tnfalnmqbiotppnkjssf en index.html.");
+        return;
       }
-    } catch (e) {
-      console.warn('No se pudo leer mis_cuentas_config:', e);
-    }
-  }
+      const { data, error } = await db
+        .from("mis_cuentas_config")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
 
-  async function guardarApiKey() {
-    const key = document.getElementById('geminiKeyInput').value.trim();
-    if (!key) return showAlert('Ingresa una API Key válida.', 'error');
-    const { error } = await sb.from('mis_cuentas_config').upsert({ id: 1, gemini_api_key: key });
-    if (error) return showAlert('Error guardando API Key: ' + error.message, 'error');
-    GEMINI_API_KEY = key;
-    showAlert('API Key guardada correctamente en Supabase.', 'ok');
-  }
-
-  function toggleKeyVis() {
-    const inp = document.getElementById('geminiKeyInput');
-    inp.type = inp.type === 'password' ? 'text' : 'password';
-  }
-
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function escanearMasivo() {
-    const fileInput = document.getElementById('boletaImg');
-    const file = fileInput.files[0];
-    if (!file) return showAlert('Selecciona primero una imagen de boleta o listado.', 'error');
-    if (!GEMINI_API_KEY) {
-      await cargarConfig();
-      if (!GEMINI_API_KEY) return showAlert('Falta configurar la Gemini API Key en la pestaña Config.', 'error');
-    }
-
-    const btn = document.getElementById('btnScan');
-    btn.disabled = true;
-    btn.textContent = 'Analizando imagen...';
-
-    try {
-      const base64Data = await fileToBase64(file);
-      const prompt = `Analiza esta imagen (puede ser una boleta individual o una lista de cuentas como Servipag/banco).
-Extrae TODAS las cuentas o cobros visibles sin omitir ninguno.
-Devuelve ÚNICAMENTE un arreglo JSON válido con objetos que tengan exactamente estas claves:
-- "concepto": string (nombre del servicio + alias o etiqueta si aparece, ej: "Cencosud Tarjeta (mama2 cenco)" o "CGE (luz topo)")
-- "monto": number (valor entero en pesos chilenos sin puntos ni signos, ej: 878338)
-- "fecha": string (formato YYYY-MM-DD si hay fecha de vencimiento/emisión visible; si no hay fecha visible, usa "${new Date().toISOString().slice(0,10)}")
-- "responsable": string (elige solo uno entre: "Menita", "Mario", "Javier", "César", o "Compartida". Usa pistas del texto como "mena" -> "Menita", "mario" -> "Mario", "javier" -> "Javier", "cesar" -> "César"; si es luz, agua, gas, internet o servicio común del hogar sin nombre propio, usa "Compartida").`;
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: file.type || 'image/jpeg', data: base64Data } }
-            ]
-          }],
-          generationConfig: {
-            response_mime_type: 'application/json',
-            temperature: 0.1
-          }
-        })
-      });
-
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error?.message || 'Error en la API de Gemini');
+      if (error) {
+        console.error("Error cargando config:", error);
+        return;
       }
-
-      const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      const parsed = JSON.parse(rawText);
-      itemsEscaneados = Array.isArray(parsed) ? parsed : [parsed];
-
-      if (itemsEscaneados.length === 0) {
-        showAlert('No se detectaron cuentas legibles en la imagen.', 'error');
-      } else {
-        renderBatchPreview();
-        showAlert(`Se detectaron ${itemsEscaneados.length} cuenta(s). Revisa y guarda.`, 'ok');
-      }
-    } catch (err) {
-      showAlert('Error al escanear: ' + err.message, 'error');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Escanear Imagen con IA';
-    }
-  }
-
-  function renderBatchPreview() {
-    const container = document.getElementById('batchContainer');
-    const list = document.getElementById('batchList');
-    document.getElementById('batchCountLabel').textContent = `${itemsEscaneados.length} cuenta(s) detectada(s)`;
-    list.innerHTML = '';
-
-    itemsEscaneados.forEach((item, idx) => {
-      const resp = ['Menita', 'Mario', 'Javier', 'César', 'Compartida'].includes(item.responsable)
-        ? item.responsable
-        : 'Compartida';
-      const row = document.createElement('div');
-      row.className = 'batch-item';
-      row.innerHTML = `
-        <input type="checkbox" id="chk_${idx}" checked />
-        <input type="text" id="con_${idx}" value="${(item.concepto || '').replace(/"/g, '&quot;')}" />
-        <input type="number" id="mon_${idx}" value="${Math.round(Number(item.monto) || 0)}" />
-        <input type="date" id="fec_${idx}" value="${item.fecha || new Date().toISOString().slice(0,10)}" />
-        <select id="res_${idx}">
-          <option value="Compartida" ${resp === 'Compartida' ? 'selected' : ''}>Compartida (Hogar)</option>
-          <option value="Menita" ${resp === 'Menita' ? 'selected' : ''}>Menita</option>
-          <option value="Mario" ${resp === 'Mario' ? 'selected' : ''}>Mario</option>
-          <option value="Javier" ${resp === 'Javier' ? 'selected' : ''}>Javier</option>
-          <option value="César" ${resp === 'César' ? 'selected' : ''}>César</option>
-        </select>
-      `;
-      list.appendChild(row);
-    });
-
-    container.style.display = 'block';
-  }
-
-  function limpiarBatch() {
-    itemsEscaneados = [];
-    document.getElementById('batchContainer').style.display = 'none';
-    document.getElementById('batchList').innerHTML = '';
-    document.getElementById('boletaImg').value = '';
-  }
-
-  async function guardarBatchSeleccionado() {
-    const rowsToInsert = [];
-    itemsEscaneados.forEach((_, idx) => {
-      if (document.getElementById(`chk_${idx}`)?.checked) {
-        const concepto = document.getElementById(`con_${idx}`).value.trim();
-        const monto = Number(document.getElementById(`mon_${idx}`).value) || 0;
-        const fecha = document.getElementById(`fec_${idx}`).value || new Date().toISOString().slice(0,10);
-        const responsable = document.getElementById(`res_${idx}`).value;
-        if (concepto && monto > 0) {
-          rowsToInsert.push({
-            concepto,
-            monto,
-            fecha,
-            responsable,
-            pagada: false
-          });
+      if (data) {
+        state.config = { ...state.config, ...data };
+        document.getElementById("geminiKeyInput").value = state.config.gemini_api_key || "";
+        if (state.config.tema) {
+          document.documentElement.setAttribute("data-theme", state.config.tema);
         }
       }
+    }
+
+    async function verificarPin() {
+      const ingresado = document.getElementById("pinInput").value.trim();
+      const pinCorrecto = String(state.config.pin_acceso || "1984");
+      if (ingresado === pinCorrecto) {
+        sessionStorage.setItem("cuentas_auth", "1");
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("appView").style.display = "block";
+        await cargarDatosBD();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verificarPin();
     });
 
-    if (rowsToInsert.length === 0) {
-      return showAlert('Marca al menos una cuenta válida para guardar.', 'error');
+    function cerrarSesion() {
+      sessionStorage.removeItem("cuentas_auth");
+      location.reload();
     }
 
-    const { error } = await sb.from('mis_cuentas_boletas').insert(rowsToInsert);
-    if (error) {
-      return showAlert('Error guardando cuentas: ' + error.message, 'error');
+    function alternarTema() {
+      const actual = document.documentElement.getAttribute("data-theme");
+      const nuevo = actual === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", nuevo);
+      state.config.tema = nuevo;
     }
 
-    showAlert(`¡Listo! Se guardaron ${rowsToInsert.length} cuenta(s) en la cartola.`, 'ok');
-    limpiarBatch();
-    await cargarTodo();
-  }
-
-  async function guardarCuentaManual() {
-    const concepto = document.getElementById('manualConcepto').value.trim();
-    const monto = Number(document.getElementById('manualMonto').value) || 0;
-    const fecha = document.getElementById('manualFecha').value || new Date().toISOString().slice(0,10);
-    const responsable = document.getElementById('manualResponsable').value;
-
-    if (!concepto || monto <= 0) {
-      return showAlert('Completa concepto y monto válido.', 'error');
+    function cambiarTab(btn) {
+      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("main .section").forEach(s => s.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
     }
 
-    const { error } = await sb.from('mis_cuentas_boletas').insert([{
-      concepto,
-      monto,
-      fecha,
-      responsable,
-      pagada: false
-    }]);
+    async function cargarDatosBD() {
+      const [resBoletas, resPrestamos, resConfig] = await Promise.all([
+        db.from("mis_cuentas_boletas").select("*").order("fecha", { ascending: false }),
+        db.from("mis_cuentas_prestamos").select("*").order("fecha", { ascending: false }),
+        db.from("mis_cuentas_config").select("*").eq("id", 1).maybeSingle()
+      ]);
 
-    if (error) return showAlert('Error guardando cuenta: ' + error.message, 'error');
+      if (resBoletas.error) mostrarError("Error cargando cuentas: " + resBoletas.error.message);
+      else state.boletas = resBoletas.data || [];
 
-    document.getElementById('manualConcepto').value = '';
-    document.getElementById('manualMonto').value = '';
-    showAlert('Cuenta guardada correctamente.', 'ok');
-    await cargarTodo();
-  }
+      if (resPrestamos.error) mostrarError("Error cargando préstamos: " + resPrestamos.error.message);
+      else state.prestamos = resPrestamos.data || [];
 
-  async function togglePagadaBoleta(id, estadoActual) {
-    const { error } = await sb.from('mis_cuentas_boletas').update({ pagada: !estadoActual }).eq('id', id);
-    if (error) return showAlert('Error actualizando estado: ' + error.message, 'error');
-    await cargarTodo();
-  }
+      if (resConfig.data) {
+        state.config = { ...state.config, ...resConfig.data };
+        document.getElementById("geminiKeyInput").value = state.config.gemini_api_key || "";
+      }
 
-  async function eliminarBoleta(id) {
-    if (!confirm('¿Eliminar esta cuenta?')) return;
-    const { error } = await sb.from('mis_cuentas_boletas').delete().eq('id', id);
-    if (error) return showAlert('Error eliminando: ' + error.message, 'error');
-    await cargarTodo();
-  }
-
-  async function guardarPrestamo() {
-    const persona = document.getElementById('prestamoPersona').value;
-    const detalle = document.getElementById('prestamoDetalle').value.trim();
-    const monto = Number(document.getElementById('prestamoMonto').value) || 0;
-    const fecha = document.getElementById('prestamoFecha').value || new Date().toISOString().slice(0,10);
-
-    if (!detalle || monto <= 0) return showAlert('Completa detalle y monto del préstamo.', 'error');
-
-    const { error } = await sb.from('mis_cuentas_prestamos').insert([{
-      persona,
-      detalle,
-      monto,
-      fecha,
-      pagado: false
-    }]);
-
-    if (error) return showAlert('Error guardando préstamo: ' + error.message, 'error');
-
-    document.getElementById('prestamoDetalle').value = '';
-    document.getElementById('prestamoMonto').value = '';
-    showAlert('Préstamo registrado.', 'ok');
-    await cargarTodo();
-  }
-
-  async function togglePagadoPrestamo(id, estadoActual) {
-    const { error } = await sb.from('mis_cuentas_prestamos').update({ pagado: !estadoActual }).eq('id', id);
-    if (error) return showAlert('Error actualizando préstamo: ' + error.message, 'error');
-    await cargarTodo();
-  }
-
-  async function cargarTodo() {
-    const mes = document.getElementById('mesFiltro').value;
-    const todo = document.getElementById('todoHistorial').checked;
-    document.getElementById('mesBadge').textContent = todo ? 'Todo el historial' : mes;
-
-    let qBoletas = sb.from('mis_cuentas_boletas').select('*').order('fecha', { ascending: false });
-    let qPrestamos = sb.from('mis_cuentas_prestamos').select('*').order('fecha', { ascending: false });
-
-    if (!todo && mes) {
-      qBoletas = qBoletas.gte('fecha', `${mes}-01`).lte('fecha', `${mes}-31`);
-      qPrestamos = qPrestamos.gte('fecha', `${mes}-01`).lte('fecha', `${mes}-31`);
+      renderTodo();
     }
 
-    const [{ data: boletas, error: e1 }, { data: prestamos, error: e2 }] = await Promise.all([qBoletas, qPrestamos]);
-    if (e1) showAlert('Error cargando boletas: ' + e1.message, 'error');
-    if (e2) showAlert('Error cargando préstamos: ' + e2.message, 'error');
+    function filtrarPorPeriodo(lista) {
+      const verTodo = document.getElementById("verTodoHistorial").checked;
+      const mes = document.getElementById("filtroMes").value;
+      document.getElementById("badgePeriodo").textContent = verTodo ? "Todo el historial" : mes;
+      if (verTodo || !mes) return lista;
+      return lista.filter(item => String(item.fecha || "").startsWith(mes));
+    }
 
-    renderCartola(boletas || [], prestamos || []);
-    renderTablas(boletas || [], prestamos || []);
-  }
+    function renderTodo() {
+      renderResumenYCartola();
+      renderPrestamos();
+    }
 
-  function renderCartola(boletas, prestamos) {
-    const cont = document.getElementById('resumenPersonas');
-    cont.innerHTML = '';
+    function renderResumenYCartola() {
+      const boletasFiltradas = filtrarPorPeriodo(state.boletas);
+      const prestamosFiltrados = filtrarPorPeriodo(state.prestamos);
 
-    const pendientesBoletas = boletas.filter(b => !b.pagada);
-    const compartidas = pendientesBoletas.filter(b => (b.responsable || 'Compartida') === 'Compartida');
-    const totalCompartido = compartidas.reduce((acc, b) => acc + Number(b.monto || 0), 0);
-    const cuotaCompartida = totalCompartido / PERSONAS_HOGAR.length;
+      const pendientes = boletasFiltradas.filter(b => (b.estado || "pendiente").toLowerCase() !== "pagada");
+      const compartidas = pendientes.filter(b => (b.responsable || "Compartida") === "Compartida");
+      const totalCompartido = compartidas.reduce((acc, b) => acc + Number(b.monto || 0), 0);
+      const cuotaCompartida = totalCompartido / INTEGRANTES.length;
 
-    PERSONAS_HOGAR.forEach(persona => {
-      const propias = pendientesBoletas.filter(b => b.responsable === persona);
-      const totalPropio = propias.reduce((acc, b) => acc + Number(b.monto || 0), 0);
-      const totalCuentas = cuotaCompartida + totalPropio;
-      const itemsCuentas = compartidas.length + propias.length;
+      const contResumen = document.getElementById("resumenPersonas");
+      contResumen.innerHTML = "";
 
-      const prestActivos = prestamos.filter(p => !p.pagado && p.persona === persona);
-      const totalPrest = prestActivos.reduce((acc, p) => acc + Number(p.monto || 0), 0);
+      INTEGRANTES.forEach(persona => {
+        const propias = pendientes.filter(b => b.responsable === persona);
+        const totalPropias = propias.reduce((acc, b) => acc + Number(b.monto || 0), 0);
+        const prestamosActivos = prestamosFiltrados.filter(p => p.persona === persona && (p.estado || "pendiente").toLowerCase() !== "pagado");
+        const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + Number(p.monto || 0), 0);
 
-      const granTotal = totalCuentas + totalPrest;
-      const esAdmin = persona === 'César';
+        const totalPersona = cuotaCompartida + totalPropias + totalPrestamos;
+        const cantItems = compartidas.length + propias.length;
 
-      const div = document.createElement('div');
-      div.className = 'person-row';
-      div.innerHTML = `
-        <div>
-          <strong style="font-size:1.05rem;">${persona}</strong>
-          ${esAdmin ? '<span class="badge">Administrador</span>' : ''}
-          <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">
-            Cuentas hogar pendientes: ${formatCLP(totalCuentas)} (${itemsCuentas} ítems) · Préstamos activos: ${formatCLP(totalPrest)} (${prestActivos.length} activos)
+        const row = document.createElement("div");
+        row.className = "person-row";
+        row.innerHTML = `
+          <div>
+            <div class="person-name">
+              <span>${persona}</span>
+              ${persona === "César" ? '<span class="badge">Administrador</span>' : ""}
+            </div>
+            <div class="person-detail">
+              Cuentas hogar pendientes: ${formatoCLP(cuotaCompartida + totalPropias)} (${cantItems} ítems) · Préstamos activos: ${formatoCLP(totalPrestamos)} (${prestamosActivos.length} activos)
+            </div>
           </div>
-        </div>
-        <div style="text-align:right;display:flex;align-items:center;gap:10px;">
-          <span class="${granTotal > 0 && !esAdmin ? 'amount-warn' : 'amount-ok'}">
-            ${esAdmin ? 'Tu parte: ' + formatCLP(granTotal) : 'Debe transferir: ' + formatCLP(granTotal)}
-          </span>
-          ${!esAdmin ? `<button onclick="copiarWhatsApp('${persona}', ${Math.round(totalCuentas)}, ${Math.round(totalPrest)}, ${Math.round(granTotal)})">Copiar WhatsApp</button>` : ''}
-        </div>
-      `;
-      cont.appendChild(div);
-    });
-  }
+          <div class="person-actions">
+            <span class="amount-highlight">${persona === "César" ? "Tu parte" : "Debe transferir"}: ${formatoCLP(totalPersona)}</span>
+            <button class="btn-sm" onclick="copiarWhatsApp('${persona}', ${Math.round(totalPersona)}, ${Math.round(cuotaCompartida)}, ${Math.round(totalPropias)}, ${Math.round(totalPrestamos)})">Copiar WhatsApp</button>
+          </div>
+        `;
+        contResumen.appendChild(row);
+      });
 
-  function copiarWhatsApp(persona, cuentas, prestamos, total) {
-    const mes = document.getElementById('mesBadge').textContent;
-    const txt = `Hola ${persona}, resumen de cuentas (${mes}):\n• Cuentas del hogar: ${formatCLP(cuentas)}\n• Préstamos activos: ${formatCLP(prestamos)}\n*Total a transferir a César: ${formatCLP(total)}*`;
-    navigator.clipboard.writeText(txt);
-    showAlert(`Resumen de ${persona} copiado al portapapeles.`, 'ok');
-  }
+      const tbody = document.getElementById("tablaCartolaBody");
+      tbody.innerHTML = "";
+      if (boletasFiltradas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin cuentas registradas para este filtro.</td></tr>`;
+        return;
+      }
 
-  function renderTablas(boletas, prestamos) {
-    const tb = document.getElementById('tablaBoletas');
-    tb.innerHTML = boletas.map(b => `
-      <tr>
-        <td>${b.concepto || b.servicio || '-'}</td>
-        <td><span class="badge">${b.responsable || 'Compartida'}</span></td>
-        <td>${b.fecha || '-'}</td>
-        <td><strong>${formatCLP(b.monto)}</strong></td>
-        <td>${b.pagada ? '<span style="color:var(--accent);">Pagada</span>' : '<span style="color:var(--warn);">Pendiente</span>'}</td>
-        <td style="display:flex;gap:6px;">
-          <button onclick="togglePagadaBoleta(${b.id}, ${!!b.pagada})">${b.pagada ? 'Reabrir' : 'Marcar Pagada'}</button>
-          <button class="danger" onclick="eliminarBoleta(${b.id})">X</button>
-        </td>
-      </tr>
-    `).join('');
-
-    const tp = document.getElementById('tablaPrestamos');
-    tp.innerHTML = prestamos.map(p => `
-      <tr>
-        <td><strong>${p.persona}</strong></td>
-        <td>${p.detalle || '-'}</td>
-        <td>${p.fecha || '-'}</td>
-        <td><strong>${formatCLP(p.monto)}</strong></td>
-        <td>${p.pagado ? '<span style="color:var(--accent);">Saldado</span>' : '<span style="color:var(--warn);">Activo</span>'}</td>
-        <td>
-          <button onclick="togglePagadoPrestamo(${p.id}, ${!!p.pagado})">${p.pagado ? 'Reactivar' : 'Saldar'}</button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  async function initApp() {
-    const hoy = new Date();
-    document.getElementById('mesFiltro').value = hoy.toISOString().slice(0, 7);
-    document.getElementById('manualFecha').value = hoy.toISOString().slice(0, 10);
-    document.getElementById('prestamoFecha').value = hoy.toISOString().slice(0, 10);
-    await cargarConfig();
-    await cargarTodo();
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    if (localStorage.getItem('cuentas_auth') === '1') {
-      initApp();
-    } else {
-      document.getElementById('appView').style.display = 'none';
-      document.getElementById('loginView').style.display = 'block';
+      boletasFiltradas.forEach(b => {
+        const pagada = (b.estado || "pendiente").toLowerCase() === "pagada";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${b.concepto || b.servicio || "Sin concepto"}</td>
+          <td>${b.responsable || "Compartida"}</td>
+          <td>${b.fecha || "-"}</td>
+          <td>${formatoCLP(b.monto)}</td>
+          <td><span class="status-pill ${pagada ? "status-pagada" : "status-pendiente"}">${pagada ? "Pagada" : "Pendiente"}</span></td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn-sm" onclick="alternarEstadoBoleta(${b.id}, '${pagada ? "pendiente" : "pagada"}')">${pagada ? "Reabrir" : "Pagar"}</button>
+            <button class="btn-sm btn-danger" onclick="eliminarBoleta(${b.id})">X</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
-  });
-</script>
+
+    function copiarWhatsApp(persona, total, compartida, propias, prestamos) {
+      const periodo = document.getElementById("badgePeriodo").textContent;
+      const texto = `Hola ${persona}, resumen cuentas (${periodo}):\n• Parte cuentas compartidas: ${formatoCLP(compartida)}\n• Cuentas propias: ${formatoCLP(propias)}\n• Préstamos activos: ${formatoCLP(prestamos)}\n*Total a transferir a César: ${formatoCLP(total)}*`;
+      navigator.clipboard.writeText(texto);
+      mostrarOk(`Resumen de ${persona} copiado al portapapeles.`);
+    }
+
+    async function agregarCuentaManual() {
+      const concepto = document.getElementById("cuentaConcepto").value.trim();
+      const monto = Number(document.getElementById("cuentaMonto").value);
+      const fecha = document.getElementById("cuentaFecha").value;
+      const responsable = document.getElementById("cuentaResponsable").value;
+
+      if (!concepto || !monto || !fecha) {
+        mostrarError("Completa concepto, monto y fecha.");
+        return;
+      }
+
+      const { error } = await db.from("mis_cuentas_boletas").insert([{
+        concepto,
+        monto,
+        fecha,
+        responsable,
+        estado: "pendiente"
+      }]);
+
+      if (error) {
+        mostrarError("Error guardando cuenta: " + error.message);
+        return;
+      }
+
+      document.getElementById("cuentaConcepto").value = "";
+      document.getElementById("cuentaMonto").value = "";
+      mostrarOk("Cuenta guardada correctamente.");
+      await cargarDatosBD();
+    }
+
+    async function alternarEstadoBoleta(id, nuevoEstado) {
+      const { error } = await db.from("mis_cuentas_boletas").update({ estado: nuevoEstado }).eq("id", id);
+      if (error) mostrarError("Error actualizando estado: " + error.message);
+      else await cargarDatosBD();
+    }
+
+    async function eliminarBoleta(id) {
+      if (!confirm("¿Eliminar esta cuenta?")) return;
+      const { error } = await db.from("mis_cuentas_boletas").delete().eq("id", id);
+      if (error) mostrarError("Error eliminando cuenta: " + error.message);
+      else await cargarDatosBD();
+    }
+
+    // Préstamos
+    function renderPrestamos() {
+      const lista = filtrarPorPeriodo(state.prestamos);
+      const tbody = document.getElementById("tablaPrestamosBody");
+      tbody.innerHTML = "";
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin préstamos registrados en este filtro.</td></tr>`;
+        return;
+      }
+
+      lista.forEach(p => {
+        const pagado = (p.estado || "pendiente").toLowerCase() === "pagado";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.persona}</td>
+          <td>${p.detalle || "-"}</td>
+          <td>${p.fecha || "-"}</td>
+          <td>${formatoCLP(p.monto)}</td>
+          <td><span class="status-pill ${pagado ? "status-pagada" : "status-pendiente"}">${pagado ? "Saldado" : "Activo"}</span></td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn-sm" onclick="alternarEstadoPrestamo(${p.id}, '${pagado ? "pendiente" : "pagado"}')">${pagado ? "Reactivar" : "Saldar"}</button>
+            <button class="btn-sm btn-danger" onclick="eliminarPrestamo(${p.id})">X</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function agregarPrestamo() {
+      const persona = document.getElementById("prestamoPersona").value;
+      const detalle = document.getElementById("prestamoDetalle").value.trim();
+      const monto = Number(document.getElementById("prestamoMonto").value);
+      const fecha = document.getElementById("prestamoFecha").value;
+
+      if (!detalle || !monto || !fecha) {
+        mostrarError("Completa detalle, monto y fecha del préstamo.");
+        return;
+      }
+
+      const { error } = await db.from("mis_cuentas_prestamos").insert([{
+        persona,
+        detalle,
+        monto,
+        fecha,
+        estado: "pendiente"
+      }]);
+
+      if (error) {
+        mostrarError("Error guardando préstamo: " + error.message);
+        return;
+      }
+
+      document.getElementById("prestamoDetalle").value = "";
+      document.getElementById("prestamoMonto").value = "";
+      mostrarOk("Préstamo registrado.");
+      await cargarDatosBD();
+    }
+
+    async function alternarEstadoPrestamo(id, nuevoEstado) {
+      const { error } = await db.from("mis_cuentas_prestamos").update({ estado: nuevoEstado }).eq("id", id);
+      if (error) mostrarError("Error actualizando préstamo: " + error.message);
+      else await cargarDatosBD();
+    }
+
+    async function eliminarPrestamo(id) {
+      if (!confirm("¿Eliminar este préstamo?")) return;
+      const { error } = await db.from("mis_cuentas_prestamos").delete().eq("id", id);
+      if (error) mostrarError("Error eliminando préstamo: " + error.message);
+      else await cargarDatosBD();
+    }
+
+    // Configuración Gemini API Key
+    async function guardarApiKeyBD() {
+      const apiKey = document.getElementById("geminiKeyInput").value.trim();
+      if (!apiKey) {
+        mostrarError("Ingresa una clave válida antes de guardar.");
+        return;
+      }
+
+      const { error } = await db
+        .from("mis_cuentas_config")
+        .upsert([{ id: 1, gemini_api_key: apiKey, actualizado_en: new Date().toISOString() }]);
+
+      if (error) {
+        mostrarError("Error guardando API Key: " + error.message);
+        return;
+      }
+
+      state.config.gemini_api_key = apiKey;
+      mostrarOk("Gemini API Key guardada en la base de datos.");
+    }
+
+    function toggleMostrarClave() {
+      const inp = document.getElementById("geminiKeyInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    // Escáner Masivo con Gemini IA
+    function archivoABase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function escanearImagenMasiva() {
+      const fileInput = document.getElementById("scanFile");
+      const file = fileInput.files[0];
+      const apiKey = (state.config.gemini_api_key || document.getElementById("geminiKeyInput").value || "").trim();
+
+      if (!file) {
+        mostrarError("Selecciona primero una imagen de boleta o captura.");
+        return;
+      }
+      if (!apiKey) {
+        mostrarError("No hay Gemini API Key configurada en la pestaña Config.");
+        return;
+      }
+
+      const status = document.getElementById("scanStatus");
+      status.textContent = "Analizando imagen con Gemini...";
+
+      try {
+        const base64Data = await archivoABase64(file);
+        const fechaDefecto = document.getElementById("cuentaFecha").value;
+
+        const prompt = `Analiza esta imagen de boleta(s) o resumen de pago de servicios en Chile.
+Extrae TODAS las cuentas o cobros visibles como un arreglo JSON puro sin markdown ni texto extra, con esta estructura exacta:
+[{"concepto":"Nombre del servicio","monto":12345,"fecha":"YYYY-MM-DD","responsable":"Compartida"}]
+Reglas:
+- monto debe ser un número entero en pesos chilenos sin puntos ni símbolos.
+- Si no se distingue fecha exacta, usa "${fechaDefecto}".
+- responsable por defecto es "Compartida".`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: file.type || "image/jpeg", data: base64Data } }
+              ]
+            }]
+          })
+        });
+
+        const json = await resp.json();
+        if (!resp.ok) {
+          throw new Error(json.error?.message || "Error llamando a Gemini API");
+        }
+
+        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        const cleanJson = rawText.replace(/```json|```/gi, "").trim();
+        const items = JSON.parse(cleanJson);
+
+        if (!Array.isArray(items) || items.length === 0) {
+          status.textContent = "No se detectaron cobros claros en la imagen.";
+          return;
+        }
+
+        state.scanItems = items;
+        renderPreviewScan();
+        status.textContent = `Se detectaron ${items.length} cuenta(s). Revisa antes de guardar.`;
+      } catch (err) {
+        console.error(err);
+        status.textContent = "";
+        mostrarError("Error en escáner IA: " + err.message);
+      }
+    }
+
+    function renderPreviewScan() {
+      const box = document.getElementById("scanPreviewBox");
+      const tbody = document.getElementById("scanPreviewBody");
+      tbody.innerHTML = "";
+      box.style.display = "block";
+
+      state.scanItems.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="checkbox" id="scanChk_${idx}" checked /></td>
+          <td><input type="text" id="scanCon_${idx}" value="${String(item.concepto || "").replace(/"/g, "&quot;")}" /></td>
+          <td><input type="number" id="scanMon_${idx}" value="${Number(item.monto || 0)}" /></td>
+          <td><input type="date" id="scanFec_${idx}" value="${item.fecha || document.getElementById("cuentaFecha").value}" /></td>
+          <td>
+            <select id="scanRes_${idx}">
+              <option value="Compartida" ${item.responsable === "Compartida" ? "selected" : ""}>Compartida</option>
+              <option value="César" ${item.responsable === "César" ? "selected" : ""}>César</option>
+              <option value="Menita" ${item.responsable === "Menita" ? "selected" : ""}>Menita</option>
+              <option value="Mario" ${item.responsable === "Mario" ? "selected" : ""}>Mario</option>
+              <option value="Javier" ${item.responsable === "Javier" ? "selected" : ""}>Javier</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function guardarLoteEscaneado() {
+      const lote = [];
+      state.scanItems.forEach((_, idx) => {
+        if (document.getElementById(`scanChk_${idx}`).checked) {
+          const concepto = document.getElementById(`scanCon_${idx}`).value.trim();
+          const monto = Number(document.getElementById(`scanMon_${idx}`).value);
+          const fecha = document.getElementById(`scanFec_${idx}`).value;
+          const responsable = document.getElementById(`scanRes_${idx}`).value;
+          if (concepto && monto > 0) {
+            lote.push({ concepto, monto, fecha, responsable, estado: "pendiente" });
+          }
+        }
+      });
+
+      if (lote.length === 0) {
+        mostrarError("Selecciona al menos una fila válida para guardar.");
+        return;
+      }
+
+      const { error } = await db.from("mis_cuentas_boletas").insert(lote);
+      if (error) {
+        mostrarError("Error guardando lote: " + error.message);
+        return;
+      }
+
+      limpiarPreviewScan();
+      mostrarOk(`Se guardaron ${lote.length} cuenta(s) desde el escáner.`);
+      await cargarDatosBD();
+    }
+
+    function limpiarPreviewScan() {
+      state.scanItems = [];
+      document.getElementById("scanPreviewBox").style.display = "none";
+      document.getElementById("scanStatus").textContent = "";
+      document.getElementById("scanFile").value = "";
+    }
+
+    // Arranque
+    (async function boot() {
+      await cargarConfiguracionInicial();
+      if (sessionStorage.getItem("cuentas_auth") === "1") {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("appView").style.display = "block";
+        await cargarDatosBD();
+      }
+    })();
+  </script>
 </body>
 </html>
