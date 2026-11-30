@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v1.5</title>
+  <title>Mis Cuentas & Préstamos v1.5.1</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -52,6 +52,24 @@
       font-weight: 700;
       font-size: 1.15rem;
       color: var(--accent);
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .brand span.ver {
       font-size: 0.78rem;
@@ -212,7 +230,11 @@
 <body>
 
 <div id="loginView" class="login-wrap" style="display:none;">
-  <h2 style="color:var(--accent);margin-top:0;">Mis Cuentas & Préstamos v1.5</h2>
+  <div class="brand-logo" style="margin:0 auto 12px;width:48px;height:48px;">
+    <img id="loginLogoImg" src="logo.png" alt="Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+    <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-weight:800;color:var(--accent);">MC</span>
+  </div>
+  <h2 style="color:var(--accent);margin-top:0;">Mis Cuentas & Préstamos v1.5.1</h2>
   <p style="color:var(--muted);font-size:0.9rem;">Ingresa PIN de acceso</p>
   <input type="password" id="pinInput" placeholder="PIN" style="width:100%;margin-bottom:12px;text-align:center;" />
   <button class="primary" style="width:100%;" onclick="checkPin()">Entrar</button>
@@ -221,8 +243,12 @@
 <div id="appView">
   <header>
     <div class="brand">
+      <div class="brand-logo">
+        <img id="headerLogoImg" src="logo.png" alt="Logo Mis Cuentas" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <span id="headerLogoFallback" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-weight:800;color:var(--accent);">MC</span>
+      </div>
       <span>Mis Cuentas & Préstamos</span>
-      <span class="ver">v1.5 · Escáner Masivo</span>
+      <span class="ver">v1.5.1 · Escáner Masivo</span>
     </div>
     <div class="header-controls">
       <input type="month" id="mesFiltro" onchange="cargarTodo()" />
