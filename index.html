@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.1.0</title>
+  <title>Mis Cuentas & Préstamos v2.2.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -287,13 +287,16 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      margin-bottom: 12px;
+      gap: 12px;
     }
 
     .person-row:last-child {
-      border-bottom: none;
+      margin-bottom: 0;
     }
 
     .person-name {
@@ -307,19 +310,34 @@
     .person-detail {
       font-size: 0.84rem;
       color: var(--text-muted);
-      margin-top: 3px;
+      margin-top: 4px;
+    }
+
+    .person-breakdown {
+      font-size: 0.83rem;
+      color: var(--text-main);
+      margin-top: 6px;
+      line-height: 1.4;
     }
 
     .person-actions {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .person-actions {
+        align-items: flex-start;
+        width: 100%;
+      }
     }
 
     .amount-highlight {
       font-weight: 700;
       color: var(--accent);
-      font-size: 0.96rem;
+      font-size: 1.15rem;
     }
 
     .grid-form {
@@ -439,7 +457,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.1.0 · Escáner Masivo</span>
+        <span class="badge">v2.2.0 · Escáner Masivo</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -472,7 +490,7 @@
       <section id="tabCartola" class="section active">
         <div class="card">
           <h3>
-            <span>Resumen por Persona — Lo que deben transferir a César</span>
+            <span>Resumen por Persona — Cuentas a transferir a César</span>
             <span class="badge" id="badgePeriodo"></span>
           </h3>
           <div id="resumenPersonas"></div>
@@ -1116,18 +1134,31 @@
         "Menita": 0,
         "Mario": 0
       };
+      const detalleCuentasPersona = {
+        "César": [],
+        "Javier": [],
+        "Menita": [],
+        "Mario": []
+      };
 
       pendientes.forEach(b => {
         const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
         const total = montoBoleta(b);
+        const nombre = conceptoBoleta(b);
 
         if (tipo === "fijo_mas_reparto") {
           const fijoCesar = Math.min(total, montoFijoCesarBoleta(b));
           const resto = Math.max(0, total - fijoCesar);
           const cuotaResto = resto / INTEGRANTES.length;
           INTEGRANTES.forEach(p => {
-            montosCuentas[p] += cuotaResto + (p === "César" ? fijoCesar : 0);
+            const aporte = cuotaResto + (p === "César" ? fijoCesar : 0);
+            montosCuentas[p] += aporte;
             itemsCuentas[p] += 1;
+            if (p === "César") {
+              detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)}) + parte resto (${formatoCLP(cuotaResto)}) = ${formatoCLP(aporte)}`);
+            } else {
+              detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(aporte)})`);
+            }
           });
           return;
         }
@@ -1138,6 +1169,7 @@
           participantes.forEach(p => {
             montosCuentas[p] += cuota;
             itemsCuentas[p] += 1;
+            detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(cuota)})`);
           });
           return;
         }
@@ -1146,11 +1178,13 @@
         if (Object.prototype.hasOwnProperty.call(montosCuentas, resp)) {
           montosCuentas[resp] += total;
           itemsCuentas[resp] += 1;
+          detalleCuentasPersona[resp].push(`${nombre} (${formatoCLP(total)})`);
         } else {
           const cuota = total / INTEGRANTES.length;
           INTEGRANTES.forEach(p => {
             montosCuentas[p] += cuota;
             itemsCuentas[p] += 1;
+            detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(cuota)})`);
           });
         }
       });
@@ -1164,23 +1198,32 @@
         const prestamosActivos = prestamosFiltrados.filter(p => nombrePersonaPrestamo(p) === persona && String(p.estado || "pendiente").toLowerCase() !== "pagado" && String(p.estado || "pendiente").toLowerCase() !== "saldado");
         const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + montoPrestamo(p), 0);
 
+        const partesDetalle = [...detalleCuentasPersona[persona]];
+        prestamosActivos.forEach(p => {
+          partesDetalle.push(`Préstamo ${detallePrestamo(p)} (${formatoCLP(montoPrestamo(p))})`);
+        });
+        const textoIncluye = partesDetalle.length > 0 ? partesDetalle.join(", ") : "Sin cuentas ni préstamos pendientes";
+
         const totalPersona = totalCuentasPersona + totalPrestamos;
 
         const row = document.createElement("div");
         row.className = "person-row";
         row.innerHTML = `
-          <div>
+          <div style="flex:1;min-width:240px;">
             <div class="person-name">
-              <span>${persona}</span>
+              <span>${persona} (${persona === "César" ? "Tu parte a pagar" : "Debe transferir"})</span>
               ${persona === "César" ? '<span class="badge">Administrador</span>' : ""}
             </div>
+            <div class="amount-highlight" style="margin-top:6px;">${formatoCLP(totalPersona)}</div>
             <div class="person-detail">
               Cuentas hogar pendientes: ${formatoCLP(totalCuentasPersona)} (${cantItems} ítems) · Préstamos activos: ${formatoCLP(totalPrestamos)} (${prestamosActivos.length} activos)
             </div>
+            <div class="person-breakdown">
+              Incluye: ${textoIncluye}
+            </div>
           </div>
           <div class="person-actions">
-            <span class="amount-highlight">${persona === "César" ? "Tu parte" : "Debe transferir"}: ${formatoCLP(totalPersona)}</span>
-            <button class="btn-sm" onclick="copiarWhatsApp('${persona}', ${Math.round(totalPersona)}, ${Math.round(totalCuentasPersona)}, 0, ${Math.round(totalPrestamos)})">Copiar WhatsApp</button>
+            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${persona}', ${Math.round(totalPersona)}, '${encodeURIComponent(textoIncluye)}')">Copiar WhatsApp (${persona})</button>
           </div>
         `;
         contResumen.appendChild(row);
@@ -1214,9 +1257,10 @@
       });
     }
 
-    function copiarWhatsApp(persona, total, compartida, propias, prestamos) {
+    function copiarWhatsApp(persona, total, detalleEncoded) {
       const periodo = document.getElementById("badgePeriodo").textContent;
-      const texto = `Hola ${persona}, resumen cuentas (${periodo}):\n• Cuentas hogar pendientes: ${formatoCLP(compartida + propias)}\n• Préstamos activos: ${formatoCLP(prestamos)}\n*Total a transferir a César: ${formatoCLP(total)}*`;
+      const detalle = decodeURIComponent(detalleEncoded || "");
+      const texto = `Hola ${persona}, resumen cuentas (${periodo}):\n• Incluye: ${detalle}\n*Total a transferir a César: ${formatoCLP(total)}*`;
       navigator.clipboard.writeText(texto);
       mostrarOk(`Resumen de ${persona} copiado al portapapeles.`);
     }
