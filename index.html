@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.2.0</title>
+  <title>Mis Cuentas & Préstamos v2.3.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -457,7 +457,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.2.0 · Escáner Masivo</span>
+        <span class="badge">v2.3.0 · Escáner Masivo</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -555,6 +555,22 @@
                   <label><input type="checkbox" class="edit-member-chk" value="Mario" checked /> Mario</label>
                 </div>
               </div>
+              <div class="field" style="grid-column:1 / -1;">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-main);">
+                  <input type="checkbox" id="editExternoActivo" onchange="toggleExternoEdicion()" />
+                  Aporte fijo de integrante externo (ej. Tía Maigo en Cencosud)
+                </label>
+                <div id="editExternoCampos" class="grid-form" style="display:none;margin-top:8px;">
+                  <div class="field">
+                    <label>Nombre integrante externo</label>
+                    <input type="text" id="editExternoNombre" placeholder="Tía Maigo" />
+                  </div>
+                  <div class="field">
+                    <label>Monto fijo externo ($ CLP)</label>
+                    <input type="number" id="editExternoMonto" placeholder="90000" />
+                  </div>
+                </div>
+              </div>
             </div>
             <div style="margin-top:12px;display:flex;gap:10px;">
               <button class="btn-primary btn-sm" onclick="guardarEdicionBoleta()">Guardar Cambios</button>
@@ -588,6 +604,7 @@
                       <th>Fecha</th>
                       <th>Responsable</th>
                       <th>Fijo César ($)</th>
+                      <th>Externo / Monto</th>
                     </tr>
                   </thead>
                   <tbody id="scanPreviewBody"></tbody>
@@ -637,6 +654,22 @@
                 <label><input type="checkbox" class="manual-member-chk" value="Javier" checked /> Javier</label>
                 <label><input type="checkbox" class="manual-member-chk" value="Menita" checked /> Menita</label>
                 <label><input type="checkbox" class="manual-member-chk" value="Mario" checked /> Mario</label>
+              </div>
+            </div>
+            <div class="field" style="grid-column:1 / -1;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-main);">
+                <input type="checkbox" id="manualExternoActivo" onchange="toggleExternoManual()" />
+                Aporte fijo de integrante externo (ej. Tía Maigo en Cencosud)
+              </label>
+              <div id="manualExternoCampos" class="grid-form" style="display:none;margin-top:8px;">
+                <div class="field">
+                  <label>Nombre integrante externo</label>
+                  <input type="text" id="manualExternoNombre" placeholder="Tía Maigo" />
+                </div>
+                <div class="field">
+                  <label>Monto fijo externo ($ CLP)</label>
+                  <input type="number" id="manualExternoMonto" placeholder="90000" />
+                </div>
               </div>
             </div>
             <button class="btn-primary" onclick="agregarCuentaManual()">Guardar Cuenta</button>
@@ -806,6 +839,27 @@
       return Math.max(0, Number(b?.monto_fijo_cesar ?? 0));
     }
 
+    function extraerExternoBoleta(b) {
+      const raw = String(b?.alias_referencia || "").trim();
+      const match = raw.match(/^\[EXT:([^|\]]+)\|(\d+(?:\.\d+)?)\]/i);
+      if (match) {
+        return {
+          nombre: match[1].trim() || "Tía Maigo",
+          monto: Math.max(0, Number(match[2] || 0))
+        };
+      }
+      return { nombre: "Tía Maigo", monto: 0 };
+    }
+
+    function limpiarConceptoSinPrefijoExterno(b) {
+      const rawConcepto = b?.concepto || b?.servicio || "Sin concepto";
+      const rawAlias = String(b?.alias_referencia || "").trim();
+      if (rawAlias && !/^\[EXT:/i.test(rawAlias) && rawConcepto === "Sin concepto") {
+        return rawAlias;
+      }
+      return rawConcepto;
+    }
+
     function obtenerParticipantesBoleta(b) {
       const raw = String(b?.pagado_por || "").trim();
       if (!raw) return [...INTEGRANTES];
@@ -815,33 +869,45 @@
     }
 
     function conceptoBoleta(b) {
-      return b?.concepto || b?.servicio || b?.alias_referencia || "Sin concepto";
+      return limpiarConceptoSinPrefijoExternoo(b);
+    }
+
+    function limpiarConceptoSinPrefijoExternoo(b) {
+      return limpiarConceptoSinPrefijoExterno(b);
     }
 
     function responsableBoleta(b) {
+      const ext = extraerExternoBoleta(b);
       const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
+      let baseLabel = "";
+
       if (tipo === "fijo_mas_reparto") {
         const fijo = montoFijoCesarBoleta(b);
-        return `César ${formatoCLP(fijo)} + resto ÷ 4`;
-      }
-      if (tipo === "partes_iguales") {
+        baseLabel = `César ${formatoCLP(fijo)} + resto ÷ 4`;
+      } else if (tipo === "partes_iguales") {
         const raw = String(b?.pagado_por || "").trim();
         const partes = raw ? raw.split(",").map(p => p.trim()).filter(p => INTEGRANTES.includes(p)) : [];
         if (partes.length > 0 && partes.length < INTEGRANTES.length) {
-          return `${partes.join(", ")} (÷ ${partes.length})`;
+          baseLabel = `${partes.join(", ")} (÷ ${partes.length})`;
+        } else {
+          baseLabel = "Compartida";
         }
-        return "Compartida";
+      } else if (tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
+        baseLabel = "Compartida";
+      } else {
+        const pagadoPor = String(b?.pagado_por || "").toLowerCase().trim();
+        if (pagadoPor === "cesar" || pagadoPor === "césar") baseLabel = "César";
+        else if (pagadoPor === "menita") baseLabel = "Menita";
+        else if (pagadoPor === "mario") baseLabel = "Mario";
+        else if (pagadoPor === "javier") baseLabel = "Javier";
+        else if (b?.pagado_por && String(b.pagado_por).trim() !== "") baseLabel = b.pagado_por;
+        else baseLabel = b?.tipo_reparto || "Compartida";
       }
-      if (tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
-        return "Compartida";
+
+      if (ext.monto > 0) {
+        return `${ext.nombre} (${formatoCLP(ext.monto)}) + ${baseLabel}`;
       }
-      const pagadoPor = String(b?.pagado_por || "").toLowerCase().trim();
-      if (pagadoPor === "cesar" || pagadoPor === "césar") return "César";
-      if (pagadoPor === "menita") return "Menita";
-      if (pagadoPor === "mario") return "Mario";
-      if (pagadoPor === "javier") return "Javier";
-      if (b?.pagado_por && String(b.pagado_por).trim() !== "") return b.pagado_por;
-      return b?.tipo_reparto || "Compartida";
+      return baseLabel;
     }
 
     function mapearTipoRepartoBD(responsable) {
@@ -877,6 +943,22 @@
       document.getElementById("editParticipantesWrap").style.display = val === "Seleccionados" ? "block" : "none";
     }
 
+    function toggleExternoManual() {
+      const chk = document.getElementById("manualExternoActivo").checked;
+      document.getElementById("manualExternoCampos").style.display = chk ? "grid" : "none";
+      if (chk && !document.getElementById("manualExternoNombre").value.trim()) {
+        document.getElementById("manualExternoNombre").value = "Tía Maigo";
+      }
+    }
+
+    function toggleExternoEdicion() {
+      const chk = document.getElementById("editExternoActivo").checked;
+      document.getElementById("editExternoCampos").style.display = chk ? "grid" : "none";
+      if (chk && !document.getElementById("editExternoNombre").value.trim()) {
+        document.getElementById("editExternoNombre").value = "Tía Maigo";
+      }
+    }
+
     function abrirEdicionBoleta(id) {
       const b = state.boletas.find(item => Number(item.id) === Number(id));
       if (!b) return;
@@ -896,8 +978,12 @@
       } else if (tipo === "partes_iguales" && partesSel.length > 0 && partesSel.length < INTEGRANTES.length) {
         selectorVal = "Seleccionados";
       } else if (tipo === "individual") {
-        const resp = responsableBoleta(b);
-        selectorVal = INTEGRANTES.includes(resp) ? resp : "César";
+        const lowResp = rawPagado.toLowerCase();
+        const resp = lowResp === "cesar" || lowResp === "césar" ? "César" :
+          lowResp === "menita" ? "Menita" :
+          lowResp === "mario" ? "Mario" :
+          lowResp === "javier" ? "Javier" : "César";
+        selectorVal = resp;
       }
 
       document.getElementById("editBoletaResponsable").value = selectorVal;
@@ -907,6 +993,12 @@
       document.querySelectorAll(".edit-member-chk").forEach(chk => {
         chk.checked = activeMembers.includes(chk.value);
       });
+
+      const ext = extraerExternoBoleta(b);
+      document.getElementById("editExternoActivo").checked = ext.monto > 0;
+      document.getElementById("editExternoNombre").value = ext.nombre || "Tía Maigo";
+      document.getElementById("editExternoMonto").value = ext.monto > 0 ? ext.monto : 90000;
+      toggleExternoEdicion();
 
       toggleMontoFijoEdicion();
       document.getElementById("editBoletaPanel").style.display = "block";
@@ -932,6 +1024,10 @@
         return;
       }
 
+      const extActivo = document.getElementById("editExternoActivo").checked;
+      const extNombre = (document.getElementById("editExternoNombre").value || "Tía Maigo").trim();
+      const extMonto = extActivo ? Math.max(0, Number(document.getElementById("editExternoMonto").value || 0)) : 0;
+
       let pagadoPorValor = "César";
       if (responsable === "Seleccionados") {
         const elegidos = Array.from(document.querySelectorAll(".edit-member-chk:checked")).map(el => el.value);
@@ -954,7 +1050,8 @@
         periodo_mes: `${fecha.slice(0, 7)}-01`,
         tipo_reparto: tipoRepartoBD,
         pagado_por: pagadoPorValor,
-        monto_fijo_cesar: montoFijoCesar
+        monto_fijo_cesar: montoFijoCesar,
+        alias_referencia: extMonto > 0 ? `[EXT:${extNombre}|${extMonto}]` : null
       };
 
       const { error } = await db.from("mis_cuentas_boletas").update(payload).eq("id", id);
@@ -1141,14 +1238,30 @@
         "Mario": []
       };
 
+      const externosResumen = {};
+
       pendientes.forEach(b => {
         const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
         const total = montoBoleta(b);
         const nombre = conceptoBoleta(b);
+        const ext = extraerExternoBoleta(b);
+        const aporteExterno = ext.monto > 0 ? Math.min(total, ext.monto) : 0;
+
+        if (aporteExterno > 0) {
+          const extKey = ext.nombre || "Tía Maigo";
+          if (!externosResumen[extKey]) {
+            externosResumen[extKey] = { total: 0, items: 0, detalle: [] };
+          }
+          externosResumen[extKey].total += aporteExterno;
+          externosResumen[extKey].items += 1;
+          externosResumen[extKey].detalle.push(`${nombre} (${formatoCLP(aporteExterno)})`);
+        }
+
+        const montoRestante = Math.max(0, total - aporteExterno);
 
         if (tipo === "fijo_mas_reparto") {
-          const fijoCesar = Math.min(total, montoFijoCesarBoleta(b));
-          const resto = Math.max(0, total - fijoCesar);
+          const fijoCesar = Math.min(montoRestante, montoFijoCesarBoleta(b));
+          const resto = Math.max(0, montoRestante - fijoCesar);
           const cuotaResto = resto / INTEGRANTES.length;
           INTEGRANTES.forEach(p => {
             const aporte = cuotaResto + (p === "César" ? fijoCesar : 0);
@@ -1165,7 +1278,7 @@
 
         if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
           const participantes = obtenerParticipantesBoleta(b);
-          const cuota = total / participantes.length;
+          const cuota = montoRestante / participantes.length;
           participantes.forEach(p => {
             montosCuentas[p] += cuota;
             itemsCuentas[p] += 1;
@@ -1174,13 +1287,18 @@
           return;
         }
 
-        const resp = responsableBoleta(b);
+        const rawPagado = String(b?.pagado_por || "").toLowerCase().trim();
+        const resp = rawPagado === "cesar" || rawPagado === "césar" ? "César" :
+          rawPagado === "menita" ? "Menita" :
+          rawPagado === "mario" ? "Mario" :
+          rawPagado === "javier" ? "Javier" : responsableBoleta(b);
+
         if (Object.prototype.hasOwnProperty.call(montosCuentas, resp)) {
-          montosCuentas[resp] += total;
+          montosCuentas[resp] += montoRestante;
           itemsCuentas[resp] += 1;
-          detalleCuentasPersona[resp].push(`${nombre} (${formatoCLP(total)})`);
+          detalleCuentasPersona[resp].push(`${nombre} (${formatoCLP(montoRestante)})`);
         } else {
-          const cuota = total / INTEGRANTES.length;
+          const cuota = montoRestante / INTEGRANTES.length;
           INTEGRANTES.forEach(p => {
             montosCuentas[p] += cuota;
             itemsCuentas[p] += 1;
@@ -1227,6 +1345,32 @@
           </div>
         `;
         contResumen.appendChild(row);
+      });
+
+      Object.keys(externosResumen).forEach(extNombre => {
+        const extData = externosResumen[extNombre];
+        const textoExt = extData.detalle.join(", ");
+        const rowExt = document.createElement("div");
+        rowExt.className = "person-row";
+        rowExt.innerHTML = `
+          <div style="flex:1;min-width:240px;">
+            <div class="person-name">
+              <span>${extNombre} (Integrante externo · Debe transferir)</span>
+              <span class="badge">Externo</span>
+            </div>
+            <div class="amount-highlight" style="margin-top:6px;">${formatoCLP(extData.total)}</div>
+            <div class="person-detail">
+              Aporte externo pendiente: ${formatoCLP(extData.total)} (${extData.items} ítems)
+            </div>
+            <div class="person-breakdown">
+              Incluye: ${textoExt}
+            </div>
+          </div>
+          <div class="person-actions">
+            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${extNombre.replace(/'/g, "\\'")}', ${Math.round(extData.total)}, '${encodeURIComponent(textoExt)}')">Copiar WhatsApp (${extNombre})</button>
+          </div>
+        `;
+        contResumen.appendChild(rowExt);
       });
 
       const tbody = document.getElementById("tablaCartolaBody");
@@ -1280,6 +1424,10 @@
         return;
       }
 
+      const extActivo = document.getElementById("manualExternoActivo").checked;
+      const extNombre = (document.getElementById("manualExternoNombre").value || "Tía Maigo").trim();
+      const extMonto = extActivo ? Math.max(0, Number(document.getElementById("manualExternoMonto").value || 0)) : 0;
+
       let pagadoPorValor = "César";
       if (responsable === "Seleccionados") {
         const elegidos = Array.from(document.querySelectorAll(".manual-member-chk:checked")).map(el => el.value);
@@ -1304,6 +1452,7 @@
         tipo_reparto: tipoRepartoBD,
         pagado_por: pagadoPorValor,
         monto_fijo_cesar: montoFijoCesar,
+        alias_referencia: extMonto > 0 ? `[EXT:${extNombre}|${extMonto}]` : null,
         estado: "pendiente",
         estado_boleta: "pendiente"
       }]);
@@ -1316,6 +1465,7 @@
       document.getElementById("cuentaConcepto").value = "";
       document.getElementById("cuentaMonto").value = "";
       document.getElementById("cuentaMontoFijoCesar").value = "";
+      document.getElementById("manualExternoMonto").value = "";
       mostrarOk("Cuenta guardada correctamente.");
       await cargarDatosBD();
     }
@@ -1552,6 +1702,10 @@ Reglas:
             </select>
           </td>
           <td><input type="number" id="scanFijo_${idx}" value="30000" /></td>
+          <td style="display:flex;gap:4px;">
+            <input type="text" id="scanExtNom_${idx}" placeholder="Tía Maigo" style="width:95px;" />
+            <input type="number" id="scanExtMon_${idx}" placeholder="0" style="width:85px;" />
+          </td>
         `;
         tbody.appendChild(tr);
       });
@@ -1569,6 +1723,8 @@ Reglas:
           const montoFijoCesar = tipoRepartoBD === "fijo_mas_reparto"
             ? Math.max(0, Number(document.getElementById(`scanFijo_${idx}`)?.value || 0))
             : 0;
+          const extNom = (document.getElementById(`scanExtNom_${idx}`)?.value || "Tía Maigo").trim();
+          const extMon = Math.max(0, Number(document.getElementById(`scanExtMon_${idx}`)?.value || 0));
           if (concepto && monto > 0) {
             lote.push({
               concepto,
@@ -1579,6 +1735,7 @@ Reglas:
               tipo_reparto: tipoRepartoBD,
               pagado_por: tipoRepartoBD === "individual" ? responsable : (tipoRepartoBD === "partes_iguales" ? INTEGRANTES.join(", ") : "César"),
               monto_fijo_cesar: montoFijoCesar,
+              alias_referencia: extMon > 0 ? `[EXT:${extNom}|${extMon}]` : null,
               estado: "pendiente",
               estado_boleta: "pendiente"
             });
