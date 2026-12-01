@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v1.9.0</title>
+  <title>Mis Cuentas & Préstamos v2.0.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -387,6 +387,15 @@
       background: rgba(16, 185, 129, 0.04);
       margin-bottom: 16px;
     }
+
+    .edit-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.06);
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -409,7 +418,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v1.9.0 · Escáner Masivo</span>
+        <span class="badge">v2.0.0 · Escáner Masivo</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -460,6 +469,44 @@
               <tbody id="tablaCartolaBody"></tbody>
             </table>
           </div>
+
+          <div id="editBoletaPanel" class="edit-panel">
+            <h3 style="margin-bottom:10px;">Editar Participación / Cuenta</h3>
+            <input type="hidden" id="editBoletaId" />
+            <div class="grid-form">
+              <div class="field">
+                <label>Concepto</label>
+                <input type="text" id="editBoletaConcepto" />
+              </div>
+              <div class="field">
+                <label>Monto Total ($ CLP)</label>
+                <input type="number" id="editBoletaMonto" />
+              </div>
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="editBoletaFecha" />
+              </div>
+              <div class="field">
+                <label>Reparto / Asignado a</label>
+                <select id="editBoletaResponsable" onchange="toggleMontoFijoEdicion()">
+                  <option value="Compartida">Compartida (÷ 4)</option>
+                  <option value="Fijo + Reparto">César fijo + resto ÷ 4</option>
+                  <option value="César">César (individual)</option>
+                  <option value="Menita">Menita (individual)</option>
+                  <option value="Mario">Mario (individual)</option>
+                  <option value="Javier">Javier (individual)</option>
+                </select>
+              </div>
+              <div class="field" id="editMontoFijoWrap" style="display:none;">
+                <label>Monto Fijo César ($ CLP)</label>
+                <input type="number" id="editBoletaMontoFijoCesar" placeholder="30000" />
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;">
+              <button class="btn-primary btn-sm" onclick="guardarEdicionBoleta()">Guardar Cambios</button>
+              <button class="btn-sm" onclick="cerrarEdicionBoleta()">Cancelar</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -486,6 +533,7 @@
                       <th>Monto ($)</th>
                       <th>Fecha</th>
                       <th>Responsable</th>
+                      <th>Fijo César ($)</th>
                     </tr>
                   </thead>
                   <tbody id="scanPreviewBody"></tbody>
@@ -514,13 +562,18 @@
             </div>
             <div class="field">
               <label>Asignado a</label>
-              <select id="cuentaResponsable">
+              <select id="cuentaResponsable" onchange="toggleMontoFijoManual()">
                 <option value="Compartida">Compartida (÷ 4)</option>
+                <option value="Fijo + Reparto">César fijo + resto ÷ 4</option>
                 <option value="César">César</option>
                 <option value="Menita">Menita</option>
                 <option value="Mario">Mario</option>
                 <option value="Javier">Javier</option>
               </select>
+            </div>
+            <div class="field" id="manualMontoFijoWrap" style="display:none;">
+              <label>Monto Fijo César ($ CLP)</label>
+              <input type="number" id="cuentaMontoFijoCesar" placeholder="30000" />
             </div>
             <button class="btn-primary" onclick="agregarCuentaManual()">Guardar Cuenta</button>
           </div>
@@ -655,12 +708,20 @@
       return Number(b?.monto_total ?? b?.monto ?? b?.monto_fijo_cesar ?? 0);
     }
 
+    function montoFijoCesarBoleta(b) {
+      return Math.max(0, Number(b?.monto_fijo_cesar ?? 0));
+    }
+
     function conceptoBoleta(b) {
       return b?.concepto || b?.servicio || b?.alias_referencia || "Sin concepto";
     }
 
     function responsableBoleta(b) {
       const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
+      if (tipo === "fijo_mas_reparto") {
+        const fijo = montoFijoCesarBoleta(b);
+        return `César ${formatoCLP(fijo)} + resto ÷ 4`;
+      }
       if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
         return "Compartida";
       }
@@ -675,6 +736,7 @@
 
     function mapearTipoRepartoBD(responsable) {
       const low = String(responsable || "").toLowerCase().trim();
+      if (low === "fijo_mas_reparto" || low === "fijo + reparto") return "fijo_mas_reparto";
       const esCompartida = ["compartida", "compartido", "dividida", "dividido", "hogar", "igual", "partes_iguales", ""].includes(low);
       if (esCompartida) return "partes_iguales";
       return "individual";
@@ -690,6 +752,81 @@
       const raw = String(b?.estado_boleta || b?.estado || "pendiente").toLowerCase().trim();
       if (raw === "pagada" || raw === "pagada_por_cesar" || raw === "pagado") return "pagada";
       return raw;
+    }
+
+    function toggleMontoFijoManual() {
+      const val = document.getElementById("cuentaResponsable").value;
+      document.getElementById("manualMontoFijoWrap").style.display = val === "Fijo + Reparto" ? "block" : "none";
+    }
+
+    function toggleMontoFijoEdicion() {
+      const val = document.getElementById("editBoletaResponsable").value;
+      document.getElementById("editMontoFijoWrap").style.display = val === "Fijo + Reparto" ? "block" : "none";
+    }
+
+    function abrirEdicionBoleta(id) {
+      const b = state.boletas.find(item => Number(item.id) === Number(id));
+      if (!b) return;
+      document.getElementById("editBoletaId").value = b.id;
+      document.getElementById("editBoletaConcepto").value = conceptoBoleta(b);
+      document.getElementById("editBoletaMonto").value = montoBoleta(b);
+      const f = String(fechaBoleta(b)).slice(0, 10);
+      document.getElementById("editBoletaFecha").value = f || document.getElementById("cuentaFecha").value;
+
+      const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
+      let selectorVal = "Compartida";
+      if (tipo === "fijo_mas_reparto") {
+        selectorVal = "Fijo + Reparto";
+      } else if (tipo === "individual") {
+        const resp = responsableBoleta(b);
+        selectorVal = INTEGRANTES.includes(resp) ? resp : "César";
+      }
+      document.getElementById("editBoletaResponsable").value = selectorVal;
+      document.getElementById("editBoletaMontoFijoCesar").value = montoFijoCesarBoleta(b) || 30000;
+      toggleMontoFijoEdicion();
+      document.getElementById("editBoletaPanel").style.display = "block";
+    }
+
+    function cerrarEdicionBoleta() {
+      document.getElementById("editBoletaPanel").style.display = "none";
+    }
+
+    async function guardarEdicionBoleta() {
+      const id = Number(document.getElementById("editBoletaId").value);
+      const concepto = document.getElementById("editBoletaConcepto").value.trim();
+      const monto = Number(document.getElementById("editBoletaMonto").value);
+      const fecha = document.getElementById("editBoletaFecha").value;
+      const responsable = document.getElementById("editBoletaResponsable").value;
+      const tipoRepartoBD = mapearTipoRepartoBD(responsable);
+      const montoFijoCesar = tipoRepartoBD === "fijo_mas_reparto"
+        ? Math.max(0, Number(document.getElementById("editBoletaMontoFijoCesar").value || 0))
+        : 0;
+
+      if (!concepto || !monto || !fecha) {
+        mostrarError("Completa concepto, monto y fecha para guardar los cambios.");
+        return;
+      }
+
+      const payload = {
+        concepto,
+        servicio: concepto,
+        monto_total: monto,
+        fecha,
+        periodo_mes: `${fecha.slice(0, 7)}-01`,
+        tipo_reparto: tipoRepartoBD,
+        pagado_por: tipoRepartoBD === "individual" ? responsable : "César",
+        monto_fijo_cesar: montoFijoCesar
+      };
+
+      const { error } = await db.from("mis_cuentas_boletas").update(payload).eq("id", id);
+      if (error) {
+        mostrarError("Error actualizando cuenta: " + error.message);
+        return;
+      }
+
+      cerrarEdicionBoleta();
+      mostrarOk("Participación de la cuenta actualizada.");
+      await cargarDatosBD();
     }
 
     function fechaPrestamo(p) {
@@ -845,21 +982,64 @@
       const prestamosFiltrados = filtrarPorPeriodo(state.prestamos, fechaPrestamo);
 
       const pendientes = boletasFiltradas.filter(b => estadoBoleta(b) !== "pagada");
-      const compartidas = pendientes.filter(b => responsableBoleta(b) === "Compartida");
-      const totalCompartido = compartidas.reduce((acc, b) => acc + montoBoleta(b), 0);
-      const cuotaCompartida = totalCompartido / INTEGRANTES.length;
+
+      const montosCuentas = {
+        "César": 0,
+        "Javier": 0,
+        "Menita": 0,
+        "Mario": 0
+      };
+      const itemsCuentas = {
+        "César": 0,
+        "Javier": 0,
+        "Menita": 0,
+        "Mario": 0
+      };
+
+      pendientes.forEach(b => {
+        const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
+        const total = montoBoleta(b);
+
+        if (tipo === "fijo_mas_reparto") {
+          const fijoCesar = Math.min(total, montoFijoCesarBoleta(b));
+          const resto = Math.max(0, total - fijoCesar);
+          const cuotaResto = resto / INTEGRANTES.length;
+          INTEGRANTES.forEach(p => {
+            montosCuentas[p] += cuotaResto + (p === "César" ? fijoCesar : 0);
+            itemsCuentas[p] += 1;
+          });
+          return;
+        }
+
+        const resp = responsableBoleta(b);
+        if (resp === "Compartida") {
+          const cuota = total / INTEGRANTES.length;
+          INTEGRANTES.forEach(p => {
+            montosCuentas[p] += cuota;
+            itemsCuentas[p] += 1;
+          });
+        } else if (Object.prototype.hasOwnProperty.call(montosCuentas, resp)) {
+          montosCuentas[resp] += total;
+          itemsCuentas[resp] += 1;
+        } else {
+          const cuota = total / INTEGRANTES.length;
+          INTEGRANTES.forEach(p => {
+            montosCuentas[p] += cuota;
+            itemsCuentas[p] += 1;
+          });
+        }
+      });
 
       const contResumen = document.getElementById("resumenPersonas");
       contResumen.innerHTML = "";
 
       INTEGRANTES.forEach(persona => {
-        const propias = pendientes.filter(b => responsableBoleta(b) === persona);
-        const totalPropias = propias.reduce((acc, b) => acc + montoBoleta(b), 0);
+        const totalCuentasPersona = montosCuentas[persona] || 0;
+        const cantItems = itemsCuentas[persona] || 0;
         const prestamosActivos = prestamosFiltrados.filter(p => nombrePersonaPrestamo(p) === persona && String(p.estado || "pendiente").toLowerCase() !== "pagado" && String(p.estado || "pendiente").toLowerCase() !== "saldado");
         const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + montoPrestamo(p), 0);
 
-        const totalPersona = cuotaCompartida + totalPropias + totalPrestamos;
-        const cantItems = compartidas.length + propias.length;
+        const totalPersona = totalCuentasPersona + totalPrestamos;
 
         const row = document.createElement("div");
         row.className = "person-row";
@@ -870,12 +1050,12 @@
               ${persona === "César" ? '<span class="badge">Administrador</span>' : ""}
             </div>
             <div class="person-detail">
-              Cuentas hogar pendientes: ${formatoCLP(cuotaCompartida + totalPropias)} (${cantItems} ítems) · Préstamos activos: ${formatoCLP(totalPrestamos)} (${prestamosActivos.length} activos)
+              Cuentas hogar pendientes: ${formatoCLP(totalCuentasPersona)} (${cantItems} ítems) · Préstamos activos: ${formatoCLP(totalPrestamos)} (${prestamosActivos.length} activos)
             </div>
           </div>
           <div class="person-actions">
             <span class="amount-highlight">${persona === "César" ? "Tu parte" : "Debe transferir"}: ${formatoCLP(totalPersona)}</span>
-            <button class="btn-sm" onclick="copiarWhatsApp('${persona}', ${Math.round(totalPersona)}, ${Math.round(cuotaCompartida)}, ${Math.round(totalPropias)}, ${Math.round(totalPrestamos)})">Copiar WhatsApp</button>
+            <button class="btn-sm" onclick="copiarWhatsApp('${persona}', ${Math.round(totalPersona)}, ${Math.round(totalCuentasPersona)}, 0, ${Math.round(totalPrestamos)})">Copiar WhatsApp</button>
           </div>
         `;
         contResumen.appendChild(row);
@@ -899,7 +1079,8 @@
           <td>${fechaMostrar ? String(fechaMostrar).slice(0, 10) : "-"}</td>
           <td>${formatoCLP(montoBoleta(b))}</td>
           <td><span class="status-pill ${pagada ? "status-pagada" : "status-pendiente"}">${pagada ? "Pagada" : "Pendiente"}</span></td>
-          <td style="display:flex;gap:6px;">
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm" onclick="abrirEdicionBoleta(${b.id})">Editar</button>
             <button class="btn-sm" onclick="alternarEstadoBoleta(${b.id}, '${pagada ? "pendiente" : "pagada"}')">${pagada ? "Reabrir" : "Pagar"}</button>
             <button class="btn-sm btn-danger" onclick="eliminarBoleta(${b.id})">X</button>
           </td>
@@ -910,7 +1091,7 @@
 
     function copiarWhatsApp(persona, total, compartida, propias, prestamos) {
       const periodo = document.getElementById("badgePeriodo").textContent;
-      const texto = `Hola ${persona}, resumen cuentas (${periodo}):\n• Parte cuentas compartidas: ${formatoCLP(compartida)}\n• Cuentas propias: ${formatoCLP(propias)}\n• Préstamos activos: ${formatoCLP(prestamos)}\n*Total a transferir a César: ${formatoCLP(total)}*`;
+      const texto = `Hola ${persona}, resumen cuentas (${periodo}):\n• Cuentas hogar pendientes: ${formatoCLP(compartida + propias)}\n• Préstamos activos: ${formatoCLP(prestamos)}\n*Total a transferir a César: ${formatoCLP(total)}*`;
       navigator.clipboard.writeText(texto);
       mostrarOk(`Resumen de ${persona} copiado al portapapeles.`);
     }
@@ -920,6 +1101,10 @@
       const monto = Number(document.getElementById("cuentaMonto").value);
       const fecha = document.getElementById("cuentaFecha").value;
       const responsable = document.getElementById("cuentaResponsable").value;
+      const tipoRepartoBD = mapearTipoRepartoBD(responsable);
+      const montoFijoCesar = tipoRepartoBD === "fijo_mas_reparto"
+        ? Math.max(0, Number(document.getElementById("cuentaMontoFijoCesar").value || 0))
+        : 0;
 
       if (!concepto || !monto || !fecha) {
         mostrarError("Completa concepto, monto y fecha.");
@@ -927,7 +1112,6 @@
       }
 
       const periodoMes = `${fecha.slice(0, 7)}-01`;
-      const tipoRepartoBD = mapearTipoRepartoBD(responsable);
       const { error } = await db.from("mis_cuentas_boletas").insert([{
         concepto,
         servicio: concepto,
@@ -935,7 +1119,8 @@
         fecha,
         periodo_mes: periodoMes,
         tipo_reparto: tipoRepartoBD,
-        pagado_por: responsable,
+        pagado_por: tipoRepartoBD === "individual" ? responsable : "César",
+        monto_fijo_cesar: montoFijoCesar,
         estado: "pendiente",
         estado_boleta: "pendiente"
       }]);
@@ -947,6 +1132,7 @@
 
       document.getElementById("cuentaConcepto").value = "";
       document.getElementById("cuentaMonto").value = "";
+      document.getElementById("cuentaMontoFijoCesar").value = "";
       mostrarOk("Cuenta guardada correctamente.");
       await cargarDatosBD();
     }
@@ -1175,12 +1361,14 @@ Reglas:
           <td>
             <select id="scanRes_${idx}">
               <option value="Compartida" ${item.responsable === "Compartida" ? "selected" : ""}>Compartida</option>
+              <option value="Fijo + Reparto" ${item.responsable === "Fijo + Reparto" ? "selected" : ""}>Fijo + Reparto</option>
               <option value="César" ${item.responsable === "César" ? "selected" : ""}>César</option>
               <option value="Menita" ${item.responsable === "Menita" ? "selected" : ""}>Menita</option>
               <option value="Mario" ${item.responsable === "Mario" ? "selected" : ""}>Mario</option>
               <option value="Javier" ${item.responsable === "Javier" ? "selected" : ""}>Javier</option>
             </select>
           </td>
+          <td><input type="number" id="scanFijo_${idx}" value="30000" /></td>
         `;
         tbody.appendChild(tr);
       });
@@ -1194,6 +1382,10 @@ Reglas:
           const monto = Number(document.getElementById(`scanMon_${idx}`).value);
           const fecha = document.getElementById(`scanFec_${idx}`).value;
           const responsable = document.getElementById(`scanRes_${idx}`).value;
+          const tipoRepartoBD = mapearTipoRepartoBD(responsable);
+          const montoFijoCesar = tipoRepartoBD === "fijo_mas_reparto"
+            ? Math.max(0, Number(document.getElementById(`scanFijo_${idx}`)?.value || 0))
+            : 0;
           if (concepto && monto > 0) {
             lote.push({
               concepto,
@@ -1201,8 +1393,9 @@ Reglas:
               monto_total: monto,
               fecha,
               periodo_mes: fecha ? `${fecha.slice(0, 7)}-01` : null,
-              tipo_reparto: mapearTipoRepartoBD(responsable),
-              pagado_por: responsable,
+              tipo_reparto: tipoRepartoBD,
+              pagado_por: tipoRepartoBD === "individual" ? responsable : "César",
+              monto_fijo_cesar: montoFijoCesar,
               estado: "pendiente",
               estado_boleta: "pendiente"
             });
