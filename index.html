@@ -396,6 +396,27 @@
       background: rgba(16, 185, 129, 0.06);
       display: none;
     }
+
+    .members-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .members-box label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -490,6 +511,7 @@
                 <label>Reparto / Asignado a</label>
                 <select id="editBoletaResponsable" onchange="toggleMontoFijoEdicion()">
                   <option value="Compartida">Compartida (÷ 4)</option>
+                  <option value="Seleccionados">Entre elegidos (2, 3 o más)</option>
                   <option value="Fijo + Reparto">César fijo + resto ÷ 4</option>
                   <option value="César">César (individual)</option>
                   <option value="Menita">Menita (individual)</option>
@@ -500,6 +522,15 @@
               <div class="field" id="editMontoFijoWrap" style="display:none;">
                 <label>Monto Fijo César ($ CLP)</label>
                 <input type="number" id="editBoletaMontoFijoCesar" placeholder="30000" />
+              </div>
+              <div class="field" id="editParticipantesWrap" style="display:none;grid-column:1 / -1;">
+                <label>Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)</label>
+                <div class="members-box">
+                  <label><input type="checkbox" class="edit-member-chk" value="César" checked /> César</label>
+                  <label><input type="checkbox" class="edit-member-chk" value="Javier" checked /> Javier</label>
+                  <label><input type="checkbox" class="edit-member-chk" value="Menita" checked /> Menita</label>
+                  <label><input type="checkbox" class="edit-member-chk" value="Mario" checked /> Mario</label>
+                </div>
               </div>
             </div>
             <div style="margin-top:12px;display:flex;gap:10px;">
@@ -564,6 +595,7 @@
               <label>Asignado a</label>
               <select id="cuentaResponsable" onchange="toggleMontoFijoManual()">
                 <option value="Compartida">Compartida (÷ 4)</option>
+                <option value="Seleccionados">Entre elegidos (2, 3 o más)</option>
                 <option value="Fijo + Reparto">César fijo + resto ÷ 4</option>
                 <option value="César">César</option>
                 <option value="Menita">Menita</option>
@@ -574,6 +606,15 @@
             <div class="field" id="manualMontoFijoWrap" style="display:none;">
               <label>Monto Fijo César ($ CLP)</label>
               <input type="number" id="cuentaMontoFijoCesar" placeholder="30000" />
+            </div>
+            <div class="field" id="manualParticipantesWrap" style="display:none;grid-column:1 / -1;">
+              <label>Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)</label>
+              <div class="members-box">
+                <label><input type="checkbox" class="manual-member-chk" value="César" checked /> César</label>
+                <label><input type="checkbox" class="manual-member-chk" value="Javier" checked /> Javier</label>
+                <label><input type="checkbox" class="manual-member-chk" value="Menita" checked /> Menita</label>
+                <label><input type="checkbox" class="manual-member-chk" value="Mario" checked /> Mario</label>
+              </div>
             </div>
             <button class="btn-primary" onclick="agregarCuentaManual()">Guardar Cuenta</button>
           </div>
@@ -712,6 +753,14 @@
       return Math.max(0, Number(b?.monto_fijo_cesar ?? 0));
     }
 
+    function obtenerParticipantesBoleta(b) {
+      const raw = String(b?.pagado_por || "").trim();
+      if (!raw) return [...INTEGRANTES];
+      const partes = raw.split(",").map(p => p.trim()).filter(Boolean);
+      const validos = partes.filter(p => INTEGRANTES.includes(p));
+      return validos.length > 0 ? validos : [...INTEGRANTES];
+    }
+
     function conceptoBoleta(b) {
       return b?.concepto || b?.servicio || b?.alias_referencia || "Sin concepto";
     }
@@ -722,7 +771,15 @@
         const fijo = montoFijoCesarBoleta(b);
         return `César ${formatoCLP(fijo)} + resto ÷ 4`;
       }
-      if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
+      if (tipo === "partes_iguales") {
+        const raw = String(b?.pagado_por || "").trim();
+        const partes = raw ? raw.split(",").map(p => p.trim()).filter(p => INTEGRANTES.includes(p)) : [];
+        if (partes.length > 0 && partes.length < INTEGRANTES.length) {
+          return `${partes.join(", ")} (÷ ${partes.length})`;
+        }
+        return "Compartida";
+      }
+      if (tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
         return "Compartida";
       }
       const pagadoPor = String(b?.pagado_por || "").toLowerCase().trim();
@@ -737,6 +794,7 @@
     function mapearTipoRepartoBD(responsable) {
       const low = String(responsable || "").toLowerCase().trim();
       if (low === "fijo_mas_reparto" || low === "fijo + reparto") return "fijo_mas_reparto";
+      if (low === "seleccionados" || low === "elegidos") return "partes_iguales";
       const esCompartida = ["compartida", "compartido", "dividida", "dividido", "hogar", "igual", "partes_iguales", ""].includes(low);
       if (esCompartida) return "partes_iguales";
       return "individual";
@@ -757,11 +815,13 @@
     function toggleMontoFijoManual() {
       const val = document.getElementById("cuentaResponsable").value;
       document.getElementById("manualMontoFijoWrap").style.display = val === "Fijo + Reparto" ? "block" : "none";
+      document.getElementById("manualParticipantesWrap").style.display = val === "Seleccionados" ? "block" : "none";
     }
 
     function toggleMontoFijoEdicion() {
       const val = document.getElementById("editBoletaResponsable").value;
       document.getElementById("editMontoFijoWrap").style.display = val === "Fijo + Reparto" ? "block" : "none";
+      document.getElementById("editParticipantesWrap").style.display = val === "Seleccionados" ? "block" : "none";
     }
 
     function abrirEdicionBoleta(id) {
@@ -774,15 +834,27 @@
       document.getElementById("editBoletaFecha").value = f || document.getElementById("cuentaFecha").value;
 
       const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
+      const rawPagado = String(b?.pagado_por || "").trim();
+      const partesSel = rawPagado ? rawPagado.split(",").map(p => p.trim()).filter(p => INTEGRANTES.includes(p)) : [];
+
       let selectorVal = "Compartida";
       if (tipo === "fijo_mas_reparto") {
         selectorVal = "Fijo + Reparto";
+      } else if (tipo === "partes_iguales" && partesSel.length > 0 && partesSel.length < INTEGRANTES.length) {
+        selectorVal = "Seleccionados";
       } else if (tipo === "individual") {
         const resp = responsableBoleta(b);
         selectorVal = INTEGRANTES.includes(resp) ? resp : "César";
       }
+
       document.getElementById("editBoletaResponsable").value = selectorVal;
       document.getElementById("editBoletaMontoFijoCesar").value = montoFijoCesarBoleta(b) || 30000;
+
+      const activeMembers = selectorVal === "Seleccionados" ? partesSel : INTEGRANTES;
+      document.querySelectorAll(".edit-member-chk").forEach(chk => {
+        chk.checked = activeMembers.includes(chk.value);
+      });
+
       toggleMontoFijoEdicion();
       document.getElementById("editBoletaPanel").style.display = "block";
     }
@@ -807,6 +879,20 @@
         return;
       }
 
+      let pagadoPorValor = "César";
+      if (responsable === "Seleccionados") {
+        const elegidos = Array.from(document.querySelectorAll(".edit-member-chk:checked")).map(el => el.value);
+        if (elegidos.length === 0) {
+          mostrarError("Selecciona al menos una persona para repartir la cuenta.");
+          return;
+        }
+        pagadoPorValor = elegidos.join(", ");
+      } else if (tipoRepartoBD === "individual") {
+        pagadoPorValor = responsable;
+      } else if (tipoRepartoBD === "partes_iguales") {
+        pagadoPorValor = INTEGRANTES.join(", ");
+      }
+
       const payload = {
         concepto,
         servicio: concepto,
@@ -814,7 +900,7 @@
         fecha,
         periodo_mes: `${fecha.slice(0, 7)}-01`,
         tipo_reparto: tipoRepartoBD,
-        pagado_por: tipoRepartoBD === "individual" ? responsable : "César",
+        pagado_por: pagadoPorValor,
         monto_fijo_cesar: montoFijoCesar
       };
 
@@ -1011,14 +1097,18 @@
           return;
         }
 
-        const resp = responsableBoleta(b);
-        if (resp === "Compartida") {
-          const cuota = total / INTEGRANTES.length;
-          INTEGRANTES.forEach(p => {
+        if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
+          const participantes = obtenerParticipantesBoleta(b);
+          const cuota = total / participantes.length;
+          participantes.forEach(p => {
             montosCuentas[p] += cuota;
             itemsCuentas[p] += 1;
           });
-        } else if (Object.prototype.hasOwnProperty.call(montosCuentas, resp)) {
+          return;
+        }
+
+        const resp = responsableBoleta(b);
+        if (Object.prototype.hasOwnProperty.call(montosCuentas, resp)) {
           montosCuentas[resp] += total;
           itemsCuentas[resp] += 1;
         } else {
@@ -1111,6 +1201,20 @@
         return;
       }
 
+      let pagadoPorValor = "César";
+      if (responsable === "Seleccionados") {
+        const elegidos = Array.from(document.querySelectorAll(".manual-member-chk:checked")).map(el => el.value);
+        if (elegidos.length === 0) {
+          mostrarError("Selecciona al menos una persona para repartir la cuenta.");
+          return;
+        }
+        pagadoPorValor = elegidos.join(", ");
+      } else if (tipoRepartoBD === "individual") {
+        pagadoPorValor = responsable;
+      } else if (tipoRepartoBD === "partes_iguales") {
+        pagadoPorValor = INTEGRANTES.join(", ");
+      }
+
       const periodoMes = `${fecha.slice(0, 7)}-01`;
       const { error } = await db.from("mis_cuentas_boletas").insert([{
         concepto,
@@ -1119,7 +1223,7 @@
         fecha,
         periodo_mes: periodoMes,
         tipo_reparto: tipoRepartoBD,
-        pagado_por: tipoRepartoBD === "individual" ? responsable : "César",
+        pagado_por: pagadoPorValor,
         monto_fijo_cesar: montoFijoCesar,
         estado: "pendiente",
         estado_boleta: "pendiente"
@@ -1394,7 +1498,7 @@ Reglas:
               fecha,
               periodo_mes: fecha ? `${fecha.slice(0, 7)}-01` : null,
               tipo_reparto: tipoRepartoBD,
-              pagado_por: tipoRepartoBD === "individual" ? responsable : "César",
+              pagado_por: tipoRepartoBD === "individual" ? responsable : (tipoRepartoBD === "partes_iguales" ? INTEGRANTES.join(", ") : "César"),
               monto_fijo_cesar: montoFijoCesar,
               estado: "pendiente",
               estado_boleta: "pendiente"
