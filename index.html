@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v1.8.0</title>
+  <title>Mis Cuentas & Préstamos v1.9.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -409,7 +409,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v1.8.0 · Escáner Masivo</span>
+        <span class="badge">v1.9.0 · Escáner Masivo</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -661,9 +661,37 @@
 
     function responsableBoleta(b) {
       const raw = b?.tipo_reparto || b?.pagado_por || "Compartida";
-      const low = String(raw).toLowerCase();
-      if (low === "compartida" || low === "dividida" || low === "hogar" || low === "igual") return "Compartida";
+      const low = String(raw).toLowerCase().trim();
+      if (low === "compartida" || low === "compartido" || low === "dividida" || low === "dividido" || low === "hogar" || low === "igual") return "Compartida";
+      if (low === "cesar" || low === "césar") return "César";
+      if (low === "menita") return "Menita";
+      if (low === "mario") return "Mario";
+      if (low === "javier") return "Javier";
       return raw;
+    }
+
+    function mapearTipoRepartoBD(responsable) {
+      const existentes = state.boletas
+        .map(b => b?.tipo_reparto)
+        .filter(v => typeof v === "string" && v.trim() !== "");
+
+      const low = String(responsable || "").toLowerCase().trim();
+      const esCompartida = ["compartida", "compartido", "dividida", "dividido", "hogar", "igual", ""].includes(low);
+
+      if (esCompartida) {
+        const matchCompartida = existentes.find(v =>
+          ["compartida", "compartido", "dividida", "dividido", "hogar", "igual"].includes(v.toLowerCase().trim())
+        );
+        return matchCompartida || "compartida";
+      }
+
+      const matchExacto = existentes.find(v => v.toLowerCase().trim() === low);
+      if (matchExacto) return matchExacto;
+
+      const matchIndividual = existentes.find(v =>
+        ["individual", "propia", "propio", "personal", "fija", "fijo"].includes(v.toLowerCase().trim())
+      );
+      return matchIndividual || "individual";
     }
 
     function estadoBoleta(b) {
@@ -905,13 +933,15 @@
       }
 
       const periodoMes = `${fecha.slice(0, 7)}-01`;
+      const tipoRepartoBD = mapearTipoRepartoBD(responsable);
       const { error } = await db.from("mis_cuentas_boletas").insert([{
         concepto,
         servicio: concepto,
         monto_total: monto,
         fecha,
         periodo_mes: periodoMes,
-        tipo_reparto: responsable,
+        tipo_reparto: tipoRepartoBD,
+        pagado_por: responsable,
         estado: "pendiente",
         estado_boleta: "pendiente"
       }]);
@@ -1176,7 +1206,8 @@ Reglas:
               monto_total: monto,
               fecha,
               periodo_mes: fecha ? `${fecha.slice(0, 7)}-01` : null,
-              tipo_reparto: responsable,
+              tipo_reparto: mapearTipoRepartoBD(responsable),
+              pagado_por: responsable,
               estado: "pendiente",
               estado_boleta: "pendiente"
             });
