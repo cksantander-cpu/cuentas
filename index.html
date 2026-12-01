@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.3.0</title>
+  <title>Mis Cuentas & Préstamos v2.4.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -18,6 +18,7 @@
       --accent-hover: #059669;
       --danger: #ef4444;
       --warning: #f59e0b;
+      --michi: #a855f7;
       --watermark-opacity: 0.045;
     }
 
@@ -32,6 +33,7 @@
       --accent-hover: #047857;
       --danger: #dc2626;
       --warning: #d97706;
+      --michi: #7e22ce;
       --watermark-opacity: 0.05;
     }
 
@@ -155,6 +157,16 @@
       font-size: 0.78rem;
     }
 
+    .badge-michi {
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid var(--michi);
+      color: var(--text-main);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
     .header-controls {
       display: flex;
       flex-wrap: wrap;
@@ -204,18 +216,21 @@
 
     nav.tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
+      overflow-x: auto;
     }
 
     nav.tabs button {
       border: none;
       border-radius: 0;
       background: transparent;
-      padding: 13px 8px;
+      padding: 13px 6px;
       color: var(--text-muted);
       border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      font-size: 0.86rem;
     }
 
     nav.tabs button.active {
@@ -254,6 +269,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .alert-error {
@@ -345,6 +361,38 @@
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
       align-items: end;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
 
     .field label {
@@ -457,7 +505,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.3.0 · Escáner Masivo</span>
+        <span class="badge">v2.4.0 · Aportes & Michi</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -479,6 +527,7 @@
     <nav class="tabs">
       <button class="active" data-tab="tabCartola" onclick="cambiarTab(this)">Cartola</button>
       <button data-tab="tabCuentas" onclick="cambiarTab(this)">Cuentas</button>
+      <button data-tab="tabAportes" onclick="cambiarTab(this)">Mis Aportes</button>
       <button data-tab="tabPrestamos" onclick="cambiarTab(this)">Préstamos</button>
       <button data-tab="tabConfig" onclick="cambiarTab(this)">Config</button>
     </nav>
@@ -677,6 +726,123 @@
         </div>
       </section>
 
+      <section id="tabAportes" class="section">
+        <div class="card">
+          <h3>
+            <span>Resumen de Mis Aportes a la Casa & Michi</span>
+            <span class="badge" id="badgePeriodoAportes"></span>
+          </h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Aportes a la Casa (Víveres / Comida)</div>
+              <div class="stat-value" id="statAportesCasa">$0</div>
+              <div class="stat-sub" id="statAportesCasaSub">Promedio semanal (÷ 4): $0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Gasto Michi (Susy) & Personal</div>
+              <div class="stat-value" style="color:var(--michi);" id="statAportesMichi">$0</div>
+              <div class="stat-sub" id="statAportesMichiSub">0 compras registradas</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Desembolso Total del Período</div>
+              <div class="stat-value" id="statAportesTotal">$0</div>
+              <div class="stat-sub" id="statAportesTotalSub">Control personal (no entra en Cartola)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Registrar Compra Semanal o Gasto Michi</h3>
+          <div class="grid-form">
+            <div class="field">
+              <label>Comercio / Detalle</label>
+              <input type="text" id="aporteConcepto" placeholder="Ej: Lider semanal, Feria, Comida Susy" />
+            </div>
+            <div class="field">
+              <label>Categoría</label>
+              <select id="aporteCategoria">
+                <option value="Abarrotes / Supermercado">Casa: Abarrotes / Supermercado</option>
+                <option value="Feria / Verduras">Casa: Feria / Verduras</option>
+                <option value="Carnes / Pollo">Casa: Carnes / Pollo</option>
+                <option value="Pan / Gas / Otros Casa">Casa: Pan / Gas / Otros</option>
+                <option value="Gasto Michi (Susy)">Gasto Michi (Susy)</option>
+                <option value="Gasto Personal">Gasto Personal</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Monto ($ CLP)</label>
+              <input type="number" id="aporteMonto" placeholder="35000" />
+            </div>
+            <div class="field">
+              <label>Fecha Compra</label>
+              <input type="date" id="aporteFecha" />
+            </div>
+            <div class="field">
+              <label>Nota (opcional)</label>
+              <input type="text" id="aporteNota" placeholder="Ej: Pure Balance + sobres, pollo, arroz" />
+            </div>
+            <button class="btn-primary" onclick="agregarAporte()">Guardar Aporte</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Historial de Mis Aportes y Gastos Michi</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Comercio / Detalle</th>
+                  <th>Categoría</th>
+                  <th>Fecha</th>
+                  <th>Nota</th>
+                  <th>Monto</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaAportesBody"></tbody>
+            </table>
+          </div>
+
+          <div id="editAportePanel" class="edit-panel">
+            <h3 style="margin-bottom:10px;">Editar Aporte / Compra</h3>
+            <input type="hidden" id="editAporteId" />
+            <div class="grid-form">
+              <div class="field">
+                <label>Comercio / Detalle</label>
+                <input type="text" id="editAporteConcepto" />
+              </div>
+              <div class="field">
+                <label>Categoría</label>
+                <select id="editAporteCategoria">
+                  <option value="Abarrotes / Supermercado">Casa: Abarrotes / Supermercado</option>
+                  <option value="Feria / Verduras">Casa: Feria / Verduras</option>
+                  <option value="Carnes / Pollo">Casa: Carnes / Pollo</option>
+                  <option value="Pan / Gas / Otros Casa">Casa: Pan / Gas / Otros</option>
+                  <option value="Gasto Michi (Susy)">Gasto Michi (Susy)</option>
+                  <option value="Gasto Personal">Gasto Personal</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Monto ($ CLP)</label>
+                <input type="number" id="editAporteMonto" />
+              </div>
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="editAporteFecha" />
+              </div>
+              <div class="field">
+                <label>Nota</label>
+                <input type="text" id="editAporteNota" />
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;">
+              <button class="btn-primary btn-sm" onclick="guardarEdicionAporte()">Guardar Cambios</button>
+              <button class="btn-sm" onclick="cerrarEdicionAporte()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="tabPrestamos" class="section">
         <div class="card">
           <h3>Registrar Préstamo o Adelanto</h3>
@@ -758,6 +924,7 @@
     let state = {
       boletas: [],
       prestamos: [],
+      aportes: [],
       config: {
         id: 1,
         gemini_api_key: "",
@@ -777,6 +944,7 @@
       document.getElementById("filtroMes").value = `${yyyy}-${mm}`;
       document.getElementById("cuentaFecha").value = `${yyyy}-${mm}-${dd}`;
       document.getElementById("prestamoFecha").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("aporteFecha").value = `${yyyy}-${mm}-${dd}`;
     })();
 
     function mostrarError(msg) {
@@ -816,6 +984,10 @@
 
     function fechaBoleta(b) {
       return b?.fecha || b?.fecha_vencimiento || b?.periodo_mes || b?.creado_en || "";
+    }
+
+    function fechaAporte(a) {
+      return a?.fecha || a?.periodo_mes || a?.creado_en || "";
     }
 
     function coincideMesItem(item, mes, fnFecha) {
@@ -869,10 +1041,6 @@
     }
 
     function conceptoBoleta(b) {
-      return limpiarConceptoSinPrefijoExternoo(b);
-    }
-
-    function limpiarConceptoSinPrefijoExternoo(b) {
       return limpiarConceptoSinPrefijoExterno(b);
     }
 
@@ -1092,11 +1260,14 @@
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v170-sync")
+        .channel("mis-cuentas-v240-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => {
           cargarDatosBD();
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos" }, () => {
+          cargarDatosBD();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_aportes" }, () => {
           cargarDatosBD();
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_config" }, () => {
@@ -1166,9 +1337,10 @@
     }
 
     async function cargarDatosBD() {
-      const [resBoletas, resPrestamos, resConfig] = await Promise.all([
+      const [resBoletas, resPrestamos, resAportes, resConfig] = await Promise.all([
         db.from("mis_cuentas_boletas").select("*"),
         db.from("mis_cuentas_prestamos").select("*"),
+        db.from("mis_cuentas_aportes").select("*"),
         db.from("mis_cuentas_config").select("*").eq("id", 1).maybeSingle()
       ]);
 
@@ -1177,6 +1349,9 @@
 
       if (resPrestamos.error) mostrarError("Error cargando préstamos: " + resPrestamos.error.message);
       else state.prestamos = ordenarDesc(resPrestamos.data || [], fechaPrestamo);
+
+      if (resAportes.error) mostrarError("Error cargando aportes: " + resAportes.error.message);
+      else state.aportes = ordenarDesc(resAportes.data || [], fechaAporte);
 
       if (resConfig.data) {
         state.config = { ...state.config, ...resConfig.data };
@@ -1191,8 +1366,9 @@
       if (chkTodo && !chkTodo.checked && mes) {
         const hayDelMes =
           state.boletas.some(b => coincideMesItem(b, mes, fechaBoleta)) ||
-          state.prestamos.some(p => coincideMesItem(p, mes, fechaPrestamo));
-        if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0)) {
+          state.prestamos.some(p => coincideMesItem(p, mes, fechaPrestamo)) ||
+          state.aportes.some(a => coincideMesItem(a, mes, fechaAporte));
+        if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0 || state.aportes.length > 0)) {
           chkTodo.checked = true;
         }
       }
@@ -1203,13 +1379,17 @@
     function filtrarPorPeriodo(lista, fnFecha) {
       const verTodo = document.getElementById("verTodoHistorial").checked;
       const mes = document.getElementById("filtroMes").value;
-      document.getElementById("badgePeriodo").textContent = verTodo ? "Todo el historial" : mes;
+      const textoPeriodo = verTodo ? "Todo el historial" : mes;
+      document.getElementById("badgePeriodo").textContent = textoPeriodo;
+      const badgeAportes = document.getElementById("badgePeriodoAportes");
+      if (badgeAportes) badgeAportes.textContent = textoPeriodo;
       if (verTodo || !mes) return lista;
       return lista.filter(item => coincideMesItem(item, mes, fnFecha));
     }
 
     function renderTodo() {
       renderResumenYCartola();
+      renderAportes();
       renderPrestamos();
     }
 
@@ -1399,6 +1579,160 @@
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function esCategoriaMichiOPersonal(categoria) {
+      const low = String(categoria || "").toLowerCase();
+      return low.includes("michi") || low.includes("susy") || low.includes("personal");
+    }
+
+    function renderAportes() {
+      const lista = filtrarPorPeriodo(state.aportes, fechaAporte);
+      let totalCasa = 0;
+      let cantCasa = 0;
+      let totalMichiPersonal = 0;
+      let cantMichiPersonal = 0;
+
+      lista.forEach(a => {
+        const monto = Number(a?.monto || 0);
+        if (esCategoriaMichiOPersonal(a?.categoria)) {
+          totalMichiPersonal += monto;
+          cantMichiPersonal += 1;
+        } else {
+          totalCasa += monto;
+          cantCasa += 1;
+        }
+      });
+
+      const totalGeneral = totalCasa + totalMichiPersonal;
+      const promSemanalCasa = totalCasa / 4;
+
+      document.getElementById("statAportesCasa").textContent = formatoCLP(totalCasa);
+      document.getElementById("statAportesCasaSub").textContent = `${cantCasa} compras · Promedio semanal (÷ 4): ${formatoCLP(promSemanalCasa)}`;
+
+      document.getElementById("statAportesMichi").textContent = formatoCLP(totalMichiPersonal);
+      document.getElementById("statAportesMichiSub").textContent = `${cantMichiPersonal} compras personales / Susy`;
+
+      document.getElementById("statAportesTotal").textContent = formatoCLP(totalGeneral);
+      document.getElementById("statAportesTotalSub").textContent = `${lista.length} registros totales (uso propio)`;
+
+      const tbody = document.getElementById("tablaAportesBody");
+      tbody.innerHTML = "";
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin aportes ni compras registradas para este filtro.</td></tr>`;
+        return;
+      }
+
+      lista.forEach(a => {
+        const esMichi = esCategoriaMichiOPersonal(a?.categoria);
+        const fMostrar = fechaAporte(a);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${a.concepto || "-"}</td>
+          <td><span class="${esMichi ? "badge-michi" : "badge"}">${a.categoria || "Casa"}</span></td>
+          <td>${fMostrar ? String(fMostrar).slice(0, 10) : "-"}</td>
+          <td style="color:var(--text-muted);font-size:0.83rem;">${a.nota || "-"}</td>
+          <td style="font-weight:600;">${formatoCLP(a.monto)}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm" onclick="abrirEdicionAporte(${a.id})">Editar</button>
+            <button class="btn-sm btn-danger" onclick="eliminarAporte(${a.id})">X</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function agregarAporte() {
+      const concepto = document.getElementById("aporteConcepto").value.trim();
+      const categoria = document.getElementById("aporteCategoria").value;
+      const monto = Number(document.getElementById("aporteMonto").value);
+      const fecha = document.getElementById("aporteFecha").value;
+      const nota = document.getElementById("aporteNota").value.trim();
+
+      if (!concepto || !monto || !fecha) {
+        mostrarError("Completa comercio/detalle, monto y fecha del aporte.");
+        return;
+      }
+
+      const periodoMes = `${fecha.slice(0, 7)}-01`;
+      const { error } = await db.from("mis_cuentas_aportes").insert([{
+        concepto,
+        categoria,
+        monto,
+        fecha,
+        periodo_mes: periodoMes,
+        nota: nota || null
+      }]);
+
+      if (error) {
+        mostrarError("Error guardando aporte: " + error.message);
+        return;
+      }
+
+      document.getElementById("aporteConcepto").value = "";
+      document.getElementById("aporteMonto").value = "";
+      document.getElementById("aporteNota").value = "";
+      mostrarOk("Registro guardado en Mis Aportes.");
+      await cargarDatosBD();
+    }
+
+    function abrirEdicionAporte(id) {
+      const a = state.aportes.find(item => Number(item.id) === Number(id));
+      if (!a) return;
+      document.getElementById("editAporteId").value = a.id;
+      document.getElementById("editAporteConcepto").value = a.concepto || "";
+      document.getElementById("editAporteCategoria").value = a.categoria || "Abarrotes / Supermercado";
+      document.getElementById("editAporteMonto").value = Number(a.monto || 0);
+      const f = String(fechaAporte(a)).slice(0, 10);
+      document.getElementById("editAporteFecha").value = f || document.getElementById("aporteFecha").value;
+      document.getElementById("editAporteNota").value = a.nota || "";
+      document.getElementById("editAportePanel").style.display = "block";
+    }
+
+    function cerrarEdicionAporte() {
+      document.getElementById("editAportePanel").style.display = "none";
+    }
+
+    async function guardarEdicionAporte() {
+      const id = Number(document.getElementById("editAporteId").value);
+      const concepto = document.getElementById("editAporteConcepto").value.trim();
+      const categoria = document.getElementById("editAporteCategoria").value;
+      const monto = Number(document.getElementById("editAporteMonto").value);
+      const fecha = document.getElementById("editAporteFecha").value;
+      const nota = document.getElementById("editAporteNota").value.trim();
+
+      if (!concepto || !monto || !fecha) {
+        mostrarError("Completa comercio/detalle, monto y fecha para guardar.");
+        return;
+      }
+
+      const { error } = await db
+        .from("mis_cuentas_aportes")
+        .update({
+          concepto,
+          categoria,
+          monto,
+          fecha,
+          periodo_mes: `${fecha.slice(0, 7)}-01`,
+          nota: nota || null
+        })
+        .eq("id", id);
+
+      if (error) {
+        mostrarError("Error actualizando aporte: " + error.message);
+        return;
+      }
+
+      cerrarEdicionAporte();
+      mostrarOk("Aporte actualizado correctamente.");
+      await cargarDatosBD();
+    }
+
+    async function eliminarAporte(id) {
+      if (!confirm("¿Eliminar este registro de aportes?")) return;
+      const { error } = await db.from("mis_cuentas_aportes").delete().eq("id", id);
+      if (error) mostrarError("Error eliminando aporte: " + error.message);
+      else await cargarDatosBD();
     }
 
     function copiarWhatsApp(persona, total, detalleEncoded) {
