@@ -660,42 +660,36 @@
     }
 
     function responsableBoleta(b) {
-      const raw = b?.tipo_reparto || b?.pagado_por || "Compartida";
-      const low = String(raw).toLowerCase().trim();
-      if (low === "compartida" || low === "compartido" || low === "dividida" || low === "dividido" || low === "hogar" || low === "igual") return "Compartida";
-      if (low === "cesar" || low === "césar") return "César";
-      if (low === "menita") return "Menita";
-      if (low === "mario") return "Mario";
-      if (low === "javier") return "Javier";
-      return raw;
+      const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
+      if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
+        return "Compartida";
+      }
+      const pagadoPor = String(b?.pagado_por || "").toLowerCase().trim();
+      if (pagadoPor === "cesar" || pagadoPor === "césar") return "César";
+      if (pagadoPor === "menita") return "Menita";
+      if (pagadoPor === "mario") return "Mario";
+      if (pagadoPor === "javier") return "Javier";
+      if (b?.pagado_por && String(b.pagado_por).trim() !== "") return b.pagado_por;
+      return b?.tipo_reparto || "Compartida";
     }
 
     function mapearTipoRepartoBD(responsable) {
-      const existentes = state.boletas
-        .map(b => b?.tipo_reparto)
-        .filter(v => typeof v === "string" && v.trim() !== "");
-
       const low = String(responsable || "").toLowerCase().trim();
-      const esCompartida = ["compartida", "compartido", "dividida", "dividido", "hogar", "igual", ""].includes(low);
+      const esCompartida = ["compartida", "compartido", "dividida", "dividido", "hogar", "igual", "partes_iguales", ""].includes(low);
+      if (esCompartida) return "partes_iguales";
+      return "individual";
+    }
 
-      if (esCompartida) {
-        const matchCompartida = existentes.find(v =>
-          ["compartida", "compartido", "dividida", "dividido", "hogar", "igual"].includes(v.toLowerCase().trim())
-        );
-        return matchCompartida || "compartida";
-      }
-
-      const matchExacto = existentes.find(v => v.toLowerCase().trim() === low);
-      if (matchExacto) return matchExacto;
-
-      const matchIndividual = existentes.find(v =>
-        ["individual", "propia", "propio", "personal", "fija", "fijo"].includes(v.toLowerCase().trim())
-      );
-      return matchIndividual || "individual";
+    function mapearEstadoBoletaBD(nuevoEstado) {
+      const low = String(nuevoEstado || "").toLowerCase().trim();
+      if (low === "pagada" || low === "pagada_por_cesar" || low === "pagado") return "pagada_por_cesar";
+      return "pendiente";
     }
 
     function estadoBoleta(b) {
-      return String(b?.estado || b?.estado_boleta || "pendiente").toLowerCase();
+      const raw = String(b?.estado_boleta || b?.estado || "pendiente").toLowerCase().trim();
+      if (raw === "pagada" || raw === "pagada_por_cesar" || raw === "pagado") return "pagada";
+      return raw;
     }
 
     function fechaPrestamo(p) {
@@ -958,9 +952,10 @@
     }
 
     async function alternarEstadoBoleta(id, nuevoEstado) {
+      const estadoBD = mapearEstadoBoletaBD(nuevoEstado);
       const { error } = await db
         .from("mis_cuentas_boletas")
-        .update({ estado: nuevoEstado, estado_boleta: nuevoEstado })
+        .update({ estado: estadoBD, estado_boleta: estadoBD })
         .eq("id", id);
       if (error) mostrarError("Error actualizando estado: " + error.message);
       else await cargarDatosBD();
