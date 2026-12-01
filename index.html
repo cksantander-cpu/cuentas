@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.0.0</title>
+  <title>Mis Cuentas & Préstamos v2.1.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -439,10 +439,15 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.0.0 · Escáner Masivo</span>
+        <span class="badge">v2.1.0 · Escáner Masivo</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
+        <select id="tipoFiltroFecha" onchange="renderTodo()">
+          <option value="vencimiento_o_carga">Mes: boleta o carga</option>
+          <option value="vencimiento">Mes: solo boleta/venc.</option>
+          <option value="carga">Mes: solo fecha carga</option>
+        </select>
         <label style="font-size:0.85rem;display:flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="verTodoHistorial" onchange="renderTodo()" />
           Todo el historial
@@ -741,8 +746,38 @@
       return "$" + Math.round(Number(valor || 0)).toLocaleString("es-CL");
     }
 
+    function normalizarMesLocal(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}/.test(str)) return str.slice(0, 7);
+      const matchDMY = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (matchDMY) {
+        return `${matchDMY[3]}-${String(matchDMY[2]).padStart(2, "0")}`;
+      }
+      const d = new Date(str);
+      if (!Number.isNaN(d.getTime())) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        return `${yyyy}-${mm}`;
+      }
+      return str.slice(0, 7);
+    }
+
     function fechaBoleta(b) {
       return b?.fecha || b?.fecha_vencimiento || b?.periodo_mes || b?.creado_en || "";
+    }
+
+    function coincideMesItem(item, mes, fnFecha) {
+      if (!mes) return true;
+      const modo = document.getElementById("tipoFiltroFecha")?.value || "vencimiento_o_carga";
+      const fechaPrincipal = fnFecha(item);
+      const fechaCarga = item?.creado_en || "";
+      const mesPrincipal = normalizarMesLocal(fechaPrincipal);
+      const mesCarga = normalizarMesLocal(fechaCarga);
+
+      if (modo === "vencimiento") return mesPrincipal === mes;
+      if (modo === "carga") return mesCarga === mes;
+      return mesPrincipal === mes || mesCarga === mes;
     }
 
     function montoBoleta(b) {
@@ -1040,8 +1075,8 @@
       const mes = document.getElementById("filtroMes").value;
       if (chkTodo && !chkTodo.checked && mes) {
         const hayDelMes =
-          state.boletas.some(b => String(fechaBoleta(b)).startsWith(mes)) ||
-          state.prestamos.some(p => String(fechaPrestamo(p)).startsWith(mes));
+          state.boletas.some(b => coincideMesItem(b, mes, fechaBoleta)) ||
+          state.prestamos.some(p => coincideMesItem(p, mes, fechaPrestamo));
         if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0)) {
           chkTodo.checked = true;
         }
@@ -1055,7 +1090,7 @@
       const mes = document.getElementById("filtroMes").value;
       document.getElementById("badgePeriodo").textContent = verTodo ? "Todo el historial" : mes;
       if (verTodo || !mes) return lista;
-      return lista.filter(item => String(fnFecha(item)).startsWith(mes));
+      return lista.filter(item => coincideMesItem(item, mes, fnFecha));
     }
 
     function renderTodo() {
