@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.4.0</title>
+  <title>Mis Cuentas & Préstamos v2.5.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -19,6 +19,7 @@
       --danger: #ef4444;
       --warning: #f59e0b;
       --michi: #a855f7;
+      --tc-blue: #38bdf8;
       --watermark-opacity: 0.045;
     }
 
@@ -34,6 +35,7 @@
       --danger: #dc2626;
       --warning: #d97706;
       --michi: #7e22ce;
+      --tc-blue: #0284c7;
       --watermark-opacity: 0.05;
     }
 
@@ -167,6 +169,26 @@
       font-weight: 600;
     }
 
+    .badge-tc {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--tc-blue);
+      color: var(--text-main);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--warning);
+      color: var(--warning);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
     .header-controls {
       display: flex;
       flex-wrap: wrap;
@@ -203,6 +225,12 @@
       background: var(--accent-hover);
     }
 
+    .btn-tc {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--tc-blue);
+      color: var(--tc-blue);
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.15);
       border-color: var(--danger);
@@ -216,7 +244,7 @@
 
     nav.tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
@@ -230,7 +258,7 @@
       color: var(--text-muted);
       border-bottom: 3px solid transparent;
       white-space: nowrap;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     nav.tabs button.active {
@@ -395,6 +423,37 @@
       margin-top: 4px;
     }
 
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .cat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+
+    .cat-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-card-items {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
     .field label {
       display: block;
       font-size: 0.8rem;
@@ -505,7 +564,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.4.0 · Aportes & Michi</span>
+        <span class="badge">v2.5.0 · Tarjeta & Aportes</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -527,6 +586,7 @@
     <nav class="tabs">
       <button class="active" data-tab="tabCartola" onclick="cambiarTab(this)">Cartola</button>
       <button data-tab="tabCuentas" onclick="cambiarTab(this)">Cuentas</button>
+      <button data-tab="tabTarjeta" onclick="cambiarTab(this)">Tarjeta</button>
       <button data-tab="tabAportes" onclick="cambiarTab(this)">Mis Aportes</button>
       <button data-tab="tabPrestamos" onclick="cambiarTab(this)">Préstamos</button>
       <button data-tab="tabConfig" onclick="cambiarTab(this)">Config</button>
@@ -536,6 +596,7 @@
       <div id="globalError" class="alert-error"></div>
       <div id="globalOk" class="alert-ok"></div>
 
+      <!-- TAB 1: CARTOLA -->
       <section id="tabCartola" class="section active">
         <div class="card">
           <h3>
@@ -629,6 +690,7 @@
         </div>
       </section>
 
+      <!-- TAB 2: CUENTAS -->
       <section id="tabCuentas" class="section">
         <div class="card">
           <h3>Escáner Inteligente Masivo con Gemini IA</h3>
@@ -726,6 +788,222 @@
         </div>
       </section>
 
+      <!-- TAB 3: TARJETA DE CRÉDITO PERSONAL -->
+      <section id="tabTarjeta" class="section">
+        <div class="card">
+          <h3>
+            <span>Mi Tarjeta de Crédito — Resumen por Categoría</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-sm btn-primary" onclick="copiarResumenTarjetaWhatsApp()">Copiar Resumen</button>
+              <span class="badge" id="badgePeriodoTarjeta"></span>
+            </div>
+          </h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Gasto Neto Real del Período</div>
+              <div class="stat-value" id="statTcGastoNeto">$0</div>
+              <div class="stat-sub" id="statTcGastoNetoSub">0 cargos · $0 en notas de crédito</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Pagos / Abonos a la Tarjeta</div>
+              <div class="stat-value" style="color:var(--tc-blue);" id="statTcAbonos">$0</div>
+              <div class="stat-sub" id="statTcAbonosSub">No se suman al gasto del mes</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Compras Traspasadas a la Casa</div>
+              <div class="stat-value" style="color:var(--warning);" id="statTcEnviadoCasa">$0</div>
+              <div class="stat-sub" id="statTcEnviadoCasaSub">0 compras enviadas a Cartola</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Desglose Agrupado por Categoría</h3>
+          <div id="tcCategoriasGrid" class="cat-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Escáner Múltiple de Estado de Cuenta (Gemini IA)</h3>
+          <div class="scanner-box">
+            <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
+              Selecciona tus 3 (o más) pantallazos del banco de una sola vez. Gemini clasificará cada gasto por rubro (Auto/Seguros/Bencina juntos, Suscripciones, Supermercado, etc.), detectará abonos/notas de crédito y eliminará movimientos repetidos entre capturas.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <input type="file" id="tcScanFiles" accept="image/*" multiple />
+              <button class="btn-primary" id="btnEscanearTc" onclick="escanearPantallazosTarjeta()">Analizar Pantallazos (Lote)</button>
+              <span id="tcScanStatus" style="font-size:0.84rem;color:var(--text-muted);"></span>
+            </div>
+
+            <div id="tcScanPreviewBox" style="display:none;margin-top:14px;">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Usar</th>
+                      <th>Fecha</th>
+                      <th>Comercio / Glosa</th>
+                      <th>Categoría</th>
+                      <th>Tipo</th>
+                      <th>Monto ($)</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tcScanPreviewBody"></tbody>
+                </table>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:10px;">
+                <button class="btn-primary" onclick="guardarLoteTarjeta()">Guardar Movimientos Seleccionados</button>
+                <button class="btn-danger" onclick="limpiarPreviewTarjeta()">Cancelar</button>
+              </div>
+            </div>
+          </div>
+
+          <h3>Ingreso Manual de Movimiento con Tarjeta</h3>
+          <div class="grid-form">
+            <div class="field">
+              <label>Comercio / Glosa</label>
+              <input type="text" id="tcComercio" placeholder="Ej: Toku *Autofin, Copec, Disney+" />
+            </div>
+            <div class="field">
+              <label>Categoría</label>
+              <select id="tcCategoria">
+                <option value="Auto, Seguros y Transporte">Auto, Seguros y Transporte</option>
+                <option value="Suscripciones y Apps">Suscripciones y Apps</option>
+                <option value="Supermercado y Minimarket">Supermercado y Minimarket</option>
+                <option value="Farmacia y Salud">Farmacia y Salud</option>
+                <option value="Telefonía e Internet">Telefonía e Internet</option>
+                <option value="Comisiones e Impuestos">Comisiones e Impuestos</option>
+                <option value="Ferretería y Otros">Ferretería y Otros</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tipo de Movimiento</label>
+              <select id="tcTipoMovimiento">
+                <option value="cargo">Cargo / Compra (+ gasto)</option>
+                <option value="nota_credito">Nota de Crédito / Devolución (- gasto)</option>
+                <option value="abono">Pago / Abono a la tarjeta (informativo)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Monto ($ CLP)</label>
+              <input type="number" id="tcMonto" placeholder="15000" />
+            </div>
+            <div class="field">
+              <label>Fecha</label>
+              <input type="date" id="tcFecha" />
+            </div>
+            <button class="btn-primary" onclick="agregarMovimientoTarjetaManual()">Guardar Movimiento</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Detalle de Movimientos de Tarjeta</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Comercio</th>
+                  <th>Categoría</th>
+                  <th>Tipo</th>
+                  <th>Monto</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaTarjetaBody"></tbody>
+            </table>
+          </div>
+
+          <!-- PANEL EDICIÓN MOVIMIENTO TARJETA -->
+          <div id="editTcPanel" class="edit-panel">
+            <h3 style="margin-bottom:10px;">Editar Movimiento de Tarjeta</h3>
+            <input type="hidden" id="editTcId" />
+            <div class="grid-form">
+              <div class="field">
+                <label>Comercio / Glosa</label>
+                <input type="text" id="editTcComercio" />
+              </div>
+              <div class="field">
+                <label>Categoría</label>
+                <select id="editTcCategoria">
+                  <option value="Auto, Seguros y Transporte">Auto, Seguros y Transporte</option>
+                  <option value="Suscripciones y Apps">Suscripciones y Apps</option>
+                  <option value="Supermercado y Minimarket">Supermercado y Minimarket</option>
+                  <option value="Farmacia y Salud">Farmacia y Salud</option>
+                  <option value="Telefonía e Internet">Telefonía e Internet</option>
+                  <option value="Comisiones e Impuestos">Comisiones e Impuestos</option>
+                  <option value="Ferretería y Otros">Ferretería y Otros</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Tipo</label>
+                <select id="editTcTipo">
+                  <option value="cargo">Cargo / Compra</option>
+                  <option value="nota_credito">Nota de Crédito</option>
+                  <option value="abono">Pago / Abono Tarjeta</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Monto ($ CLP)</label>
+                <input type="number" id="editTcMonto" />
+              </div>
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="editTcFecha" />
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;">
+              <button class="btn-primary btn-sm" onclick="guardarEdicionTarjeta()">Guardar Cambios</button>
+              <button class="btn-sm" onclick="cerrarEdicionTarjeta()">Cancelar</button>
+            </div>
+          </div>
+
+          <!-- PANEL TRASPASO A LA CASA -->
+          <div id="enviarCasaPanel" class="edit-panel">
+            <h3 style="margin-bottom:10px;">Traspasar Compra de Tarjeta a Cartola de la Casa</h3>
+            <input type="hidden" id="casaTcId" />
+            <div class="grid-form">
+              <div class="field">
+                <label>Concepto en Cartola</label>
+                <input type="text" id="casaTcConcepto" />
+              </div>
+              <div class="field">
+                <label>Monto ($ CLP)</label>
+                <input type="number" id="casaTcMonto" />
+              </div>
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="casaTcFecha" />
+              </div>
+              <div class="field">
+                <label>Cómo se reparte en la Casa</label>
+                <select id="casaTcResponsable" onchange="toggleCasaTcParticipantes()">
+                  <option value="Compartida">Compartida (÷ 4)</option>
+                  <option value="Seleccionados">Entre elegidos (2 o 3)</option>
+                  <option value="Menita">Menita (individual)</option>
+                  <option value="Mario">Mario (individual)</option>
+                  <option value="Javier">Javier (individual)</option>
+                </select>
+              </div>
+              <div class="field" id="casaTcParticipantesWrap" style="display:none;grid-column:1 / -1;">
+                <label>Quiénes participan</label>
+                <div class="members-box">
+                  <label><input type="checkbox" class="casa-tc-member-chk" value="César" checked /> César</label>
+                  <label><input type="checkbox" class="casa-tc-member-chk" value="Javier" checked /> Javier</label>
+                  <label><input type="checkbox" class="casa-tc-member-chk" value="Menita" checked /> Menita</label>
+                  <label><input type="checkbox" class="casa-tc-member-chk" value="Mario" checked /> Mario</label>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;">
+              <button class="btn-primary btn-sm" onclick="confirmarEnvioACasa()">Confirmar Envío a Cartola</button>
+              <button class="btn-sm" onclick="cerrarPanelCasa()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MIS APORTES -->
       <section id="tabAportes" class="section">
         <div class="card">
           <h3>
@@ -843,6 +1121,7 @@
         </div>
       </section>
 
+      <!-- TAB 5: PRÉSTAMOS -->
       <section id="tabPrestamos" class="section">
         <div class="card">
           <h3>Registrar Préstamo o Adelanto</h3>
@@ -892,6 +1171,7 @@
         </div>
       </section>
 
+      <!-- TAB 6: CONFIG -->
       <section id="tabConfig" class="section">
         <div class="card">
           <h3>Configuración de Gemini IA & Sistema</h3>
@@ -921,17 +1201,29 @@
     const PERSONA_ID_MAP = { 1: "César", 2: "Javier", 3: "Menita", 4: "Mario" };
     const PERSONA_NOMBRE_A_ID = { "César": 1, "Javier": 2, "Menita": 3, "Mario": 4 };
 
+    const CATEGORIAS_TARJETA = [
+      "Auto, Seguros y Transporte",
+      "Suscripciones y Apps",
+      "Supermercado y Minimarket",
+      "Farmacia y Salud",
+      "Telefonía e Internet",
+      "Comisiones e Impuestos",
+      "Ferretería y Otros"
+    ];
+
     let state = {
       boletas: [],
       prestamos: [],
       aportes: [],
+      tarjeta: [],
       config: {
         id: 1,
         gemini_api_key: "",
         pin_acceso: "1984",
         tema: "dark"
       },
-      scanItems: []
+      scanItems: [],
+      tcScanItems: []
     };
 
     let realtimeChannel = null;
@@ -941,10 +1233,12 @@
       const yyyy = hoy.getFullYear();
       const mm = String(hoy.getMonth() + 1).padStart(2, "0");
       const dd = String(hoy.getDate()).padStart(2, "0");
+      const hoyStr = `${yyyy}-${mm}-${dd}`;
       document.getElementById("filtroMes").value = `${yyyy}-${mm}`;
-      document.getElementById("cuentaFecha").value = `${yyyy}-${mm}-${dd}`;
-      document.getElementById("prestamoFecha").value = `${yyyy}-${mm}-${dd}`;
-      document.getElementById("aporteFecha").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("cuentaFecha").value = hoyStr;
+      document.getElementById("prestamoFecha").value = hoyStr;
+      document.getElementById("aporteFecha").value = hoyStr;
+      document.getElementById("tcFecha").value = hoyStr;
     })();
 
     function mostrarError(msg) {
@@ -988,6 +1282,10 @@
 
     function fechaAporte(a) {
       return a?.fecha || a?.periodo_mes || a?.creado_en || "";
+    }
+
+    function fechaTarjeta(t) {
+      return t?.fecha || t?.periodo_mes || t?.creado_en || "";
     }
 
     function coincideMesItem(item, mes, fnFecha) {
@@ -1260,7 +1558,7 @@
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v240-sync")
+        .channel("mis-cuentas-v250-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => {
           cargarDatosBD();
         })
@@ -1268,6 +1566,9 @@
           cargarDatosBD();
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_aportes" }, () => {
+          cargarDatosBD();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_tarjeta" }, () => {
           cargarDatosBD();
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_config" }, () => {
@@ -1337,10 +1638,11 @@
     }
 
     async function cargarDatosBD() {
-      const [resBoletas, resPrestamos, resAportes, resConfig] = await Promise.all([
+      const [resBoletas, resPrestamos, resAportes, resTarjeta, resConfig] = await Promise.all([
         db.from("mis_cuentas_boletas").select("*"),
         db.from("mis_cuentas_prestamos").select("*"),
         db.from("mis_cuentas_aportes").select("*"),
+        db.from("mis_cuentas_tarjeta").select("*"),
         db.from("mis_cuentas_config").select("*").eq("id", 1).maybeSingle()
       ]);
 
@@ -1352,6 +1654,13 @@
 
       if (resAportes.error) mostrarError("Error cargando aportes: " + resAportes.error.message);
       else state.aportes = ordenarDesc(resAportes.data || [], fechaAporte);
+
+      if (resTarjeta.error) {
+        console.warn("Tabla tarjeta aún no creada o error:", resTarjeta.error.message);
+        state.tarjeta = [];
+      } else {
+        state.tarjeta = ordenarDesc(resTarjeta.data || [], fechaTarjeta);
+      }
 
       if (resConfig.data) {
         state.config = { ...state.config, ...resConfig.data };
@@ -1367,8 +1676,9 @@
         const hayDelMes =
           state.boletas.some(b => coincideMesItem(b, mes, fechaBoleta)) ||
           state.prestamos.some(p => coincideMesItem(p, mes, fechaPrestamo)) ||
-          state.aportes.some(a => coincideMesItem(a, mes, fechaAporte));
-        if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0 || state.aportes.length > 0)) {
+          state.aportes.some(a => coincideMesItem(a, mes, fechaAporte)) ||
+          state.tarjeta.some(t => coincideMesItem(t, mes, fechaTarjeta));
+        if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0 || state.aportes.length > 0 || state.tarjeta.length > 0)) {
           chkTodo.checked = true;
         }
       }
@@ -1383,12 +1693,15 @@
       document.getElementById("badgePeriodo").textContent = textoPeriodo;
       const badgeAportes = document.getElementById("badgePeriodoAportes");
       if (badgeAportes) badgeAportes.textContent = textoPeriodo;
+      const badgeTarjeta = document.getElementById("badgePeriodoTarjeta");
+      if (badgeTarjeta) badgeTarjeta.textContent = textoPeriodo;
       if (verTodo || !mes) return lista;
       return lista.filter(item => coincideMesItem(item, mes, fnFecha));
     }
 
     function renderTodo() {
       renderResumenYCartola();
+      renderTarjeta();
       renderAportes();
       renderPrestamos();
     }
@@ -1399,25 +1712,9 @@
 
       const pendientes = boletasFiltradas.filter(b => estadoBoleta(b) !== "pagada");
 
-      const montosCuentas = {
-        "César": 0,
-        "Javier": 0,
-        "Menita": 0,
-        "Mario": 0
-      };
-      const itemsCuentas = {
-        "César": 0,
-        "Javier": 0,
-        "Menita": 0,
-        "Mario": 0
-      };
-      const detalleCuentasPersona = {
-        "César": [],
-        "Javier": [],
-        "Menita": [],
-        "Mario": []
-      };
-
+      const montosCuentas = { "César": 0, "Javier": 0, "Menita": 0, "Mario": 0 };
+      const itemsCuentas = { "César": 0, "Javier": 0, "Menita": 0, "Mario": 0 };
+      const detalleCuentasPersona = { "César": [], "Javier": [], "Menita": [], "Mario": [] };
       const externosResumen = {};
 
       pendientes.forEach(b => {
@@ -1581,6 +1878,554 @@
       });
     }
 
+    /* ============================================================
+       MÓDULO TARJETA DE CRÉDITO PERSONAL (v2.5.0)
+       ============================================================ */
+    function normalizarCategoriaTc(catRaw) {
+      const low = String(catRaw || "").toLowerCase();
+      if (low.includes("auto") || low.includes("seguro") || low.includes("bencina") || low.includes("transporte") || low.includes("autofin") || low.includes("copec")) {
+        return "Auto, Seguros y Transporte";
+      }
+      if (low.includes("suscrip") || low.includes("app") || low.includes("stream") || low.includes("youtube") || low.includes("disney") || low.includes("prime") || low.includes("paramount") || low.includes("capcut")) {
+        return "Suscripciones y Apps";
+      }
+      if (low.includes("super") || low.includes("mini") || low.includes("botell") || low.includes("lider") || low.includes("mercado")) {
+        return "Supermercado y Minimarket";
+      }
+      if (low.includes("farmacia") || low.includes("salud") || low.includes("cruz verde")) {
+        return "Farmacia y Salud";
+      }
+      if (low.includes("telefon") || low.includes("entel") || low.includes("internet") || low.includes("movil")) {
+        return "Telefonía e Internet";
+      }
+      if (low.includes("comis") || low.includes("impuesto") || low.includes("iva") || low.includes("internaciona")) {
+        return "Comisiones e Impuestos";
+      }
+      return "Ferretería y Otros";
+    }
+
+    function renderTarjeta() {
+      const lista = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
+
+      let totalCargos = 0;
+      let cantCargos = 0;
+      let totalNotasCredito = 0;
+      let totalAbonos = 0;
+      let cantAbonos = 0;
+      let totalEnviadoCasa = 0;
+      let cantEnviadoCasa = 0;
+
+      const grupos = {};
+      CATEGORIAS_TARJETA.forEach(c => {
+        grupos[c] = { total: 0, items: [] };
+      });
+
+      lista.forEach(t => {
+        const monto = Math.abs(Number(t?.monto || 0));
+        const tipo = String(t?.tipo_movimiento || "cargo").toLowerCase();
+        const cat = normalizarCategoriaTc(t?.categoria);
+
+        if (tipo === "abono") {
+          totalAbonos += monto;
+          cantAbonos += 1;
+          return;
+        }
+
+        if (tipo === "nota_credito") {
+          totalNotasCredito += monto;
+          if (!grupos[cat]) grupos[cat] = { total: 0, items: [] };
+          grupos[cat].total -= monto;
+          grupos[cat].items.push(`- ${t.comercio} (-${formatoCLP(monto)} N.C.)`);
+          return;
+        }
+
+        totalCargos += monto;
+        cantCargos += 1;
+        if (t?.enviado_a_casa) {
+          totalEnviadoCasa += monto;
+          cantEnviadoCasa += 1;
+        }
+
+        if (!grupos[cat]) grupos[cat] = { total: 0, items: [] };
+        grupos[cat].total += monto;
+        grupos[cat].items.push(`• ${t.comercio}: ${formatoCLP(monto)}`);
+      });
+
+      const gastoNeto = totalCargos - totalNotasCredito;
+
+      document.getElementById("statTcGastoNeto").textContent = formatoCLP(gastoNeto);
+      document.getElementById("statTcGastoNetoSub").textContent = `${cantCargos} cargos (${formatoCLP(totalCargos)}) · N.C.: -${formatoCLP(totalNotasCredito)}`;
+
+      document.getElementById("statTcAbonos").textContent = formatoCLP(totalAbonos);
+      document.getElementById("statTcAbonosSub").textContent = `${cantAbonos} abono(s) registrados (no suman al gasto)`;
+
+      document.getElementById("statTcEnviadoCasa").textContent = formatoCLP(totalEnviadoCasa);
+      document.getElementById("statTcEnviadoCasaSub").textContent = `${cantEnviadoCasa} compra(s) enviadas a Cartola`;
+
+      const catGrid = document.getElementById("tcCategoriasGrid");
+      catGrid.innerHTML = "";
+
+      Object.keys(grupos).forEach(catNombre => {
+        const info = grupos[catNombre];
+        if (info.items.length === 0) return;
+        const card = document.createElement("div");
+        card.className = "cat-card";
+        card.innerHTML = `
+          <div class="cat-card-header">
+            <span>${catNombre}</span>
+            <span style="color:var(--accent);">${formatoCLP(info.total)}</span>
+          </div>
+          <div class="cat-card-items">${info.items.join("<br/>")}</div>
+        `;
+        catGrid.appendChild(card);
+      });
+
+      if (!catGrid.innerHTML) {
+        catGrid.innerHTML = `<div style="color:var(--text-muted);font-size:0.86rem;">Sin cargos categorizados para este período.</div>`;
+      }
+
+      const tbody = document.getElementById("tablaTarjetaBody");
+      tbody.innerHTML = "";
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin movimientos de tarjeta registrados para este filtro.</td></tr>`;
+        return;
+      }
+
+      lista.forEach(t => {
+        const tipo = String(t?.tipo_movimiento || "cargo").toLowerCase();
+        const badgeTipo = tipo === "abono"
+          ? `<span class="badge-tc">Abono TC</span>`
+          : tipo === "nota_credito"
+            ? `<span class="badge">Nota Crédito</span>`
+            : `<span class="badge" style="background:rgba(255,255,255,0.04);">Cargo</span>`;
+
+        const badgeCasa = t?.enviado_a_casa ? ` <span class="badge-warn">En Casa</span>` : "";
+        const signo = tipo === "nota_credito" ? "-" : "";
+        const fMostrar = fechaTarjeta(t);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${fMostrar ? String(fMostrar).slice(0, 10) : "-"}</td>
+          <td>${t.comercio || "-"}${badgeCasa}</td>
+          <td>${normalizarCategoriaTc(t.categoria)}</td>
+          <td>${badgeTipo}</td>
+          <td style="font-weight:600;">${signo}${formatoCLP(t.monto)}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm" onclick="abrirEdicionTarjeta(${t.id})">Editar</button>
+            ${tipo === "cargo" && !t.enviado_a_casa ? `<button class="btn-sm btn-tc" onclick="abrirPanelEnviarACasa(${t.id})">→ Casa</button>` : ""}
+            <button class="btn-sm btn-danger" onclick="eliminarMovimientoTarjeta(${t.id})">X</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function copiarResumenTarjetaWhatsApp() {
+      const lista = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
+      const periodo = document.getElementById("badgePeriodoTarjeta").textContent;
+      const grupos = {};
+      let totalNeto = 0;
+
+      lista.forEach(t => {
+        const tipo = String(t?.tipo_movimiento || "cargo").toLowerCase();
+        if (tipo === "abono") return;
+        const monto = Math.abs(Number(t?.monto || 0));
+        const cat = normalizarCategoriaTc(t?.categoria);
+        if (!grupos[cat]) grupos[cat] = 0;
+        if (tipo === "nota_credito") {
+          grupos[cat] -= monto;
+          totalNeto -= monto;
+        } else {
+          grupos[cat] += monto;
+          totalNeto += monto;
+        }
+      });
+
+      const lineas = Object.keys(grupos)
+        .filter(c => grupos[c] !== 0)
+        .map(c => `• ${c}: ${formatoCLP(grupos[c])}`);
+
+      const texto = `Detalle Tarjeta (${periodo}):\n${lineas.join("\n")}\n*Gasto Neto Total: ${formatoCLP(totalNeto)}*`;
+      navigator.clipboard.writeText(texto);
+      mostrarOk("Resumen por categoría copiado al portapapeles.");
+    }
+
+    async function agregarMovimientoTarjetaManual() {
+      const comercio = document.getElementById("tcComercio").value.trim();
+      const categoria = document.getElementById("tcCategoria").value;
+      const tipoMovimiento = document.getElementById("tcTipoMovimiento").value;
+      const monto = Math.abs(Number(document.getElementById("tcMonto").value));
+      const fecha = document.getElementById("tcFecha").value;
+
+      if (!comercio || !monto || !fecha) {
+        mostrarError("Completa comercio, monto y fecha del movimiento.");
+        return;
+      }
+
+      const { error } = await db.from("mis_cuentas_tarjeta").insert([{
+        comercio,
+        categoria,
+        monto,
+        fecha,
+        periodo_mes: `${fecha.slice(0, 7)}-01`,
+        tipo_movimiento: tipoMovimiento,
+        enviado_a_casa: false
+      }]);
+
+      if (error) {
+        mostrarError("Error guardando movimiento de tarjeta: " + error.message);
+        return;
+      }
+
+      document.getElementById("tcComercio").value = "";
+      document.getElementById("tcMonto").value = "";
+      mostrarOk("Movimiento guardado en Tarjeta.");
+      await cargarDatosBD();
+    }
+
+    function abrirEdicionTarjeta(id) {
+      const t = state.tarjeta.find(item => Number(item.id) === Number(id));
+      if (!t) return;
+      document.getElementById("editTcId").value = t.id;
+      document.getElementById("editTcComercio").value = t.comercio || "";
+      document.getElementById("editTcCategoria").value = normalizarCategoriaTc(t.categoria);
+      document.getElementById("editTcTipo").value = t.tipo_movimiento || "cargo";
+      document.getElementById("editTcMonto").value = Number(t.monto || 0);
+      document.getElementById("editTcFecha").value = String(fechaTarjeta(t)).slice(0, 10) || document.getElementById("tcFecha").value;
+      document.getElementById("editTcPanel").style.display = "block";
+    }
+
+    function cerrarEdicionTarjeta() {
+      document.getElementById("editTcPanel").style.display = "none";
+    }
+
+    async function guardarEdicionTarjeta() {
+      const id = Number(document.getElementById("editTcId").value);
+      const comercio = document.getElementById("editTcComercio").value.trim();
+      const categoria = document.getElementById("editTcCategoria").value;
+      const tipoMovimiento = document.getElementById("editTcTipo").value;
+      const monto = Math.abs(Number(document.getElementById("editTcMonto").value));
+      const fecha = document.getElementById("editTcFecha").value;
+
+      if (!comercio || !monto || !fecha) {
+        mostrarError("Completa comercio, monto y fecha para guardar.");
+        return;
+      }
+
+      const { error } = await db
+        .from("mis_cuentas_tarjeta")
+        .update({
+          comercio,
+          categoria,
+          tipo_movimiento: tipoMovimiento,
+          monto,
+          fecha,
+          periodo_mes: `${fecha.slice(0, 7)}-01`
+        })
+        .eq("id", id);
+
+      if (error) {
+        mostrarError("Error actualizando movimiento: " + error.message);
+        return;
+      }
+
+      cerrarEdicionTarjeta();
+      mostrarOk("Movimiento de tarjeta actualizado.");
+      await cargarDatosBD();
+    }
+
+    async function eliminarMovimientoTarjeta(id) {
+      if (!confirm("¿Eliminar este movimiento de la tarjeta?")) return;
+      const { error } = await db.from("mis_cuentas_tarjeta").delete().eq("id", id);
+      if (error) mostrarError("Error eliminando movimiento: " + error.message);
+      else await cargarDatosBD();
+    }
+
+    function toggleCasaTcParticipantes() {
+      const val = document.getElementById("casaTcResponsable").value;
+      document.getElementById("casaTcParticipantesWrap").style.display = val === "Seleccionados" ? "block" : "none";
+    }
+
+    function abrirPanelEnviarACasa(id) {
+      const t = state.tarjeta.find(item => Number(item.id) === Number(id));
+      if (!t) return;
+      document.getElementById("casaTcId").value = t.id;
+      document.getElementById("casaTcConcepto").value = `${t.comercio} (TC)`;
+      document.getElementById("casaTcMonto").value = Number(t.monto || 0);
+      document.getElementById("casaTcFecha").value = String(fechaTarjeta(t)).slice(0, 10) || document.getElementById("tcFecha").value;
+      document.getElementById("casaTcResponsable").value = "Compartida";
+      toggleCasaTcParticipantes();
+      document.getElementById("enviarCasaPanel").style.display = "block";
+    }
+
+    function cerrarPanelCasa() {
+      document.getElementById("enviarCasaPanel").style.display = "none";
+    }
+
+    async function confirmarEnvioACasa() {
+      const tcId = Number(document.getElementById("casaTcId").value);
+      const concepto = document.getElementById("casaTcConcepto").value.trim();
+      const monto = Number(document.getElementById("casaTcMonto").value);
+      const fecha = document.getElementById("casaTcFecha").value;
+      const responsable = document.getElementById("casaTcResponsable").value;
+      const tipoRepartoBD = mapearTipoRepartoBD(responsable);
+
+      if (!concepto || !monto || !fecha) {
+        mostrarError("Completa concepto, monto y fecha para enviar a la casa.");
+        return;
+      }
+
+      let pagadoPorValor = INTEGRANTES.join(", ");
+      if (responsable === "Seleccionados") {
+        const elegidos = Array.from(document.querySelectorAll(".casa-tc-member-chk:checked")).map(el => el.value);
+        if (elegidos.length === 0) {
+          mostrarError("Selecciona al menos una persona.");
+          return;
+        }
+        pagadoPorValor = elegidos.join(", ");
+      } else if (tipoRepartoBD === "individual") {
+        pagadoPorValor = responsable;
+      }
+
+      const { error: errIns } = await db.from("mis_cuentas_boletas").insert([{
+        concepto,
+        servicio: concepto,
+        monto_total: monto,
+        fecha,
+        periodo_mes: `${fecha.slice(0, 7)}-01`,
+        tipo_reparto: tipoRepartoBD,
+        pagado_por: pagadoPorValor,
+        monto_fijo_cesar: 0,
+        estado: "pendiente",
+        estado_boleta: "pendiente"
+      }]);
+
+      if (errIns) {
+        mostrarError("Error enviando compra a la Cartola: " + errIns.message);
+        return;
+      }
+
+      await db.from("mis_cuentas_tarjeta").update({ enviado_a_casa: true }).eq("id", tcId);
+
+      cerrarPanelCasa();
+      mostrarOk("Compra traspasada a la Cartola de la casa.");
+      await cargarDatosBD();
+    }
+
+    function claveUnicaMovimientoTc(fecha, comercio, monto) {
+      const f = String(fecha || "").slice(0, 10);
+      const c = String(comercio || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const m = Math.abs(Math.round(Number(monto || 0)));
+      return `${f}|${c}|${m}`;
+    }
+
+    async function escanearPantallazosTarjeta() {
+      const fileInput = document.getElementById("tcScanFiles");
+      const files = Array.from(fileInput.files || []);
+      const apiKey = (state.config.gemini_api_key || document.getElementById("geminiKeyInput").value || "").trim();
+
+      if (files.length === 0) {
+        mostrarError("Selecciona una o varias capturas de tu tarjeta primero.");
+        return;
+      }
+      if (!apiKey) {
+        mostrarError("No hay Gemini API Key configurada en la pestaña Config.");
+        return;
+      }
+
+      const status = document.getElementById("tcScanStatus");
+      status.textContent = `Analizando ${files.length} imagen(es) con Gemini IA...`;
+
+      try {
+        const parts = [];
+        const fechaDefecto = document.getElementById("tcFecha").value;
+
+        const prompt = `Analiza estas ${files.length} captura(s) de estado de cuenta de tarjeta de crédito en Chile.
+Extrae TODOS los movimientos visibles en un único arreglo JSON puro sin markdown ni texto extra:
+[{"fecha":"YYYY-MM-DD","comercio":"Nombre exacto del comercio","categoria":"Auto, Seguros y Transporte","tipo_movimiento":"cargo","monto":15000}]
+
+Reglas estrictas:
+1. "monto": número entero positivo en pesos chilenos sin puntos ni signos.
+2. "fecha": formato YYYY-MM-DD (si no aparece el año en el encabezado, infiérelo del contexto o usa "${fechaDefecto.slice(0, 4)}").
+3. "tipo_movimiento":
+   - Usa "abono" si dice "Monto Cancelado", pago de tarjeta o abono al cupo.
+   - Usa "nota_credito" si dice "Nota De Credito" o devolución de compra.
+   - Usa "cargo" para todas las compras, suscripciones, comisiones e impuestos.
+4. "categoria" debe ser EXACTAMENTE una de estas 7 opciones según el rubro real del comercio:
+   - "Auto, Seguros y Transporte" (incluye cuotas automotrices como Toku *Autofin, seguros como Club Del Seguro, bencineras como Copec/Shell y transporte como Bipaytemuco)
+   - "Suscripciones y Apps" (Disney+, Prime Video, Paramount+, CapCut, Google Play, YouTube)
+   - "Supermercado y Minimarket" (Lider, Jumbo, Santa Isabel, minimarkets, botillerías como Botellas Temuco)
+   - "Farmacia y Salud" (Cruz Verde, Salcobrand, Ahumada, centros médicos)
+   - "Telefonía e Internet" (Entel, Mundo, WOM, Movistar)
+   - "Comisiones e Impuestos" (Comisión Tc Fuera De Plan, Servicio Compra Internacional, IVA Uso Internacional)
+   - "Ferretería y Otros" (Constru-mart, Sodimac y otros comercios)
+5. Si un mismo movimiento aparece repetido entre dos capturas traslapadas, inclúyelo UNA sola vez.`;
+
+        parts.push({ text: prompt });
+
+        for (const f of files) {
+          const b64 = await archivoABase64(f);
+          parts.push({
+            inline_data: {
+              mime_type: f.type || "image/jpeg",
+              data: b64
+            }
+          });
+        }
+
+        const bodyPayload = JSON.stringify({ contents: [{ parts }] });
+        const modelos = ["gemini-3.8-flash", "gemini-2.5-flash"];
+        let resp = null;
+        let json = null;
+        let ultimoError = "";
+
+        for (const modelo of modelos) {
+          resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: bodyPayload
+          });
+          json = await resp.json();
+          if (resp.ok) break;
+          ultimoError = json.error?.message || `Error llamando a ${modelo}`;
+          if (!/no longer available|not found|not supported/i.test(ultimoError)) {
+            throw new Error(ultimoError);
+          }
+        }
+
+        if (!resp || !resp.ok) {
+          throw new Error(ultimoError || "Error llamando a Gemini API");
+        }
+
+        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        const cleanJson = rawText.replace(/```json|```/gi, "").trim();
+        const itemsRaw = JSON.parse(cleanJson);
+
+        if (!Array.isArray(itemsRaw) || itemsRaw.length === 0) {
+          status.textContent = "No se detectaron movimientos claros en las imágenes.";
+          return;
+        }
+
+        // Deduplicación local entre capturas + contraste con lo ya guardado en BD
+        const existentesBD = new Set(state.tarjeta.map(t => claveUnicaMovimientoTc(t.fecha, t.comercio, t.monto)));
+        const vistosLote = new Set();
+        const limpios = [];
+        let repetidosFiltrados = 0;
+
+        itemsRaw.forEach(it => {
+          const fecha = it.fecha || fechaDefecto;
+          const comercio = String(it.comercio || "").trim();
+          const monto = Math.abs(Math.round(Number(it.monto || 0)));
+          if (!comercio || monto <= 0) return;
+
+          const clave = claveUnicaMovimientoTc(fecha, comercio, monto);
+          if (vistosLote.has(clave)) {
+            repetidosFiltrados += 1;
+            return;
+          }
+          vistosLote.add(clave);
+
+          limpios.push({
+            fecha,
+            comercio,
+            categoria: normalizarCategoriaTc(it.categoria),
+            tipo_movimiento: ["cargo", "nota_credito", "abono"].includes(it.tipo_movimiento) ? it.tipo_movimiento : "cargo",
+            monto,
+            yaExisteBD: existentesBD.has(clave)
+          });
+        });
+
+        state.tcScanItems = limpios;
+        renderPreviewTarjeta();
+        status.textContent = `Se detectaron ${limpios.length} movimiento(s) únicos${repetidosFiltrados > 0 ? ` (${repetidosFiltrados} duplicados entre fotos descartados)` : ""}. Revisa antes de guardar.`;
+      } catch (err) {
+        console.error(err);
+        status.textContent = "";
+        mostrarError("Error leyendo pantallazos de tarjeta: " + err.message);
+      }
+    }
+
+    function renderPreviewTarjeta() {
+      const box = document.getElementById("tcScanPreviewBox");
+      const tbody = document.getElementById("tcScanPreviewBody");
+      tbody.innerHTML = "";
+      box.style.display = "block";
+
+      state.tcScanItems.forEach((item, idx) => {
+        const opcionesCat = CATEGORIAS_TARJETA.map(c =>
+          `<option value="${c}" ${item.categoria === c ? "selected" : ""}>${c}</option>`
+        ).join("");
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="checkbox" id="tcChk_${idx}" ${item.yaExisteBD ? "" : "checked"} /></td>
+          <td><input type="date" id="tcFec_${idx}" value="${item.fecha}" /></td>
+          <td><input type="text" id="tcCom_${idx}" value="${item.comercio.replace(/"/g, "&quot;")}" /></td>
+          <td><select id="tcCat_${idx}">${opcionesCat}</select></td>
+          <td>
+            <select id="tcTip_${idx}">
+              <option value="cargo" ${item.tipo_movimiento === "cargo" ? "selected" : ""}>Cargo</option>
+              <option value="nota_credito" ${item.tipo_movimiento === "nota_credito" ? "selected" : ""}>Nota Crédito</option>
+              <option value="abono" ${item.tipo_movimiento === "abono" ? "selected" : ""}>Abono TC</option>
+            </select>
+          </td>
+          <td><input type="number" id="tcMon_${idx}" value="${item.monto}" /></td>
+          <td>${item.yaExisteBD ? '<span class="badge-warn">Ya guardado</span>' : '<span class="badge">Nuevo</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function guardarLoteTarjeta() {
+      const lote = [];
+      state.tcScanItems.forEach((_, idx) => {
+        if (document.getElementById(`tcChk_${idx}`).checked) {
+          const fecha = document.getElementById(`tcFec_${idx}`).value;
+          const comercio = document.getElementById(`tcCom_${idx}`).value.trim();
+          const categoria = document.getElementById(`tcCat_${idx}`).value;
+          const tipoMovimiento = document.getElementById(`tcTip_${idx}`).value;
+          const monto = Math.abs(Number(document.getElementById(`tcMon_${idx}`).value));
+
+          if (comercio && monto > 0 && fecha) {
+            lote.push({
+              comercio,
+              categoria,
+              monto,
+              fecha,
+              periodo_mes: `${fecha.slice(0, 7)}-01`,
+              tipo_movimiento: tipoMovimiento,
+              enviado_a_casa: false
+            });
+          }
+        }
+      });
+
+      if (lote.length === 0) {
+        mostrarError("Selecciona al menos un movimiento válido para guardar.");
+        return;
+      }
+
+      const { error } = await db.from("mis_cuentas_tarjeta").insert(lote);
+      if (error) {
+        mostrarError("Error guardando movimientos de tarjeta: " + error.message);
+        return;
+      }
+
+      limpiarPreviewTarjeta();
+      mostrarOk(`Se guardaron ${lote.length} movimiento(s) en tu Tarjeta.`);
+      await cargarDatosBD();
+    }
+
+    function limpiarPreviewTarjeta() {
+      state.tcScanItems = [];
+      document.getElementById("tcScanPreviewBox").style.display = "none";
+      document.getElementById("tcScanStatus").textContent = "";
+      document.getElementById("tcScanFiles").value = "";
+    }
+
+    /* ============================================================
+       MÓDULO MIS APORTES
+       ============================================================ */
     function esCategoriaMichiOPersonal(categoria) {
       const low = String(categoria || "").toLowerCase();
       return low.includes("michi") || low.includes("susy") || low.includes("personal");
