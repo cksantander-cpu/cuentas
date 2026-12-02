@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.5.0</title>
+  <title>Mis Cuentas & Préstamos v2.6.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -395,7 +395,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
-      margin-bottom: 6px;
+      margin-bottom: 14px;
     }
 
     .stat-box {
@@ -452,6 +452,25 @@
       font-size: 0.81rem;
       color: var(--text-muted);
       line-height: 1.45;
+    }
+
+    .consolidado-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 8px;
+    }
+
+    [data-theme="light"] .consolidado-bar-wrap {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .consolidado-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
     }
 
     .field label {
@@ -564,7 +583,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.5.0 · Tarjeta & Aportes</span>
+        <span class="badge">v2.6.0 · Consolidado César</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -598,6 +617,35 @@
 
       <!-- TAB 1: CARTOLA -->
       <section id="tabCartola" class="section active">
+        <!-- BLOQUE CONSOLIDADO DE GASTOS DE CÉSAR -->
+        <div class="card">
+          <h3>
+            <span>Mi Resumen Consolidado del Mes (Por Categoría)</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-sm btn-primary" onclick="copiarResumenConsolidadoCesar()">Copiar Mis Gastos</button>
+              <span class="badge" id="badgePeriodoConsolidado"></span>
+            </div>
+          </h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Total Real Gastado por César</div>
+              <div class="stat-value" id="statConsolidadoTotal">$0</div>
+              <div class="stat-sub" id="statConsolidadoTotalSub">Hogar (tu parte) + Tarjeta + Aportes</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Tu Parte Hogar + Aportes Víveres</div>
+              <div class="stat-value" style="color:var(--tc-blue);" id="statConsolidadoCasa">$0</div>
+              <div class="stat-sub" id="statConsolidadoCasaSub">Cuentas básicas + compras semanales casa</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Tarjeta Propia + Gasto Michi (Susy)</div>
+              <div class="stat-value" style="color:var(--michi);" id="statConsolidadoPropio">$0</div>
+              <div class="stat-sub" id="statConsolidadoPropioSub">Consumo personal sin duplicados</div>
+            </div>
+          </div>
+          <div id="consolidadoCategoriasGrid" class="cat-grid"></div>
+        </div>
+
         <div class="card">
           <h3>
             <span>Resumen por Persona — Cuentas a transferir a César</span>
@@ -1223,7 +1271,8 @@
         tema: "dark"
       },
       scanItems: [],
-      tcScanItems: []
+      tcScanItems: [],
+      ultimoConsolidadoCesar: []
     };
 
     let realtimeChannel = null;
@@ -1558,7 +1607,7 @@
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v250-sync")
+        .channel("mis-cuentas-v260-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => {
           cargarDatosBD();
         })
@@ -1691,6 +1740,8 @@
       const mes = document.getElementById("filtroMes").value;
       const textoPeriodo = verTodo ? "Todo el historial" : mes;
       document.getElementById("badgePeriodo").textContent = textoPeriodo;
+      const badgeConsolidado = document.getElementById("badgePeriodoConsolidado");
+      if (badgeConsolidado) badgeConsolidado.textContent = textoPeriodo;
       const badgeAportes = document.getElementById("badgePeriodoAportes");
       if (badgeAportes) badgeAportes.textContent = textoPeriodo;
       const badgeTarjeta = document.getElementById("badgePeriodoTarjeta");
@@ -1706,9 +1757,168 @@
       renderPrestamos();
     }
 
+    /* ============================================================
+       CONSOLIDADO DE GASTOS DE CÉSAR POR CATEGORÍA (v2.6.0)
+       ============================================================ */
+    function renderConsolidadoCesar(boletasFiltradas, itemsDetalleCesarHogar) {
+      const tarjetaFiltrada = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
+      const aportesFiltrados = filtrarPorPeriodo(state.aportes, fechaAporte);
+
+      const mapaCategorias = {};
+      function sumarCat(cat, monto, etiqueta) {
+        if (!mapaCategorias[cat]) {
+          mapaCategorias[cat] = { total: 0, items: [] };
+        }
+        mapaCategorias[cat].total += monto;
+        if (etiqueta) mapaCategorias[cat].items.push(etiqueta);
+      }
+
+      // 1. Parte de César en Cuentas del Hogar (incluye pagadas y pendientes del período)
+      let totalHogarCesar = 0;
+      boletasFiltradas.forEach(b => {
+        const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
+        const total = montoBoleta(b);
+        const nombre = conceptoBoleta(b);
+        const ext = extraerExternoBoleta(b);
+        const aporteExterno = ext.monto > 0 ? Math.min(total, ext.monto) : 0;
+        const montoRestante = Math.max(0, total - aporteExterno);
+
+        let cuotaCesar = 0;
+        if (tipo === "fijo_mas_reparto") {
+          const fijoCesar = Math.min(montoRestante, montoFijoCesarBoleta(b));
+          const resto = Math.max(0, montoRestante - fijoCesar);
+          cuotaCesar = fijoCesar + (resto / INTEGRANTES.length);
+        } else if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
+          const participantes = obtenerParticipantesBoleta(b);
+          if (participantes.includes("César")) {
+            cuotaCesar = montoRestante / participantes.length;
+          }
+        } else {
+          const rawPagado = String(b?.pagado_por || "").toLowerCase().trim();
+          const resp = rawPagado === "cesar" || rawPagado === "césar" ? "César" : responsableBoleta(b);
+          if (resp === "César") {
+            cuotaCesar = montoRestante;
+          }
+        }
+
+        if (cuotaCesar > 0) {
+          totalHogarCesar += cuotaCesar;
+          sumarCat("Hogar y Cuentas Básicas", cuotaCesar, `• ${nombre}: ${formatoCLP(cuotaCesar)}`);
+        }
+      });
+
+      // 2. Tarjeta de Crédito (excluye abonos y compras ya enviadas a Cartola de Casa)
+      let totalTarjetaCesar = 0;
+      tarjetaFiltrada.forEach(t => {
+        const tipo = String(t?.tipo_movimiento || "cargo").toLowerCase();
+        if (tipo === "abono") return;
+        if (t?.enviado_a_casa) return; // Evita doble conteo porque ya está en Hogar
+
+        const monto = Math.abs(Number(t?.monto || 0));
+        const cat = normalizarCategoriaTc(t?.categoria);
+        if (tipo === "nota_credito") {
+          totalTarjetaCesar -= monto;
+          sumarCat(cat, -monto, `- ${t.comercio} (-${formatoCLP(monto)} N.C.)`);
+        } else {
+          totalTarjetaCesar += monto;
+          sumarCat(cat, monto, `• ${t.comercio}: ${formatoCLP(monto)}`);
+        }
+      });
+
+      // 3. Mis Aportes (separando Víveres Casa, Michi Susy y Personal)
+      let totalAportesCasa = 0;
+      let totalMichi = 0;
+      let totalPersonalAportes = 0;
+
+      aportesFiltrados.forEach(a => {
+        const monto = Math.abs(Number(a?.monto || 0));
+        const catRaw = String(a?.categoria || "").toLowerCase();
+        const detalle = `• ${a.concepto || "Aporte"}: ${formatoCLP(monto)}`;
+
+        if (catRaw.includes("michi") || catRaw.includes("susy")) {
+          totalMichi += monto;
+          sumarCat("Gasto Michi (Susy)", monto, detalle);
+        } else if (catRaw.includes("personal")) {
+          totalPersonalAportes += monto;
+          sumarCat("Ferretería y Otros", monto, detalle);
+        } else {
+          totalAportesCasa += monto;
+          sumarCat("Aportes Víveres Casa", monto, detalle);
+        }
+      });
+
+      const totalGeneralCesar = totalHogarCesar + totalTarjetaCesar + totalAportesCasa + totalMichi + totalPersonalAportes;
+      const totalCasaYAportes = totalHogarCesar + totalAportesCasa;
+      const totalPropioYMichi = totalTarjetaCesar + totalMichi + totalPersonalAportes;
+
+      document.getElementById("statConsolidadoTotal").textContent = formatoCLP(totalGeneralCesar);
+      document.getElementById("statConsolidadoTotalSub").textContent = `100% de tus egresos reales del período`;
+
+      document.getElementById("statConsolidadoCasa").textContent = formatoCLP(totalCasaYAportes);
+      document.getElementById("statConsolidadoCasaSub").textContent = `Hogar: ${formatoCLP(totalHogarCesar)} · Víveres: ${formatoCLP(totalAportesCasa)}`;
+
+      document.getElementById("statConsolidadoPropio").textContent = formatoCLP(totalPropioYMichi);
+      document.getElementById("statConsolidadoPropioSub").textContent = `TC: ${formatoCLP(totalTarjetaCesar)} · Susy: ${formatoCLP(totalMichi)}`;
+
+      const ordenadas = Object.entries(mapaCategorias)
+        .filter(([, data]) => data.total !== 0)
+        .sort((a, b) => b[1].total - a[1].total);
+
+      state.ultimoConsolidadoCesar = ordenadas.map(([cat, data]) => ({
+        categoria: cat,
+        total: data.total,
+        porcentaje: totalGeneralCesar > 0 ? Math.round((data.total / totalGeneralCesar) * 100) : 0
+      }));
+
+      const grid = document.getElementById("consolidadoCategoriasGrid");
+      grid.innerHTML = "";
+
+      if (ordenadas.length === 0) {
+        grid.innerHTML = `<div style="color:var(--text-muted);font-size:0.86rem;">Sin gastos registrados para César en este período.</div>`;
+        return;
+      }
+
+      ordenadas.forEach(([catNombre, data]) => {
+        const pct = totalGeneralCesar > 0 ? Math.max(0, Math.round((data.total / totalGeneralCesar) * 100)) : 0;
+        const esMichi = catNombre.toLowerCase().includes("michi");
+        const colorMonto = esMichi ? "var(--michi)" : "var(--accent)";
+        const card = document.createElement("div");
+        card.className = "cat-card";
+        card.innerHTML = `
+          <div class="cat-card-header">
+            <span>${catNombre} <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem;">(${pct}%)</span></span>
+            <span style="color:${colorMonto};">${formatoCLP(data.total)}</span>
+          </div>
+          <div class="consolidado-bar-wrap">
+            <div class="consolidado-bar-fill" style="width:${Math.min(100, pct)}%;background:${colorMonto};"></div>
+          </div>
+          <div class="cat-card-items">${data.items.join("<br/>")}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function copiarResumenConsolidadoCesar() {
+      const periodo = document.getElementById("badgePeriodoConsolidado").textContent;
+      const total = document.getElementById("statConsolidadoTotal").textContent;
+      if (!state.ultimoConsolidadoCesar || state.ultimoConsolidadoCesar.length === 0) {
+        mostrarError("No hay gastos consolidados para copiar en este período.");
+        return;
+      }
+      const lineas = state.ultimoConsolidadoCesar.map(
+        item => `• ${item.categoria} (${item.porcentaje}%): ${formatoCLP(item.total)}`
+      );
+      const texto = `Mis Gastos Consolidados (${periodo}):\n${lineas.join("\n")}\n*Total Real Gastado: ${total}*`;
+      navigator.clipboard.writeText(texto);
+      mostrarOk("Resumen consolidado de tus gastos copiado.");
+    }
+
     function renderResumenYCartola() {
       const boletasFiltradas = filtrarPorPeriodo(state.boletas, fechaBoleta);
       const prestamosFiltrados = filtrarPorPeriodo(state.prestamos, fechaPrestamo);
+
+      // Renderiza primero el tablero consolidado de César al inicio
+      renderConsolidadoCesar(boletasFiltradas);
 
       const pendientes = boletasFiltradas.filter(b => estadoBoleta(b) !== "pagada");
 
@@ -1879,7 +2089,7 @@
     }
 
     /* ============================================================
-       MÓDULO TARJETA DE CRÉDITO PERSONAL (v2.5.0)
+       MÓDULO TARJETA DE CRÉDITO PERSONAL
        ============================================================ */
     function normalizarCategoriaTc(catRaw) {
       const low = String(catRaw || "").toLowerCase();
@@ -2306,7 +2516,6 @@ Reglas estrictas:
           return;
         }
 
-        // Deduplicación local entre capturas + contraste con lo ya guardado en BD
         const existentesBD = new Set(state.tarjeta.map(t => claveUnicaMovimientoTc(t.fecha, t.comercio, t.monto)));
         const vistosLote = new Set();
         const limpios = [];
