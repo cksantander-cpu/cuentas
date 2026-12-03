@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.6.0</title>
+  <title>Mis Cuentas & Préstamos v2.7.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -244,7 +244,7 @@
 
     nav.tabs {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
@@ -258,7 +258,7 @@
       color: var(--text-muted);
       border-bottom: 3px solid transparent;
       white-space: nowrap;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     nav.tabs button.active {
@@ -583,7 +583,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.6.0 · Consolidado César</span>
+        <span class="badge">v2.7.0 · Ingresos & Balance</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -604,6 +604,7 @@
 
     <nav class="tabs">
       <button class="active" data-tab="tabCartola" onclick="cambiarTab(this)">Cartola</button>
+      <button data-tab="tabIngresos" onclick="cambiarTab(this)">Ingresos</button>
       <button data-tab="tabCuentas" onclick="cambiarTab(this)">Cuentas</button>
       <button data-tab="tabTarjeta" onclick="cambiarTab(this)">Tarjeta</button>
       <button data-tab="tabAportes" onclick="cambiarTab(this)">Mis Aportes</button>
@@ -617,10 +618,10 @@
 
       <!-- TAB 1: CARTOLA -->
       <section id="tabCartola" class="section active">
-        <!-- BLOQUE CONSOLIDADO DE GASTOS DE CÉSAR -->
+        <!-- BLOQUE CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR -->
         <div class="card">
           <h3>
-            <span>Mi Resumen Consolidado del Mes (Por Categoría)</span>
+            <span>Mi Balance y Gastos Consolidados del Mes (Por Categoría)</span>
             <div style="display:flex;gap:8px;align-items:center;">
               <button class="btn-sm btn-primary" onclick="copiarResumenConsolidadoCesar()">Copiar Mis Gastos</button>
               <span class="badge" id="badgePeriodoConsolidado"></span>
@@ -628,19 +629,24 @@
           </h3>
           <div class="stats-grid">
             <div class="stat-box">
+              <div class="stat-label">Ingresos Totales del Período</div>
+              <div class="stat-value" style="color:var(--tc-blue);" id="statConsolidadoIngresos">$0</div>
+              <div class="stat-sub" id="statConsolidadoIngresosSub">Pensión + Arriendos registrados</div>
+            </div>
+            <div class="stat-box">
               <div class="stat-label">Total Real Gastado por César</div>
-              <div class="stat-value" id="statConsolidadoTotal">$0</div>
+              <div class="stat-value" style="color:var(--warning);" id="statConsolidadoTotal">$0</div>
               <div class="stat-sub" id="statConsolidadoTotalSub">Hogar (tu parte) + Tarjeta + Aportes</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Tu Parte Hogar + Aportes Víveres</div>
-              <div class="stat-value" style="color:var(--tc-blue);" id="statConsolidadoCasa">$0</div>
-              <div class="stat-sub" id="statConsolidadoCasaSub">Cuentas básicas + compras semanales casa</div>
+              <div class="stat-label">Saldo Disponible / Ahorro Real</div>
+              <div class="stat-value" id="statConsolidadoSaldo">$0</div>
+              <div class="stat-sub" id="statConsolidadoSaldoSub">Ingresos menos egresos del mes</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Tarjeta Propia + Gasto Michi (Susy)</div>
-              <div class="stat-value" style="color:var(--michi);" id="statConsolidadoPropio">$0</div>
-              <div class="stat-sub" id="statConsolidadoPropioSub">Consumo personal sin duplicados</div>
+              <div class="stat-label">Hogar + Víveres vs. Tarjeta + Susy</div>
+              <div class="stat-value" style="font-size:1.05rem;color:var(--text-main);" id="statConsolidadoSplit">$0 / $0</div>
+              <div class="stat-sub" id="statConsolidadoSplitSub">Casa (tu parte) vs. Personal + Michi</div>
             </div>
           </div>
           <div id="consolidadoCategoriasGrid" class="cat-grid"></div>
@@ -738,7 +744,153 @@
         </div>
       </section>
 
-      <!-- TAB 2: CUENTAS -->
+      <!-- TAB 2: INGRESOS MENSUALES -->
+      <section id="tabIngresos" class="section">
+        <div class="card">
+          <h3>
+            <span>Mis Ingresos Mensuales — Pensión & Arriendos</span>
+            <span class="badge" id="badgePeriodoIngresos"></span>
+          </h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Total Ingresos del Período</div>
+              <div class="stat-value" style="color:var(--tc-blue);" id="statIngresosTotal">$0</div>
+              <div class="stat-sub" id="statIngresosTotalSub">0 fuentes registradas</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Pensión BICE Vida (22,37 UF)</div>
+              <div class="stat-value" id="statIngresosPension">$0</div>
+              <div class="stat-sub">Con descuento Fonasa mensual</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Arriendos (Cerro Navia + Grandland)</div>
+              <div class="stat-value" id="statIngresosArriendos">$0</div>
+              <div class="stat-sub" id="statIngresosArriendosSub">Propiedad Stgo + SUV Temuco</div>
+            </div>
+          </div>
+
+          <div class="scanner-box" style="margin-bottom:0;">
+            <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
+              <strong>Carga rápida del mes:</strong> Ingresa el valor actual de la UF para calcular tus <strong>22,37 UF</strong> exactos y cargar tus 3 ingresos base del mes en un clic (luego puedes editar cualquier monto si el auto se arrendó menos semanas).
+            </p>
+            <div class="grid-form">
+              <div class="field">
+                <label>Valor UF hoy ($ CLP)</label>
+                <input type="number" step="0.01" id="valorUfInput" value="39650" oninput="actualizarPreviewUf()" />
+              </div>
+              <div class="field">
+                <label>Pensión BICE Vida (22,37 UF)</label>
+                <input type="text" id="previewPensionUf" readonly style="color:var(--accent);font-weight:700;" />
+              </div>
+              <div class="field">
+                <label>Semanas Opel Grandland ($100.000 c/u)</label>
+                <select id="semanasAutoInput">
+                  <option value="4" selected>4 semanas ($400.000)</option>
+                  <option value="5">5 semanas ($500.000)</option>
+                  <option value="3">3 semanas ($300.000)</option>
+                  <option value="2">2 semanas ($200.000)</option>
+                  <option value="1">1 semana ($100.000)</option>
+                  <option value="0">0 semanas ($0)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Arriendo Cerro Navia líquido ($ CLP)</label>
+                <input type="number" id="arriendoStgoInput" value="353057" />
+              </div>
+              <button class="btn-primary" onclick="cargarIngresosBaseMes()">Cargar mis 3 Ingresos Base</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Registrar Ingreso Individual o Extra</h3>
+          <div class="grid-form">
+            <div class="field">
+              <label>Concepto</label>
+              <input type="text" id="ingresoConcepto" placeholder="Ej: Pensión BICE Vida, Arriendo Grandland" />
+            </div>
+            <div class="field">
+              <label>Categoría</label>
+              <select id="ingresoCategoria">
+                <option value="Pensión">Pensión (BICE Vida)</option>
+                <option value="Arriendo Propiedad">Arriendo Propiedad (Cerro Navia)</option>
+                <option value="Arriendo Vehículo">Arriendo Vehículo (Opel Grandland)</option>
+                <option value="Ingreso Extra">Ingreso Extra / Venta / Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Monto ($ CLP)</label>
+              <input type="number" id="ingresoMonto" placeholder="100000" />
+            </div>
+            <div class="field">
+              <label>Fecha</label>
+              <input type="date" id="ingresoFecha" />
+            </div>
+            <div class="field">
+              <label>Nota (opcional)</label>
+              <input type="text" id="ingresoNota" placeholder="Ej: Semana 1, UF 39.650, líquido corredor" />
+            </div>
+            <button class="btn-primary" onclick="agregarIngresoManual()">Guardar Ingreso</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Detalle de Ingresos Registrados</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Concepto</th>
+                  <th>Categoría</th>
+                  <th>Fecha</th>
+                  <th>Nota</th>
+                  <th>Monto</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaIngresosBody"></tbody>
+            </table>
+          </div>
+
+          <div id="editIngresoPanel" class="edit-panel">
+            <h3 style="margin-bottom:10px;">Editar Ingreso</h3>
+            <input type="hidden" id="editIngresoId" />
+            <div class="grid-form">
+              <div class="field">
+                <label>Concepto</label>
+                <input type="text" id="editIngresoConcepto" />
+              </div>
+              <div class="field">
+                <label>Categoría</label>
+                <select id="editIngresoCategoria">
+                  <option value="Pensión">Pensión (BICE Vida)</option>
+                  <option value="Arriendo Propiedad">Arriendo Propiedad (Cerro Navia)</option>
+                  <option value="Arriendo Vehículo">Arriendo Vehículo (Opel Grandland)</option>
+                  <option value="Ingreso Extra">Ingreso Extra / Venta / Otro</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Monto ($ CLP)</label>
+                <input type="number" id="editIngresoMonto" />
+              </div>
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="editIngresoFecha" />
+              </div>
+              <div class="field">
+                <label>Nota</label>
+                <input type="text" id="editIngresoNota" />
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;">
+              <button class="btn-primary btn-sm" onclick="guardarEdicionIngreso()">Guardar Cambios</button>
+              <button class="btn-sm" onclick="cerrarEdicionIngreso()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CUENTAS -->
       <section id="tabCuentas" class="section">
         <div class="card">
           <h3>Escáner Inteligente Masivo con Gemini IA</h3>
@@ -836,7 +988,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: TARJETA DE CRÉDITO PERSONAL -->
+      <!-- TAB 4: TARJETA DE CRÉDITO PERSONAL -->
       <section id="tabTarjeta" class="section">
         <div class="card">
           <h3>
@@ -1051,7 +1203,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: MIS APORTES -->
+      <!-- TAB 5: MIS APORTES -->
       <section id="tabAportes" class="section">
         <div class="card">
           <h3>
@@ -1169,7 +1321,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: PRÉSTAMOS -->
+      <!-- TAB 6: PRÉSTAMOS -->
       <section id="tabPrestamos" class="section">
         <div class="card">
           <h3>Registrar Préstamo o Adelanto</h3>
@@ -1219,7 +1371,7 @@
         </div>
       </section>
 
-      <!-- TAB 6: CONFIG -->
+      <!-- TAB 7: CONFIG -->
       <section id="tabConfig" class="section">
         <div class="card">
           <h3>Configuración de Gemini IA & Sistema</h3>
@@ -1264,6 +1416,7 @@
       prestamos: [],
       aportes: [],
       tarjeta: [],
+      ingresos: [],
       config: {
         id: 1,
         gemini_api_key: "",
@@ -1277,6 +1430,17 @@
 
     let realtimeChannel = null;
 
+    function formatoCLP(valor) {
+      return "$" + Math.round(Number(valor || 0)).toLocaleString("es-CL");
+    }
+
+    function actualizarPreviewUf() {
+      const uf = Number(document.getElementById("valorUfInput")?.value || 0);
+      const calc = Math.round(22.37 * uf);
+      const out = document.getElementById("previewPensionUf");
+      if (out) out.value = formatoCLP(calc);
+    }
+
     (function initDefaults() {
       const hoy = new Date();
       const yyyy = hoy.getFullYear();
@@ -1288,6 +1452,8 @@
       document.getElementById("prestamoFecha").value = hoyStr;
       document.getElementById("aporteFecha").value = hoyStr;
       document.getElementById("tcFecha").value = hoyStr;
+      document.getElementById("ingresoFecha").value = hoyStr;
+      actualizarPreviewUf();
     })();
 
     function mostrarError(msg) {
@@ -1302,10 +1468,6 @@
       el.textContent = msg;
       el.style.display = "block";
       setTimeout(() => { el.style.display = "none"; }, 4500);
-    }
-
-    function formatoCLP(valor) {
-      return "$" + Math.round(Number(valor || 0)).toLocaleString("es-CL");
     }
 
     function normalizarMesLocal(val) {
@@ -1335,6 +1497,10 @@
 
     function fechaTarjeta(t) {
       return t?.fecha || t?.periodo_mes || t?.creado_en || "";
+    }
+
+    function fechaIngreso(i) {
+      return i?.fecha || i?.periodo_mes || i?.creado_en || "";
     }
 
     function coincideMesItem(item, mes, fnFecha) {
@@ -1607,7 +1773,7 @@
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v260-sync")
+        .channel("mis-cuentas-v270-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => {
           cargarDatosBD();
         })
@@ -1618,6 +1784,9 @@
           cargarDatosBD();
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_tarjeta" }, () => {
+          cargarDatosBD();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_ingresos" }, () => {
           cargarDatosBD();
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_config" }, () => {
@@ -1687,11 +1856,12 @@
     }
 
     async function cargarDatosBD() {
-      const [resBoletas, resPrestamos, resAportes, resTarjeta, resConfig] = await Promise.all([
+      const [resBoletas, resPrestamos, resAportes, resTarjeta, resIngresos, resConfig] = await Promise.all([
         db.from("mis_cuentas_boletas").select("*"),
         db.from("mis_cuentas_prestamos").select("*"),
         db.from("mis_cuentas_aportes").select("*"),
         db.from("mis_cuentas_tarjeta").select("*"),
+        db.from("mis_cuentas_ingresos").select("*"),
         db.from("mis_cuentas_config").select("*").eq("id", 1).maybeSingle()
       ]);
 
@@ -1705,10 +1875,17 @@
       else state.aportes = ordenarDesc(resAportes.data || [], fechaAporte);
 
       if (resTarjeta.error) {
-        console.warn("Tabla tarjeta aún no creada o error:", resTarjeta.error.message);
+        console.warn("Tabla tarjeta error:", resTarjeta.error.message);
         state.tarjeta = [];
       } else {
         state.tarjeta = ordenarDesc(resTarjeta.data || [], fechaTarjeta);
+      }
+
+      if (resIngresos.error) {
+        console.warn("Tabla ingresos error:", resIngresos.error.message);
+        state.ingresos = [];
+      } else {
+        state.ingresos = ordenarDesc(resIngresos.data || [], fechaIngreso);
       }
 
       if (resConfig.data) {
@@ -1726,8 +1903,9 @@
           state.boletas.some(b => coincideMesItem(b, mes, fechaBoleta)) ||
           state.prestamos.some(p => coincideMesItem(p, mes, fechaPrestamo)) ||
           state.aportes.some(a => coincideMesItem(a, mes, fechaAporte)) ||
-          state.tarjeta.some(t => coincideMesItem(t, mes, fechaTarjeta));
-        if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0 || state.aportes.length > 0 || state.tarjeta.length > 0)) {
+          state.tarjeta.some(t => coincideMesItem(t, mes, fechaTarjeta)) ||
+          state.ingresos.some(i => coincideMesItem(i, mes, fechaIngreso));
+        if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0 || state.aportes.length > 0 || state.tarjeta.length > 0 || state.ingresos.length > 0)) {
           chkTodo.checked = true;
         }
       }
@@ -1742,6 +1920,8 @@
       document.getElementById("badgePeriodo").textContent = textoPeriodo;
       const badgeConsolidado = document.getElementById("badgePeriodoConsolidado");
       if (badgeConsolidado) badgeConsolidado.textContent = textoPeriodo;
+      const badgeIngresos = document.getElementById("badgePeriodoIngresos");
+      if (badgeIngresos) badgeIngresos.textContent = textoPeriodo;
       const badgeAportes = document.getElementById("badgePeriodoAportes");
       if (badgeAportes) badgeAportes.textContent = textoPeriodo;
       const badgeTarjeta = document.getElementById("badgePeriodoTarjeta");
@@ -1752,17 +1932,21 @@
 
     function renderTodo() {
       renderResumenYCartola();
+      renderIngresos();
       renderTarjeta();
       renderAportes();
       renderPrestamos();
     }
 
     /* ============================================================
-       CONSOLIDADO DE GASTOS DE CÉSAR POR CATEGORÍA (v2.6.0)
+       CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR (v2.7.0)
        ============================================================ */
-    function renderConsolidadoCesar(boletasFiltradas, itemsDetalleCesarHogar) {
+    function renderConsolidadoCesar(boletasFiltradas) {
       const tarjetaFiltrada = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
       const aportesFiltrados = filtrarPorPeriodo(state.aportes, fechaAporte);
+      const ingresosFiltrados = filtrarPorPeriodo(state.ingresos, fechaIngreso);
+
+      const totalIngresosCesar = ingresosFiltrados.reduce((acc, i) => acc + Math.abs(Number(i?.monto || 0)), 0);
 
       const mapaCategorias = {};
       function sumarCat(cat, monto, etiqueta) {
@@ -1773,7 +1957,7 @@
         if (etiqueta) mapaCategorias[cat].items.push(etiqueta);
       }
 
-      // 1. Parte de César en Cuentas del Hogar (incluye pagadas y pendientes del período)
+      // 1. Parte de César en Cuentas del Hogar
       let totalHogarCesar = 0;
       boletasFiltradas.forEach(b => {
         const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
@@ -1812,7 +1996,7 @@
       tarjetaFiltrada.forEach(t => {
         const tipo = String(t?.tipo_movimiento || "cargo").toLowerCase();
         if (tipo === "abono") return;
-        if (t?.enviado_a_casa) return; // Evita doble conteo porque ya está en Hogar
+        if (t?.enviado_a_casa) return;
 
         const monto = Math.abs(Number(t?.monto || 0));
         const cat = normalizarCategoriaTc(t?.categoria);
@@ -1848,17 +2032,25 @@
       });
 
       const totalGeneralCesar = totalHogarCesar + totalTarjetaCesar + totalAportesCasa + totalMichi + totalPersonalAportes;
+      const saldoDisponible = totalIngresosCesar - totalGeneralCesar;
       const totalCasaYAportes = totalHogarCesar + totalAportesCasa;
       const totalPropioYMichi = totalTarjetaCesar + totalMichi + totalPersonalAportes;
 
+      document.getElementById("statConsolidadoIngresos").textContent = formatoCLP(totalIngresosCesar);
+      document.getElementById("statConsolidadoIngresosSub").textContent = `${ingresosFiltrados.length} fuente(s) de ingreso`;
+
       document.getElementById("statConsolidadoTotal").textContent = formatoCLP(totalGeneralCesar);
-      document.getElementById("statConsolidadoTotalSub").textContent = `100% de tus egresos reales del período`;
+      document.getElementById("statConsolidadoTotalSub").textContent = `Hogar (${formatoCLP(totalHogarCesar)}) + TC (${formatoCLP(totalTarjetaCesar)}) + Aportes`;
 
-      document.getElementById("statConsolidadoCasa").textContent = formatoCLP(totalCasaYAportes);
-      document.getElementById("statConsolidadoCasaSub").textContent = `Hogar: ${formatoCLP(totalHogarCesar)} · Víveres: ${formatoCLP(totalAportesCasa)}`;
+      const elSaldo = document.getElementById("statConsolidadoSaldo");
+      elSaldo.textContent = formatoCLP(saldoDisponible);
+      elSaldo.style.color = saldoDisponible >= 0 ? "var(--accent)" : "var(--danger)";
+      document.getElementById("statConsolidadoSaldoSub").textContent = saldoDisponible >= 0
+        ? "Balance positivo del período"
+        : "Egresos superan ingresos registrados";
 
-      document.getElementById("statConsolidadoPropio").textContent = formatoCLP(totalPropioYMichi);
-      document.getElementById("statConsolidadoPropioSub").textContent = `TC: ${formatoCLP(totalTarjetaCesar)} · Susy: ${formatoCLP(totalMichi)}`;
+      document.getElementById("statConsolidadoSplit").textContent = `${formatoCLP(totalCasaYAportes)} / ${formatoCLP(totalPropioYMichi)}`;
+      document.getElementById("statConsolidadoSplitSub").textContent = `Casa + Víveres vs. TC + Susy`;
 
       const ordenadas = Object.entries(mapaCategorias)
         .filter(([, data]) => data.total !== 0)
@@ -1900,24 +2092,224 @@
 
     function copiarResumenConsolidadoCesar() {
       const periodo = document.getElementById("badgePeriodoConsolidado").textContent;
+      const ingresos = document.getElementById("statConsolidadoIngresos").textContent;
       const total = document.getElementById("statConsolidadoTotal").textContent;
-      if (!state.ultimoConsolidadoCesar || state.ultimoConsolidadoCesar.length === 0) {
-        mostrarError("No hay gastos consolidados para copiar en este período.");
-        return;
-      }
-      const lineas = state.ultimoConsolidadoCesar.map(
+      const saldo = document.getElementById("statConsolidadoSaldo").textContent;
+
+      const lineas = (state.ultimoConsolidadoCesar || []).map(
         item => `• ${item.categoria} (${item.porcentaje}%): ${formatoCLP(item.total)}`
       );
-      const texto = `Mis Gastos Consolidados (${periodo}):\n${lineas.join("\n")}\n*Total Real Gastado: ${total}*`;
+      const texto = `Balance César (${periodo}):\n• Ingresos: ${ingresos}\n• Gastos Totales: ${total}\n• Saldo Disponible: ${saldo}\n\nDesglose Gastos:\n${lineas.join("\n")}`;
       navigator.clipboard.writeText(texto);
-      mostrarOk("Resumen consolidado de tus gastos copiado.");
+      mostrarOk("Balance y gastos consolidados copiados.");
+    }
+
+    /* ============================================================
+       MÓDULO INGRESOS MENSUALES (v2.7.0)
+       ============================================================ */
+    function renderIngresos() {
+      const lista = filtrarPorPeriodo(state.ingresos, fechaIngreso);
+      let total = 0;
+      let totalPension = 0;
+      let totalArriendos = 0;
+
+      lista.forEach(i => {
+        const monto = Math.abs(Number(i?.monto || 0));
+        const cat = String(i?.categoria || "").toLowerCase();
+        total += monto;
+        if (cat.includes("pens")) totalPension += monto;
+        else if (cat.includes("arriendo")) totalArriendos += monto;
+      });
+
+      document.getElementById("statIngresosTotal").textContent = formatoCLP(total);
+      document.getElementById("statIngresosTotalSub").textContent = `${lista.length} ingreso(s) registrado(s)`;
+      document.getElementById("statIngresosPension").textContent = formatoCLP(totalPension);
+      document.getElementById("statIngresosArriendos").textContent = formatoCLP(totalArriendos);
+
+      const tbody = document.getElementById("tablaIngresosBody");
+      tbody.innerHTML = "";
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin ingresos registrados para este filtro.</td></tr>`;
+        return;
+      }
+
+      lista.forEach(i => {
+        const fMostrar = fechaIngreso(i);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${i.concepto || "-"}</td>
+          <td><span class="badge-tc">${i.categoria || "Ingreso"}</span></td>
+          <td>${fMostrar ? String(fMostrar).slice(0, 10) : "-"}</td>
+          <td style="color:var(--text-muted);font-size:0.83rem;">${i.nota || "-"}</td>
+          <td style="font-weight:700;color:var(--tc-blue);">${formatoCLP(i.monto)}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm" onclick="abrirEdicionIngreso(${i.id})">Editar</button>
+            <button class="btn-sm btn-danger" onclick="eliminarIngreso(${i.id})">X</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function cargarIngresosBaseMes() {
+      const uf = Number(document.getElementById("valorUfInput").value || 0);
+      const semanasAuto = Number(document.getElementById("semanasAutoInput").value || 0);
+      const arriendoStgo = Math.round(Number(document.getElementById("arriendoStgoInput").value || 0));
+
+      if (uf <= 0) {
+        mostrarError("Ingresa un valor de UF válido.");
+        return;
+      }
+
+      const mesSel = document.getElementById("filtroMes").value || document.getElementById("ingresoFecha").value.slice(0, 7);
+      const fechaBase = `${mesSel}-05`;
+      const periodoMes = `${mesSel}-01`;
+
+      const montoPension = Math.round(22.37 * uf);
+      const montoAuto = Math.round(semanasAuto * 100000);
+
+      const lote = [
+        {
+          concepto: "Pensión BICE Vida (22,37 UF)",
+          categoria: "Pensión",
+          monto: montoPension,
+          fecha: fechaBase,
+          periodo_mes: periodoMes,
+          es_recurrente: true,
+          nota: `UF $${uf.toLocaleString("es-CL")} (incluye desc. Fonasa)`
+        }
+      ];
+
+      if (arriendoStgo > 0) {
+        lote.push({
+          concepto: "Arriendo Casa Cerro Navia (Santiago)",
+          categoria: "Arriendo Propiedad",
+          monto: arriendoStgo,
+          fecha: fechaBase,
+          periodo_mes: periodoMes,
+          es_recurrente: true,
+          nota: "Líquido descontando 10% corredor"
+        });
+      }
+
+      if (montoAuto > 0) {
+        lote.push({
+          concepto: `Arriendo Opel Grandland (${semanasAuto} sem.)`,
+          categoria: "Arriendo Vehículo",
+          monto: montoAuto,
+          fecha: fechaBase,
+          periodo_mes: periodoMes,
+          es_recurrente: true,
+          nota: `${semanasAuto} semana(s) x $100.000`
+        });
+      }
+
+      const { error } = await db.from("mis_cuentas_ingresos").insert(lote);
+      if (error) {
+        mostrarError("Error cargando ingresos base: " + error.message);
+        return;
+      }
+
+      mostrarOk(`Se cargaron ${lote.length} ingreso(s) base para ${mesSel}.`);
+      await cargarDatosBD();
+    }
+
+    async function agregarIngresoManual() {
+      const concepto = document.getElementById("ingresoConcepto").value.trim();
+      const categoria = document.getElementById("ingresoCategoria").value;
+      const monto = Math.abs(Number(document.getElementById("ingresoMonto").value));
+      const fecha = document.getElementById("ingresoFecha").value;
+      const nota = document.getElementById("ingresoNota").value.trim();
+
+      if (!concepto || !monto || !fecha) {
+        mostrarError("Completa concepto, monto y fecha del ingreso.");
+        return;
+      }
+
+      const { error } = await db.from("mis_cuentas_ingresos").insert([{
+        concepto,
+        categoria,
+        monto,
+        fecha,
+        periodo_mes: `${fecha.slice(0, 7)}-01`,
+        es_recurrente: categoria !== "Ingreso Extra",
+        nota: nota || null
+      }]);
+
+      if (error) {
+        mostrarError("Error guardando ingreso: " + error.message);
+        return;
+      }
+
+      document.getElementById("ingresoConcepto").value = "";
+      document.getElementById("ingresoMonto").value = "";
+      document.getElementById("ingresoNota").value = "";
+      mostrarOk("Ingreso registrado correctamente.");
+      await cargarDatosBD();
+    }
+
+    function abrirEdicionIngreso(id) {
+      const i = state.ingresos.find(item => Number(item.id) === Number(id));
+      if (!i) return;
+      document.getElementById("editIngresoId").value = i.id;
+      document.getElementById("editIngresoConcepto").value = i.concepto || "";
+      document.getElementById("editIngresoCategoria").value = i.categoria || "Pensión";
+      document.getElementById("editIngresoMonto").value = Number(i.monto || 0);
+      document.getElementById("editIngresoFecha").value = String(fechaIngreso(i)).slice(0, 10) || document.getElementById("ingresoFecha").value;
+      document.getElementById("editIngresoNota").value = i.nota || "";
+      document.getElementById("editIngresoPanel").style.display = "block";
+    }
+
+    function cerrarEdicionIngreso() {
+      document.getElementById("editIngresoPanel").style.display = "none";
+    }
+
+    async function guardarEdicionIngreso() {
+      const id = Number(document.getElementById("editIngresoId").value);
+      const concepto = document.getElementById("editIngresoConcepto").value.trim();
+      const categoria = document.getElementById("editIngresoCategoria").value;
+      const monto = Math.abs(Number(document.getElementById("editIngresoMonto").value));
+      const fecha = document.getElementById("editIngresoFecha").value;
+      const nota = document.getElementById("editIngresoNota").value.trim();
+
+      if (!concepto || !monto || !fecha) {
+        mostrarError("Completa concepto, monto y fecha para guardar.");
+        return;
+      }
+
+      const { error } = await db
+        .from("mis_cuentas_ingresos")
+        .update({
+          concepto,
+          categoria,
+          monto,
+          fecha,
+          periodo_mes: `${fecha.slice(0, 7)}-01`,
+          nota: nota || null
+        })
+        .eq("id", id);
+
+      if (error) {
+        mostrarError("Error actualizando ingreso: " + error.message);
+        return;
+      }
+
+      cerrarEdicionIngreso();
+      mostrarOk("Ingreso actualizado.");
+      await cargarDatosBD();
+    }
+
+    async function eliminarIngreso(id) {
+      if (!confirm("¿Eliminar este registro de ingreso?")) return;
+      const { error } = await db.from("mis_cuentas_ingresos").delete().eq("id", id);
+      if (error) mostrarError("Error eliminando ingreso: " + error.message);
+      else await cargarDatosBD();
     }
 
     function renderResumenYCartola() {
       const boletasFiltradas = filtrarPorPeriodo(state.boletas, fechaBoleta);
       const prestamosFiltrados = filtrarPorPeriodo(state.prestamos, fechaPrestamo);
 
-      // Renderiza primero el tablero consolidado de César al inicio
       renderConsolidadoCesar(boletasFiltradas);
 
       const pendientes = boletasFiltradas.filter(b => estadoBoleta(b) !== "pagada");
