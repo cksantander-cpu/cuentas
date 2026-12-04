@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.7.0</title>
+  <title>Mis Cuentas & Préstamos v2.7.1</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -583,7 +583,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.7.0 · Ingresos & Balance</span>
+        <span class="badge">v2.7.1 · Reparto Flexible</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -699,7 +699,7 @@
                 <select id="editBoletaResponsable" onchange="toggleMontoFijoEdicion()">
                   <option value="Compartida">Compartida (÷ 4)</option>
                   <option value="Seleccionados">Entre elegidos (2, 3 o más)</option>
-                  <option value="Fijo + Reparto">César fijo + resto ÷ 4</option>
+                  <option value="Fijo + Reparto">César fijo + resto ÷ elegidos (4 o menos)</option>
                   <option value="César">César (individual)</option>
                   <option value="Menita">Menita (individual)</option>
                   <option value="Mario">Mario (individual)</option>
@@ -711,7 +711,7 @@
                 <input type="number" id="editBoletaMontoFijoCesar" placeholder="30000" />
               </div>
               <div class="field" id="editParticipantesWrap" style="display:none;grid-column:1 / -1;">
-                <label>Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)</label>
+                <label id="editParticipantesLabel">Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)</label>
                 <div class="members-box">
                   <label><input type="checkbox" class="edit-member-chk" value="César" checked /> César</label>
                   <label><input type="checkbox" class="edit-member-chk" value="Javier" checked /> Javier</label>
@@ -947,7 +947,7 @@
               <select id="cuentaResponsable" onchange="toggleMontoFijoManual()">
                 <option value="Compartida">Compartida (÷ 4)</option>
                 <option value="Seleccionados">Entre elegidos (2, 3 o más)</option>
-                <option value="Fijo + Reparto">César fijo + resto ÷ 4</option>
+                <option value="Fijo + Reparto">César fijo + resto ÷ elegidos (4 o menos)</option>
                 <option value="César">César</option>
                 <option value="Menita">Menita</option>
                 <option value="Mario">Mario</option>
@@ -959,7 +959,7 @@
               <input type="number" id="cuentaMontoFijoCesar" placeholder="30000" />
             </div>
             <div class="field" id="manualParticipantesWrap" style="display:none;grid-column:1 / -1;">
-              <label>Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)</label>
+              <label id="manualParticipantesLabel">Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)</label>
               <div class="members-box">
                 <label><input type="checkbox" class="manual-member-chk" value="César" checked /> César</label>
                 <label><input type="checkbox" class="manual-member-chk" value="Javier" checked /> Javier</label>
@@ -1564,7 +1564,12 @@
 
       if (tipo === "fijo_mas_reparto") {
         const fijo = montoFijoCesarBoleta(b);
-        baseLabel = `César ${formatoCLP(fijo)} + resto ÷ 4`;
+        const participantes = obtenerParticipantesBoleta(b);
+        if (participantes.length < INTEGRANTES.length) {
+          baseLabel = `César ${formatoCLP(fijo)} + resto ÷ ${participantes.length} (${participantes.join(", ")})`;
+        } else {
+          baseLabel = `César ${formatoCLP(fijo)} + resto ÷ 4`;
+        }
       } else if (tipo === "partes_iguales") {
         const raw = String(b?.pagado_por || "").trim();
         const partes = raw ? raw.split(",").map(p => p.trim()).filter(p => INTEGRANTES.includes(p)) : [];
@@ -1614,14 +1619,30 @@
 
     function toggleMontoFijoManual() {
       const val = document.getElementById("cuentaResponsable").value;
-      document.getElementById("manualMontoFijoWrap").style.display = val === "Fijo + Reparto" ? "block" : "none";
-      document.getElementById("manualParticipantesWrap").style.display = val === "Seleccionados" ? "block" : "none";
+      const esFijo = val === "Fijo + Reparto";
+      const esSel = val === "Seleccionados";
+      document.getElementById("manualMontoFijoWrap").style.display = esFijo ? "block" : "none";
+      document.getElementById("manualParticipantesWrap").style.display = (esFijo || esSel) ? "block" : "none";
+      const lbl = document.getElementById("manualParticipantesLabel");
+      if (lbl) {
+        lbl.textContent = esFijo
+          ? "Entre quiénes se reparte el resto después del monto fijo de César (4 o menos)"
+          : "Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)";
+      }
     }
 
     function toggleMontoFijoEdicion() {
       const val = document.getElementById("editBoletaResponsable").value;
-      document.getElementById("editMontoFijoWrap").style.display = val === "Fijo + Reparto" ? "block" : "none";
-      document.getElementById("editParticipantesWrap").style.display = val === "Seleccionados" ? "block" : "none";
+      const esFijo = val === "Fijo + Reparto";
+      const esSel = val === "Seleccionados";
+      document.getElementById("editMontoFijoWrap").style.display = esFijo ? "block" : "none";
+      document.getElementById("editParticipantesWrap").style.display = (esFijo || esSel) ? "block" : "none";
+      const lbl = document.getElementById("editParticipantesLabel");
+      if (lbl) {
+        lbl.textContent = esFijo
+          ? "Entre quiénes se reparte el resto después del monto fijo de César (4 o menos)"
+          : "Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)";
+      }
     }
 
     function toggleExternoManual() {
@@ -1670,7 +1691,9 @@
       document.getElementById("editBoletaResponsable").value = selectorVal;
       document.getElementById("editBoletaMontoFijoCesar").value = montoFijoCesarBoleta(b) || 30000;
 
-      const activeMembers = selectorVal === "Seleccionados" ? partesSel : INTEGRANTES;
+      const activeMembers = (selectorVal === "Seleccionados" || selectorVal === "Fijo + Reparto") && partesSel.length > 0
+        ? partesSel
+        : INTEGRANTES;
       document.querySelectorAll(".edit-member-chk").forEach(chk => {
         chk.checked = activeMembers.includes(chk.value);
       });
@@ -1710,7 +1733,7 @@
       const extMonto = extActivo ? Math.max(0, Number(document.getElementById("editExternoMonto").value || 0)) : 0;
 
       let pagadoPorValor = "César";
-      if (responsable === "Seleccionados") {
+      if (responsable === "Seleccionados" || responsable === "Fijo + Reparto") {
         const elegidos = Array.from(document.querySelectorAll(".edit-member-chk:checked")).map(el => el.value);
         if (elegidos.length === 0) {
           mostrarError("Selecciona al menos una persona para repartir la cuenta.");
@@ -1773,7 +1796,7 @@
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v270-sync")
+        .channel("mis-cuentas-v271-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => {
           cargarDatosBD();
         })
@@ -1939,7 +1962,7 @@
     }
 
     /* ============================================================
-       CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR (v2.7.0)
+       CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR (v2.7.1)
        ============================================================ */
     function renderConsolidadoCesar(boletasFiltradas) {
       const tarjetaFiltrada = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
@@ -1971,7 +1994,9 @@
         if (tipo === "fijo_mas_reparto") {
           const fijoCesar = Math.min(montoRestante, montoFijoCesarBoleta(b));
           const resto = Math.max(0, montoRestante - fijoCesar);
-          cuotaCesar = fijoCesar + (resto / INTEGRANTES.length);
+          const participantes = obtenerParticipantesBoleta(b);
+          const entraEnResto = participantes.includes("César");
+          cuotaCesar = fijoCesar + (entraEnResto ? (resto / participantes.length) : 0);
         } else if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
           const participantes = obtenerParticipantesBoleta(b);
           if (participantes.includes("César")) {
@@ -2105,7 +2130,7 @@
     }
 
     /* ============================================================
-       MÓDULO INGRESOS MENSUALES (v2.7.0)
+       MÓDULO INGRESOS MENSUALES
        ============================================================ */
     function renderIngresos() {
       const lista = filtrarPorPeriodo(state.ingresos, fechaIngreso);
@@ -2341,13 +2366,22 @@
         if (tipo === "fijo_mas_reparto") {
           const fijoCesar = Math.min(montoRestante, montoFijoCesarBoleta(b));
           const resto = Math.max(0, montoRestante - fijoCesar);
-          const cuotaResto = resto / INTEGRANTES.length;
+          const participantes = obtenerParticipantesBoleta(b);
+          const cuotaResto = resto / participantes.length;
+
           INTEGRANTES.forEach(p => {
-            const aporte = cuotaResto + (p === "César" ? fijoCesar : 0);
+            const entraEnResto = participantes.includes(p);
+            const aporte = (entraEnResto ? cuotaResto : 0) + (p === "César" ? fijoCesar : 0);
+            if (aporte <= 0) return;
+
             montosCuentas[p] += aporte;
             itemsCuentas[p] += 1;
             if (p === "César") {
-              detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)}) + parte resto (${formatoCLP(cuotaResto)}) = ${formatoCLP(aporte)}`);
+              if (entraEnResto) {
+                detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)}) + parte resto (${formatoCLP(cuotaResto)}) = ${formatoCLP(aporte)}`);
+              } else {
+                detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)})`);
+              }
             } else {
               detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(aporte)})`);
             }
@@ -3209,7 +3243,7 @@ Reglas estrictas:
       const extMonto = extActivo ? Math.max(0, Number(document.getElementById("manualExternoMonto").value || 0)) : 0;
 
       let pagadoPorValor = "César";
-      if (responsable === "Seleccionados") {
+      if (responsable === "Seleccionados" || responsable === "Fijo + Reparto") {
         const elegidos = Array.from(document.querySelectorAll(".manual-member-chk:checked")).map(el => el.value);
         if (elegidos.length === 0) {
           mostrarError("Selecciona al menos una persona para repartir la cuenta.");
@@ -3513,7 +3547,7 @@ Reglas:
               fecha,
               periodo_mes: fecha ? `${fecha.slice(0, 7)}-01` : null,
               tipo_reparto: tipoRepartoBD,
-              pagado_por: tipoRepartoBD === "individual" ? responsable : (tipoRepartoBD === "partes_iguales" ? INTEGRANTES.join(", ") : "César"),
+              pagado_por: tipoRepartoBD === "individual" ? responsable : INTEGRANTES.join(", "),
               monto_fijo_cesar: montoFijoCesar,
               alias_referencia: extMon > 0 ? `[EXT:${extNom}|${extMon}]` : null,
               estado: "pendiente",
