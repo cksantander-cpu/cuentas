@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.7.1</title>
+  <title>Mis Cuentas & Préstamos v2.7.2</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -583,7 +583,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.7.1 · Reparto Flexible</span>
+        <span class="badge">v2.7.2 · Préstamos Fix</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -1796,7 +1796,7 @@
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v271-sync")
+        .channel("mis-cuentas-v272-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => {
           cargarDatosBD();
         })
@@ -1962,7 +1962,7 @@
     }
 
     /* ============================================================
-       CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR (v2.7.1)
+       CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR (v2.7.2)
        ============================================================ */
     function renderConsolidadoCesar(boletasFiltradas) {
       const tarjetaFiltrada = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
@@ -2426,14 +2426,17 @@
       INTEGRANTES.forEach(persona => {
         const totalCuentasPersona = montosCuentas[persona] || 0;
         const cantItems = itemsCuentas[persona] || 0;
-        const prestamosActivos = prestamosFiltrados.filter(p => nombrePersonaPrestamo(p) === persona && String(p.estado || "pendiente").toLowerCase() !== "pagado" && String(p.estado || "pendiente").toLowerCase() !== "saldado");
+        const prestamosActivos = prestamosFiltrados.filter(p => {
+          const estP = String(p.estado || "activo").toLowerCase();
+          return nombrePersonaPrestamo(p) === persona && estP !== "saldado" && estP !== "pagado";
+        });
         const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + montoPrestamo(p), 0);
 
         const partesDetalle = [...detalleCuentasPersona[persona]];
         prestamosActivos.forEach(p => {
           partesDetalle.push(`Préstamo ${detallePrestamo(p)} (${formatoCLP(montoPrestamo(p))})`);
         });
-        const textoIncluye = partesDetalle.length > 0 ? partesDetalle.join(", ") : "Sin cuentas ni préstamos pendientes";
+        const textoIncluye = partesDetalle.length > 0 ? partesDetalle.join(", ") : "Sin cuentas pendientes ni préstamos activos";
 
         const totalPersona = totalCuentasPersona + totalPrestamos;
 
@@ -3312,8 +3315,8 @@ Reglas estrictas:
       }
 
       lista.forEach(p => {
-        const est = String(p.estado || "pendiente").toLowerCase();
-        const pagado = est === "pagado" || est === "saldado";
+        const est = String(p.estado || "activo").toLowerCase();
+        const saldado = est === "saldado" || est === "pagado";
         const fechaMostrar = fechaPrestamo(p);
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -3321,9 +3324,9 @@ Reglas estrictas:
           <td>${detallePrestamo(p)}</td>
           <td>${fechaMostrar ? String(fechaMostrar).slice(0, 10) : "-"}</td>
           <td>${formatoCLP(montoPrestamo(p))}</td>
-          <td><span class="status-pill ${pagado ? "status-pagada" : "status-pendiente"}">${pagado ? "Saldado" : "Activo"}</span></td>
+          <td><span class="status-pill ${saldado ? "status-pagada" : "status-pendiente"}">${saldado ? "Saldado" : "Activo"}</span></td>
           <td style="display:flex;gap:6px;">
-            <button class="btn-sm" onclick="alternarEstadoPrestamo(${p.id}, '${pagado ? "pendiente" : "pagado"}')">${pagado ? "Reactivar" : "Saldar"}</button>
+            <button class="btn-sm" onclick="alternarEstadoPrestamo(${p.id}, '${saldado ? "activo" : "saldado"}')">${saldado ? "Reactivar" : "Saldar"}</button>
             <button class="btn-sm btn-danger" onclick="eliminarPrestamo(${p.id})">X</button>
           </td>
         `;
@@ -3351,7 +3354,7 @@ Reglas estrictas:
         monto_total_cobrar: monto,
         fecha_entrega: fecha,
         periodo_mes: periodoMes,
-        estado: "pendiente"
+        estado: "activo"
       }]);
 
       if (error) {
