@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.7.2</title>
+  <title>Mis Cuentas & Préstamos v2.8.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -196,7 +196,7 @@
       gap: 10px;
     }
 
-    input, select, button {
+    input, select, button, textarea {
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
@@ -213,6 +213,11 @@
 
     button:hover {
       opacity: 0.92;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -244,7 +249,7 @@
 
     nav.tabs {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
@@ -349,6 +354,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .person-detail {
@@ -480,7 +486,7 @@
       margin-bottom: 5px;
     }
 
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%;
     }
 
@@ -561,6 +567,35 @@
       color: var(--text-main);
       cursor: pointer;
     }
+
+    .version-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .version-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .version-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .version-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
   </style>
 </head>
 <body>
@@ -573,7 +608,7 @@
       <div class="field" style="margin-bottom:12px;">
         <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN de acceso" style="text-align:center;font-size:1.1rem;letter-spacing:4px;" />
       </div>
-      <button class="btn-primary" style="width:100%;" onclick="verificarPin()">Entrar</button>
+      <button class="btn-primary" id="btnLogin" style="width:100%;" onclick="verificarPin()">Entrar</button>
       <div id="loginError" style="color:var(--danger);font-size:0.84rem;margin-top:10px;display:none;">PIN incorrecto</div>
     </div>
   </div>
@@ -583,13 +618,13 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.7.2 · Préstamos Fix</span>
+        <span class="badge">v2.8.0 · SQL & Préstamos</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
         <select id="tipoFiltroFecha" onchange="renderTodo()">
+          <option value="vencimiento" selected>Mes: solo boleta/venc.</option>
           <option value="vencimiento_o_carga">Mes: boleta o carga</option>
-          <option value="vencimiento">Mes: solo boleta/venc.</option>
           <option value="carga">Mes: solo fecha carga</option>
         </select>
         <label style="font-size:0.85rem;display:flex;align-items:center;gap:6px;cursor:pointer;">
@@ -610,6 +645,7 @@
       <button data-tab="tabAportes" onclick="cambiarTab(this)">Mis Aportes</button>
       <button data-tab="tabPrestamos" onclick="cambiarTab(this)">Préstamos</button>
       <button data-tab="tabConfig" onclick="cambiarTab(this)">Config</button>
+      <button data-tab="tabAcerca" onclick="cambiarTab(this)">Acerca de</button>
     </nav>
 
     <main>
@@ -618,7 +654,6 @@
 
       <!-- TAB 1: CARTOLA -->
       <section id="tabCartola" class="section active">
-        <!-- BLOQUE CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR -->
         <div class="card">
           <h3>
             <span>Mi Balance y Gastos Consolidados del Mes (Por Categoría)</span>
@@ -654,7 +689,7 @@
 
         <div class="card">
           <h3>
-            <span>Resumen por Persona — Cuentas a transferir a César</span>
+            <span>Resumen por Persona — Cuentas y Préstamos a transferir a César</span>
             <span class="badge" id="badgePeriodo"></span>
           </h3>
           <div id="resumenPersonas"></div>
@@ -771,7 +806,7 @@
 
           <div class="scanner-box" style="margin-bottom:0;">
             <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
-              <strong>Carga rápida del mes:</strong> Ingresa el valor actual de la UF para calcular tus <strong>22,37 UF</strong> exactos y cargar tus 3 ingresos base del mes en un clic (luego puedes editar cualquier monto si el auto se arrendó menos semanas).
+              <strong>Carga rápida del mes:</strong> Ingresa el valor actual de la UF para calcular tus <strong>22,37 UF</strong> exactos y cargar tus 3 ingresos base del mes en un clic.
             </p>
             <div class="grid-form">
               <div class="field">
@@ -1026,7 +1061,7 @@
           <h3>Escáner Múltiple de Estado de Cuenta (Gemini IA)</h3>
           <div class="scanner-box">
             <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
-              Selecciona tus 3 (o más) pantallazos del banco de una sola vez. Gemini clasificará cada gasto por rubro (Auto/Seguros/Bencina juntos, Suscripciones, Supermercado, etc.), detectará abonos/notas de crédito y eliminará movimientos repetidos entre capturas.
+              Selecciona tus 3 (o más) pantallazos del banco de una sola vez. Gemini clasificará cada gasto por rubro, detectará abonos/notas de crédito y eliminará movimientos repetidos entre capturas.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
               <input type="file" id="tcScanFiles" accept="image/*" multiple />
@@ -1114,7 +1149,6 @@
             </table>
           </div>
 
-          <!-- PANEL EDICIÓN MOVIMIENTO TARJETA -->
           <div id="editTcPanel" class="edit-panel">
             <h3 style="margin-bottom:10px;">Editar Movimiento de Tarjeta</h3>
             <input type="hidden" id="editTcId" />
@@ -1158,7 +1192,6 @@
             </div>
           </div>
 
-          <!-- PANEL TRASPASO A LA CASA -->
           <div id="enviarCasaPanel" class="edit-panel">
             <h3 style="margin-bottom:10px;">Traspasar Compra de Tarjeta a Cartola de la Casa</h3>
             <input type="hidden" id="casaTcId" />
@@ -1321,46 +1354,109 @@
         </div>
       </section>
 
-      <!-- TAB 6: PRÉSTAMOS -->
+      <!-- TAB 6: PRÉSTAMOS (100% SQL mis_cuentas_personas + abonos) -->
       <section id="tabPrestamos" class="section">
         <div class="card">
-          <h3>Registrar Préstamo o Adelanto</h3>
+          <h3>
+            <span>Resumen de Préstamos</span>
+            <span class="badge" id="badgePeriodoPrestamos"></span>
+          </h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Saldo Pendiente por Cobrar</div>
+              <div class="stat-value" style="color:var(--warning);" id="statPrestamosPendiente">$0</div>
+              <div class="stat-sub" id="statPrestamosPendienteSub">0 préstamos activos</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Total Recuperado / Abonado</div>
+              <div class="stat-value" id="statPrestamosRecuperado">$0</div>
+              <div class="stat-sub" id="statPrestamosRecuperadoSub">Abonos y préstamos saldados</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Capital Total Prestado</div>
+              <div class="stat-value" style="color:var(--tc-blue);" id="statPrestamosTotal">$0</div>
+              <div class="stat-sub" id="statPrestamosTotalSub">Incluye casa y externos</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Registrar Préstamo o Adelanto (Cualquier Persona)</span>
+            <button class="btn-sm btn-tc" onclick="toggleNuevaPersonaRapida()">+ Nueva Persona Externa</button>
+          </h3>
+
+          <div id="nuevaPersonaRapidaBox" class="scanner-box" style="display:none;">
+            <p style="margin:0 0 8px;font-size:0.84rem;color:var(--text-muted);">
+              Agrega un contacto nuevo directo en <code>mis_cuentas_personas</code> (quedará disponible inmediatamente en el listado):
+            </p>
+            <div class="grid-form">
+              <div class="field">
+                <label>Nombre completo / Apodo</label>
+                <input type="text" id="rapidaPersonaNombre" placeholder="Ej: Pedro Soto" />
+              </div>
+              <div class="field">
+                <label>Tipo de contacto</label>
+                <select id="rapidaPersonaTipo">
+                  <option value="true" selected>Externo (Solo préstamos)</option>
+                  <option value="false">Integrante Hogar</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary" onclick="crearPersonaRapida()">Crear y Seleccionar</button>
+                <button onclick="toggleNuevaPersonaRapida()">Cancelar</button>
+              </div>
+            </div>
+          </div>
+
           <div class="grid-form">
             <div class="field">
-              <label>Persona</label>
-              <select id="prestamoPersona">
-                <option value="Javier">Javier</option>
-                <option value="Menita">Menita</option>
-                <option value="Mario">Mario</option>
-                <option value="César">César</option>
-              </select>
+              <label>Persona (desde BD)</label>
+              <select id="prestamoPersona"></select>
             </div>
             <div class="field">
               <label>Detalle / Motivo</label>
-              <input type="text" id="prestamoDetalle" placeholder="Ej: Transferencia urgente" />
+              <input type="text" id="prestamoDetalle" placeholder="Ej: Transferencia urgente, Cuota auto" />
             </div>
             <div class="field">
-              <label>Monto ($ CLP)</label>
-              <input type="number" id="prestamoMonto" placeholder="20000" />
+              <label>Monto Capital ($ CLP)</label>
+              <input type="number" id="prestamoMonto" placeholder="50000" />
             </div>
             <div class="field">
-              <label>Fecha</label>
+              <label>Interés (%) opcional</label>
+              <input type="number" step="0.1" id="prestamoInteres" value="0" min="0" />
+            </div>
+            <div class="field">
+              <label>Cuotas</label>
+              <input type="number" id="prestamoCuotas" value="1" min="1" max="60" />
+            </div>
+            <div class="field">
+              <label>Fecha Entrega</label>
               <input type="date" id="prestamoFecha" />
+            </div>
+            <div class="field">
+              <label>Fecha Cobro (opcional)</label>
+              <input type="date" id="prestamoFechaCobro" />
+            </div>
+            <div class="field">
+              <label>Nota (opcional)</label>
+              <input type="text" id="prestamoNota" placeholder="Ej: Paga a fin de mes" />
             </div>
             <button class="btn-primary" onclick="agregarPrestamo()">Guardar Préstamo</button>
           </div>
         </div>
 
         <div class="card">
-          <h3>Historial de Préstamos</h3>
+          <h3>Historial y Control de Préstamos</h3>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Persona</th>
                   <th>Detalle</th>
-                  <th>Fecha</th>
-                  <th>Monto</th>
+                  <th>Entrega / Cobro</th>
+                  <th>Total / Abonado</th>
+                  <th>Saldo Pendiente</th>
                   <th>Estado</th>
                   <th>Acción</th>
                 </tr>
@@ -1368,24 +1464,169 @@
               <tbody id="tablaPrestamosBody"></tbody>
             </table>
           </div>
+
+          <!-- PANEL REGISTRAR ABONO PARCIAL -->
+          <div id="abonoPrestamoPanel" class="edit-panel">
+            <h3 style="margin-bottom:10px;">Registrar Abono al Préstamo — <span id="abonoPrestamoTitulo"></span></h3>
+            <input type="hidden" id="abonoPrestamoId" />
+            <div class="grid-form">
+              <div class="field">
+                <label>Monto Abono ($ CLP)</label>
+                <input type="number" id="abonoMontoInput" />
+              </div>
+              <div class="field">
+                <label>Fecha Abono</label>
+                <input type="date" id="abonoFechaInput" />
+              </div>
+              <div class="field">
+                <label>N° Cuota (opcional)</label>
+                <input type="number" id="abonoCuotaInput" placeholder="1" min="1" />
+              </div>
+              <div class="field">
+                <label>Nota del abono</label>
+                <input type="text" id="abonoNotaInput" placeholder="Ej: Transferencia BancoEstado" />
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;">
+              <button class="btn-primary btn-sm" onclick="guardarAbonoPrestamo()">Registrar Abono</button>
+              <button class="btn-sm" onclick="cerrarPanelAbono()">Cancelar</button>
+            </div>
+            <div id="listaAbonosHistorial" style="margin-top:12px;font-size:0.83rem;color:var(--text-muted);"></div>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 7: CONFIG -->
+      <!-- TAB 7: CONFIGURACIÓN & MANTENEDOR SQL -->
       <section id="tabConfig" class="section">
         <div class="card">
-          <h3>Configuración de Gemini IA & Sistema</h3>
+          <h3>Mantenedor de Personas (<code>mis_cuentas_personas</code>)</h3>
           <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0;">
-            La clave se lee y almacena centralizada en Supabase (<code>mis_cuentas_config</code>, <code>id = 1</code>) para usarla desde cualquier dispositivo sin reconfigurar.
+            Todas las personas se leen y guardan en PostgreSQL. Las marcadas como <strong>Solo Préstamos</strong> aparecen en Préstamos y en la Cartola cuando tienen deuda activa, sin participar en el reparto de cuentas del hogar.
           </p>
-          <div class="field" style="max-width:520px;margin-bottom:12px;">
-            <label>Gemini API Key (Guardada en BD)</label>
-            <input type="password" id="geminiKeyInput" placeholder="AQ.Ab8RN6..." />
+          <div class="grid-form" style="margin-bottom:14px;">
+            <div class="field">
+              <label>Nombre</label>
+              <input type="text" id="cfgPersonaNombre" placeholder="Ej: Carlos Muñoz" />
+            </div>
+            <div class="field">
+              <label>Rol en el sistema</label>
+              <select id="cfgPersonaSoloPrestamos">
+                <option value="true" selected>Externo (Solo Préstamos)</option>
+                <option value="false">Integrante del Hogar</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="agregarPersonaConfig()">Agregar a Base de Datos</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Tipo</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaPersonasConfigBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Configuración de Gemini IA & Seguridad (RPC PostgreSQL)</h3>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0;">
+            La validación del PIN y la actualización de credenciales se ejecutan mediante funciones RPC seguras en PostgreSQL (<code>mis_cuentas_config</code>).
+          </p>
+          <div class="grid-form" style="max-width:680px;margin-bottom:12px;">
+            <div class="field">
+              <label>Gemini API Key</label>
+              <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
+            </div>
+            <div class="field">
+              <label>Cambiar PIN de acceso (opcional, mín. 4 dígitos)</label>
+              <input type="password" id="nuevoPinInput" inputmode="numeric" placeholder="Dejar vacío para mantener" />
+            </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn-primary" onclick="guardarApiKeyBD()">Guardar en Base de Datos</button>
+            <button class="btn-primary" onclick="guardarConfiguracionBD()">Guardar Configuración en BD</button>
             <button onclick="toggleMostrarClave()">Mostrar / Ocultar Clave</button>
           </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: ACERCA DE & HISTORIAL DE ACTUALIZACIONES (SQL) -->
+      <section id="tabAcerca" class="section">
+        <div class="card">
+          <h3>
+            <span>Acerca de Mis Cuentas & Préstamos</span>
+            <span class="badge">v2.8.0 · PostgreSQL + Supabase</span>
+          </h3>
+          <p style="font-size:0.9rem;line-height:1.6;color:var(--text-main);margin-top:0;">
+            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar, ingresos mensuales en UF y arriendos, cartola de tarjeta de crédito con escáner OCR por lotes mediante Gemini IA, aportes semanales y control de préstamos con abonos parciales.
+          </p>
+          <div class="stats-grid" style="margin-bottom:0;">
+            <div class="stat-box">
+              <div class="stat-label">Arquitectura & Persistencia</div>
+              <div class="stat-value" style="font-size:1rem;">PostgreSQL (Supabase)</div>
+              <div class="stat-sub">100% SQL relacional + Realtime Sync</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Motor OCR & Clasificación</div>
+              <div class="stat-value" style="font-size:1rem;color:var(--tc-blue);">Gemini 2.5 Flash</div>
+              <div class="stat-sub">Lectura masiva de boletas y cartolas</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Seguridad</div>
+              <div class="stat-value" style="font-size:1rem;">RPC Server-Side</div>
+              <div class="stat-sub">Validación de PIN sin exposición previa</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Historial de Actualizaciones (Desde <code>mis_cuentas_versiones</code>)</span>
+            <button class="btn-sm btn-tc" onclick="toggleFormNuevaVersion()">+ Registrar Actualización</button>
+          </h3>
+
+          <div id="formNuevaVersionBox" class="scanner-box" style="display:none;">
+            <p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-muted);">
+              Guarda una nueva entrada de versión directamente en PostgreSQL (<code>mis_cuentas_versiones</code>):
+            </p>
+            <div class="grid-form">
+              <div class="field">
+                <label>Versión</label>
+                <input type="text" id="verNumeroInput" placeholder="Ej: v2.8.1" />
+              </div>
+              <div class="field">
+                <label>Título</label>
+                <input type="text" id="verTituloInput" placeholder="Ej: Exportación PDF de Cartola" />
+              </div>
+              <div class="field">
+                <label>Tipo</label>
+                <select id="verTipoInput">
+                  <option value="mejora" selected>Mejora</option>
+                  <option value="major">Versión Mayor</option>
+                  <option value="fix">Corrección / Fix</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="verFechaInput" />
+              </div>
+              <div class="field" style="grid-column:1 / -1;">
+                <label>Cambios (uno por línea)</label>
+                <textarea id="verCambiosInput" rows="3" placeholder="Mejora en filtros&#10;Nuevo reporte mensual"></textarea>
+              </div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:10px;">
+              <button class="btn-primary btn-sm" onclick="guardarNuevaVersionBD()">Guardar en SQL</button>
+              <button class="btn-sm" onclick="toggleFormNuevaVersion()">Cancelar</button>
+            </div>
+          </div>
+
+          <div id="listaVersionesContainer"></div>
         </div>
       </section>
     </main>
@@ -1397,9 +1638,7 @@
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const INTEGRANTES = ["César", "Javier", "Menita", "Mario"];
-    const PERSONA_ID_MAP = { 1: "César", 2: "Javier", 3: "Menita", 4: "Mario" };
-    const PERSONA_NOMBRE_A_ID = { "César": 1, "Javier": 2, "Menita": 3, "Mario": 4 };
+    const INTEGRANTES_CASA_DEFAULT = ["César", "Javier", "Menita", "Mario"];
 
     const CATEGORIAS_TARJETA = [
       "Auto, Seguros y Transporte",
@@ -1412,15 +1651,17 @@
     ];
 
     let state = {
+      personas: [],
       boletas: [],
       prestamos: [],
+      prestamosAbonos: [],
       aportes: [],
       tarjeta: [],
       ingresos: [],
+      versiones: [],
       config: {
         id: 1,
         gemini_api_key: "",
-        pin_acceso: "1984",
         tema: "dark"
       },
       scanItems: [],
@@ -1429,9 +1670,27 @@
     };
 
     let realtimeChannel = null;
+    let errorTimer = null;
+    let okTimer = null;
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function formatoCLP(valor) {
       return "$" + Math.round(Number(valor || 0)).toLocaleString("es-CL");
+    }
+
+    function obtenerIntegrantesCasa() {
+      const activosCasa = state.personas
+        .filter(p => p.activo !== false && p.solo_prestamos === false && INTEGRANTES_CASA_DEFAULT.includes(p.nombre))
+        .map(p => p.nombre);
+      return activosCasa.length > 0 ? activosCasa : INTEGRANTES_CASA_DEFAULT;
     }
 
     function actualizarPreviewUf() {
@@ -1453,6 +1712,8 @@
       document.getElementById("aporteFecha").value = hoyStr;
       document.getElementById("tcFecha").value = hoyStr;
       document.getElementById("ingresoFecha").value = hoyStr;
+      document.getElementById("abonoFechaInput").value = hoyStr;
+      document.getElementById("verFechaInput").value = hoyStr;
       actualizarPreviewUf();
     })();
 
@@ -1460,14 +1721,16 @@
       const el = document.getElementById("globalError");
       el.textContent = msg;
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 7000);
+      if (errorTimer) clearTimeout(errorTimer);
+      errorTimer = setTimeout(() => { el.style.display = "none"; }, 7000);
     }
 
     function mostrarOk(msg) {
       const el = document.getElementById("globalOk");
       el.textContent = msg;
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 4500);
+      if (okTimer) clearTimeout(okTimer);
+      okTimer = setTimeout(() => { el.style.display = "none"; }, 4500);
     }
 
     function normalizarMesLocal(val) {
@@ -1505,7 +1768,7 @@
 
     function coincideMesItem(item, mes, fnFecha) {
       if (!mes) return true;
-      const modo = document.getElementById("tipoFiltroFecha")?.value || "vencimiento_o_carga";
+      const modo = document.getElementById("tipoFiltroFecha")?.value || "vencimiento";
       const fechaPrincipal = fnFecha(item);
       const fechaCarga = item?.creado_en || "";
       const mesPrincipal = normalizarMesLocal(fechaPrincipal);
@@ -1546,11 +1809,12 @@
     }
 
     function obtenerParticipantesBoleta(b) {
+      const integrantesCasa = obtenerIntegrantesCasa();
       const raw = String(b?.pagado_por || "").trim();
-      if (!raw) return [...INTEGRANTES];
+      if (!raw) return [...integrantesCasa];
       const partes = raw.split(",").map(p => p.trim()).filter(Boolean);
-      const validos = partes.filter(p => INTEGRANTES.includes(p));
-      return validos.length > 0 ? validos : [...INTEGRANTES];
+      const validos = partes.filter(p => integrantesCasa.includes(p));
+      return validos.length > 0 ? validos : [...integrantesCasa];
     }
 
     function conceptoBoleta(b) {
@@ -1558,6 +1822,7 @@
     }
 
     function responsableBoleta(b) {
+      const integrantesCasa = obtenerIntegrantesCasa();
       const ext = extraerExternoBoleta(b);
       const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
       let baseLabel = "";
@@ -1565,15 +1830,15 @@
       if (tipo === "fijo_mas_reparto") {
         const fijo = montoFijoCesarBoleta(b);
         const participantes = obtenerParticipantesBoleta(b);
-        if (participantes.length < INTEGRANTES.length) {
+        if (participantes.length < integrantesCasa.length) {
           baseLabel = `César ${formatoCLP(fijo)} + resto ÷ ${participantes.length} (${participantes.join(", ")})`;
         } else {
-          baseLabel = `César ${formatoCLP(fijo)} + resto ÷ 4`;
+          baseLabel = `César ${formatoCLP(fijo)} + resto ÷ ${integrantesCasa.length}`;
         }
       } else if (tipo === "partes_iguales") {
         const raw = String(b?.pagado_por || "").trim();
-        const partes = raw ? raw.split(",").map(p => p.trim()).filter(p => INTEGRANTES.includes(p)) : [];
-        if (partes.length > 0 && partes.length < INTEGRANTES.length) {
+        const partes = raw ? raw.split(",").map(p => p.trim()).filter(p => integrantesCasa.includes(p)) : [];
+        if (partes.length > 0 && partes.length < integrantesCasa.length) {
           baseLabel = `${partes.join(", ")} (÷ ${partes.length})`;
         } else {
           baseLabel = "Compartida";
@@ -1617,6 +1882,285 @@
       return raw;
     }
 
+    /* ============================================================
+       LOGIN Y CONFIGURACIÓN SEGURA VIA RPC POSTGRESQL
+       ============================================================ */
+    async function verificarPin() {
+      const ingresado = document.getElementById("pinInput").value.trim();
+      if (!ingresado) return;
+
+      const btn = document.getElementById("btnLogin");
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      const { data, error } = await db.rpc("verificar_pin_cuentas", { p_pin: ingresado });
+
+      btn.disabled = false;
+      btn.textContent = "Entrar";
+
+      if (error) {
+        document.getElementById("loginError").textContent = "Error de conexión: " + error.message;
+        document.getElementById("loginError").style.display = "block";
+        return;
+      }
+
+      if (data && data.ok) {
+        sessionStorage.setItem("cuentas_auth", "1");
+        sessionStorage.setItem("cuentas_pin_sesion", ingresado);
+        state.config.gemini_api_key = data.gemini_api_key || "";
+        state.config.tema = data.tema || "dark";
+        document.documentElement.setAttribute("data-theme", state.config.tema);
+        document.getElementById("geminiKeyInput").value = state.config.gemini_api_key;
+        document.getElementById("loginError").style.display = "none";
+
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("appView").style.display = "block";
+        suscribirCambiosTiempoReal();
+        await cargarDatosBD();
+      } else {
+        document.getElementById("loginError").textContent = "PIN incorrecto";
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verificarPin();
+    });
+
+    function cerrarSesion() {
+      sessionStorage.removeItem("cuentas_auth");
+      sessionStorage.removeItem("cuentas_pin_sesion");
+      location.reload();
+    }
+
+    async function alternarTema() {
+      const actual = document.documentElement.getAttribute("data-theme");
+      const nuevo = actual === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", nuevo);
+      state.config.tema = nuevo;
+      const pinSesion = sessionStorage.getItem("cuentas_pin_sesion") || "";
+      if (pinSesion) {
+        await db.rpc("actualizar_config_cuentas", {
+          p_pin_actual: pinSesion,
+          p_tema: nuevo
+        });
+      }
+    }
+
+    async function guardarConfiguracionBD() {
+      const apiKey = document.getElementById("geminiKeyInput").value.trim();
+      const nuevoPin = document.getElementById("nuevoPinInput").value.trim();
+      const pinSesion = sessionStorage.getItem("cuentas_pin_sesion") || "";
+
+      if (nuevoPin && nuevoPin.length < 4) {
+        mostrarError("El nuevo PIN debe tener al menos 4 caracteres.");
+        return;
+      }
+
+      const { data, error } = await db.rpc("actualizar_config_cuentas", {
+        p_pin_actual: pinSesion,
+        p_gemini_api_key: apiKey,
+        p_tema: state.config.tema,
+        p_nuevo_pin: nuevoPin || null
+      });
+
+      if (error || !data?.ok) {
+        mostrarError("Error guardando configuración: " + (error?.message || data?.error || "PIN inválido"));
+        return;
+      }
+
+      state.config.gemini_api_key = apiKey;
+      if (nuevoPin) {
+        sessionStorage.setItem("cuentas_pin_sesion", nuevoPin);
+        document.getElementById("nuevoPinInput").value = "";
+      }
+      mostrarOk("Configuración guardada de forma segura en PostgreSQL.");
+    }
+
+    function toggleMostrarClave() {
+      const inp = document.getElementById("geminiKeyInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function cambiarTab(btn) {
+      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("main .section").forEach(s => s.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    }
+
+    /* ============================================================
+       SINCRONIZACIÓN REALTIME & CARGA DE TABLAS POSTGRESQL
+       ============================================================ */
+    function suscribirCambiosTiempoReal() {
+      if (realtimeChannel || typeof db.channel !== "function") return;
+      realtimeChannel = db
+        .channel("mis-cuentas-v280-sync")
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_personas" }, () => cargarDatosBD())
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => cargarDatosBD())
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos" }, () => cargarDatosBD())
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos_abonos" }, () => cargarDatosBD())
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_aportes" }, () => cargarDatosBD())
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_tarjeta" }, () => cargarDatosBD())
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_ingresos" }, () => cargarDatosBD())
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_versiones" }, () => cargarDatosBD())
+        .subscribe();
+    }
+
+    async function cargarDatosBD() {
+      const [
+        resPersonas,
+        resBoletas,
+        resPrestamos,
+        resAbonos,
+        resAportes,
+        resTarjeta,
+        resIngresos,
+        resVersiones
+      ] = await Promise.all([
+        db.from("mis_cuentas_personas").select("*").order("solo_prestamos", { ascending: true }).order("id", { ascending: true }),
+        db.from("mis_cuentas_boletas").select("*"),
+        db.from("mis_cuentas_prestamos").select("*"),
+        db.from("mis_cuentas_prestamos_abonos").select("*").order("fecha_abono", { ascending: false }),
+        db.from("mis_cuentas_aportes").select("*"),
+        db.from("mis_cuentas_tarjeta").select("*"),
+        db.from("mis_cuentas_ingresos").select("*"),
+        db.from("mis_cuentas_versiones").select("*").order("fecha", { ascending: false }).order("id", { ascending: false })
+      ]);
+
+      if (resPersonas.error) mostrarError("Error cargando personas: " + resPersonas.error.message);
+      else state.personas = resPersonas.data || [];
+
+      if (resBoletas.error) mostrarError("Error cargando cuentas: " + resBoletas.error.message);
+      else state.boletas = ordenarDesc(resBoletas.data || [], fechaBoleta);
+
+      if (resPrestamos.error) mostrarError("Error cargando préstamos: " + resPrestamos.error.message);
+      else state.prestamos = ordenarDesc(resPrestamos.data || [], fechaPrestamo);
+
+      if (resAbonos.error) console.warn("Tabla abonos error:", resAbonos.error.message);
+      else state.prestamosAbonos = resAbonos.data || [];
+
+      if (resAportes.error) mostrarError("Error cargando aportes: " + resAportes.error.message);
+      else state.aportes = ordenarDesc(resAportes.data || [], fechaAporte);
+
+      if (resTarjeta.error) {
+        console.warn("Tabla tarjeta error:", resTarjeta.error.message);
+        state.tarjeta = [];
+      } else {
+        state.tarjeta = ordenarDesc(resTarjeta.data || [], fechaTarjeta);
+      }
+
+      if (resIngresos.error) {
+        console.warn("Tabla ingresos error:", resIngresos.error.message);
+        state.ingresos = [];
+      } else {
+        state.ingresos = ordenarDesc(resIngresos.data || [], fechaIngreso);
+      }
+
+      if (resVersiones.error) {
+        console.warn("Tabla versiones error:", resVersiones.error.message);
+        state.versiones = [];
+      } else {
+        state.versiones = resVersiones.data || [];
+      }
+
+      poblarSelectoresPersonas();
+      renderTodo();
+    }
+
+    function poblarSelectoresPersonas() {
+      const selPrestamo = document.getElementById("prestamoPersona");
+      if (selPrestamo) {
+        const valorPrevio = selPrestamo.value;
+        const activas = state.personas.filter(p => p.activo !== false);
+        const hogar = activas.filter(p => !p.solo_prestamos);
+        const externos = activas.filter(p => p.solo_prestamos);
+
+        let html = "";
+        if (hogar.length > 0) {
+          html += `<optgroup label="Hogar / Familia">`;
+          hogar.forEach(p => {
+            html += `<option value="${p.id}">${escapeHTML(p.nombre)}</option>`;
+          });
+          html += `</optgroup>`;
+        }
+        if (externos.length > 0) {
+          html += `<optgroup label="Externos / Amigos (Solo Préstamos)">`;
+          externos.forEach(p => {
+            html += `<option value="${p.id}">${escapeHTML(p.nombre)}</option>`;
+          });
+          html += `</optgroup>`;
+        }
+        if (!html) {
+          html = `<option value="">Sin personas registradas en BD</option>`;
+        }
+        selPrestamo.innerHTML = html;
+        if (valorPrevio && Array.from(selPrestamo.options).some(o => o.value === valorPrevio)) {
+          selPrestamo.value = valorPrevio;
+        }
+      }
+
+      const tbodyCfg = document.getElementById("tablaPersonasConfigBody");
+      if (tbodyCfg) {
+        tbodyCfg.innerHTML = "";
+        if (state.personas.length === 0) {
+          tbodyCfg.innerHTML = `<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">Sin personas en mis_cuentas_personas.</td></tr>`;
+        } else {
+          state.personas.forEach(p => {
+            const tr = document.createElement("tr");
+            const badgeTipo = p.solo_prestamos
+              ? `<span class="badge-tc">Solo Préstamos</span>`
+              : `<span class="badge">Hogar</span>`;
+            const badgeActivo = p.activo !== false
+              ? `<span class="status-pill status-pagada">Activo</span>`
+              : `<span class="status-pill status-pendiente">Inactivo</span>`;
+            tr.innerHTML = `
+              <td>${p.id}</td>
+              <td style="font-weight:600;">${escapeHTML(p.nombre)}</td>
+              <td>${badgeTipo}</td>
+              <td>${badgeActivo}</td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-sm" onclick="alternarTipoPersona(${p.id}, ${!p.solo_prestamos})">Cambiar a ${p.solo_prestamos ? "Hogar" : "Solo Préstamos"}</button>
+                <button class="btn-sm ${p.activo !== false ? "btn-danger" : "btn-primary"}" onclick="alternarActivoPersona(${p.id}, ${!(p.activo !== false)})">${p.activo !== false ? "Desactivar" : "Activar"}</button>
+              </td>
+            `;
+            tbodyCfg.appendChild(tr);
+          });
+        }
+      }
+    }
+
+    function filtrarPorPeriodo(lista, fnFecha) {
+      const verTodo = document.getElementById("verTodoHistorial").checked;
+      const mes = document.getElementById("filtroMes").value;
+      const textoPeriodo = verTodo ? "Todo el historial" : mes;
+      document.getElementById("badgePeriodo").textContent = textoPeriodo;
+      const badgeConsolidado = document.getElementById("badgePeriodoConsolidado");
+      if (badgeConsolidado) badgeConsolidado.textContent = textoPeriodo;
+      const badgeIngresos = document.getElementById("badgePeriodoIngresos");
+      if (badgeIngresos) badgeIngresos.textContent = textoPeriodo;
+      const badgeAportes = document.getElementById("badgePeriodoAportes");
+      if (badgeAportes) badgeAportes.textContent = textoPeriodo;
+      const badgeTarjeta = document.getElementById("badgePeriodoTarjeta");
+      if (badgeTarjeta) badgeTarjeta.textContent = textoPeriodo;
+      const badgePrestamos = document.getElementById("badgePeriodoPrestamos");
+      if (badgePrestamos) badgePrestamos.textContent = textoPeriodo;
+      if (verTodo || !mes) return lista;
+      return lista.filter(item => coincideMesItem(item, mes, fnFecha));
+    }
+
+    function renderTodo() {
+      renderResumenYCartola();
+      renderIngresos();
+      renderTarjeta();
+      renderAportes();
+      renderPrestamos();
+      renderAcercaDe();
+    }
+
+    /* ============================================================
+       EDICIÓN Y REPARTO DE CUENTAS (BOLETAS)
+       ============================================================ */
     function toggleMontoFijoManual() {
       const val = document.getElementById("cuentaResponsable").value;
       const esFijo = val === "Fijo + Reparto";
@@ -1662,6 +2206,7 @@
     }
 
     function abrirEdicionBoleta(id) {
+      const integrantesCasa = obtenerIntegrantesCasa();
       const b = state.boletas.find(item => Number(item.id) === Number(id));
       if (!b) return;
       document.getElementById("editBoletaId").value = b.id;
@@ -1672,12 +2217,12 @@
 
       const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
       const rawPagado = String(b?.pagado_por || "").trim();
-      const partesSel = rawPagado ? rawPagado.split(",").map(p => p.trim()).filter(p => INTEGRANTES.includes(p)) : [];
+      const partesSel = rawPagado ? rawPagado.split(",").map(p => p.trim()).filter(p => integrantesCasa.includes(p)) : [];
 
       let selectorVal = "Compartida";
       if (tipo === "fijo_mas_reparto") {
         selectorVal = "Fijo + Reparto";
-      } else if (tipo === "partes_iguales" && partesSel.length > 0 && partesSel.length < INTEGRANTES.length) {
+      } else if (tipo === "partes_iguales" && partesSel.length > 0 && partesSel.length < integrantesCasa.length) {
         selectorVal = "Seleccionados";
       } else if (tipo === "individual") {
         const lowResp = rawPagado.toLowerCase();
@@ -1693,7 +2238,7 @@
 
       const activeMembers = (selectorVal === "Seleccionados" || selectorVal === "Fijo + Reparto") && partesSel.length > 0
         ? partesSel
-        : INTEGRANTES;
+        : integrantesCasa;
       document.querySelectorAll(".edit-member-chk").forEach(chk => {
         chk.checked = activeMembers.includes(chk.value);
       });
@@ -1713,6 +2258,7 @@
     }
 
     async function guardarEdicionBoleta() {
+      const integrantesCasa = obtenerIntegrantesCasa();
       const id = Number(document.getElementById("editBoletaId").value);
       const concepto = document.getElementById("editBoletaConcepto").value.trim();
       const monto = Number(document.getElementById("editBoletaMonto").value);
@@ -1743,7 +2289,7 @@
       } else if (tipoRepartoBD === "individual") {
         pagadoPorValor = responsable;
       } else if (tipoRepartoBD === "partes_iguales") {
-        pagadoPorValor = INTEGRANTES.join(", ");
+        pagadoPorValor = integrantesCasa.join(", ");
       }
 
       const payload = {
@@ -1769,200 +2315,12 @@
       await cargarDatosBD();
     }
 
-    function fechaPrestamo(p) {
-      return p?.fecha_entrega || p?.fecha_cobro || p?.periodo_mes || p?.creado_en || "";
-    }
-
-    function montoPrestamo(p) {
-      return Number(p?.monto_total_cobrar || p?.monto_original || p?.monto || 0);
-    }
-
-    function nombrePersonaPrestamo(p) {
-      if (p?.persona) return p.persona;
-      if (p?.persona_id != null && PERSONA_ID_MAP[Number(p.persona_id)]) {
-        return PERSONA_ID_MAP[Number(p.persona_id)];
-      }
-      return p?.persona_id != null ? `Persona #${p.persona_id}` : "Sin persona";
-    }
-
-    function detallePrestamo(p) {
-      return p?.concepto || p?.nota_cobro || p?.notas || "-";
-    }
-
     function ordenarDesc(lista, fnFecha) {
       return [...(lista || [])].sort((a, b) => String(fnFecha(b)).localeCompare(String(fnFecha(a))));
     }
 
-    function suscribirCambiosTiempoReal() {
-      if (realtimeChannel || typeof db.channel !== "function") return;
-      realtimeChannel = db
-        .channel("mis-cuentas-v272-sync")
-        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => {
-          cargarDatosBD();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos" }, () => {
-          cargarDatosBD();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_aportes" }, () => {
-          cargarDatosBD();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_tarjeta" }, () => {
-          cargarDatosBD();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_ingresos" }, () => {
-          cargarDatosBD();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_config" }, () => {
-          cargarConfiguracionInicial();
-        })
-        .subscribe();
-    }
-
-    async function cargarConfiguracionInicial() {
-      const { data, error } = await db
-        .from("mis_cuentas_config")
-        .select("*")
-        .eq("id", 1)
-        .maybeSingle();
-
-      if (error) {
-        console.error("Error cargando config:", error);
-        return;
-      }
-      if (data) {
-        state.config = { ...state.config, ...data };
-        document.getElementById("geminiKeyInput").value = state.config.gemini_api_key || "";
-        if (state.config.tema) {
-          document.documentElement.setAttribute("data-theme", state.config.tema);
-        }
-      }
-    }
-
-    async function verificarPin() {
-      const ingresado = document.getElementById("pinInput").value.trim();
-      const pinCorrecto = String(state.config.pin_acceso || "1984");
-      if (ingresado === pinCorrecto) {
-        sessionStorage.setItem("cuentas_auth", "1");
-        document.getElementById("loginView").style.display = "none";
-        document.getElementById("appView").style.display = "block";
-        suscribirCambiosTiempoReal();
-        await cargarDatosBD();
-      } else {
-        document.getElementById("loginError").style.display = "block";
-      }
-    }
-
-    document.getElementById("pinInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") verificarPin();
-    });
-
-    function cerrarSesion() {
-      sessionStorage.removeItem("cuentas_auth");
-      location.reload();
-    }
-
-    async function alternarTema() {
-      const actual = document.documentElement.getAttribute("data-theme");
-      const nuevo = actual === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", nuevo);
-      state.config.tema = nuevo;
-      await db
-        .from("mis_cuentas_config")
-        .upsert([{ id: 1, tema: nuevo, actualizado_en: new Date().toISOString() }]);
-    }
-
-    function cambiarTab(btn) {
-      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll("main .section").forEach(s => s.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(btn.dataset.tab).classList.add("active");
-    }
-
-    async function cargarDatosBD() {
-      const [resBoletas, resPrestamos, resAportes, resTarjeta, resIngresos, resConfig] = await Promise.all([
-        db.from("mis_cuentas_boletas").select("*"),
-        db.from("mis_cuentas_prestamos").select("*"),
-        db.from("mis_cuentas_aportes").select("*"),
-        db.from("mis_cuentas_tarjeta").select("*"),
-        db.from("mis_cuentas_ingresos").select("*"),
-        db.from("mis_cuentas_config").select("*").eq("id", 1).maybeSingle()
-      ]);
-
-      if (resBoletas.error) mostrarError("Error cargando cuentas: " + resBoletas.error.message);
-      else state.boletas = ordenarDesc(resBoletas.data || [], fechaBoleta);
-
-      if (resPrestamos.error) mostrarError("Error cargando préstamos: " + resPrestamos.error.message);
-      else state.prestamos = ordenarDesc(resPrestamos.data || [], fechaPrestamo);
-
-      if (resAportes.error) mostrarError("Error cargando aportes: " + resAportes.error.message);
-      else state.aportes = ordenarDesc(resAportes.data || [], fechaAporte);
-
-      if (resTarjeta.error) {
-        console.warn("Tabla tarjeta error:", resTarjeta.error.message);
-        state.tarjeta = [];
-      } else {
-        state.tarjeta = ordenarDesc(resTarjeta.data || [], fechaTarjeta);
-      }
-
-      if (resIngresos.error) {
-        console.warn("Tabla ingresos error:", resIngresos.error.message);
-        state.ingresos = [];
-      } else {
-        state.ingresos = ordenarDesc(resIngresos.data || [], fechaIngreso);
-      }
-
-      if (resConfig.data) {
-        state.config = { ...state.config, ...resConfig.data };
-        document.getElementById("geminiKeyInput").value = state.config.gemini_api_key || "";
-        if (state.config.tema) {
-          document.documentElement.setAttribute("data-theme", state.config.tema);
-        }
-      }
-
-      const chkTodo = document.getElementById("verTodoHistorial");
-      const mes = document.getElementById("filtroMes").value;
-      if (chkTodo && !chkTodo.checked && mes) {
-        const hayDelMes =
-          state.boletas.some(b => coincideMesItem(b, mes, fechaBoleta)) ||
-          state.prestamos.some(p => coincideMesItem(p, mes, fechaPrestamo)) ||
-          state.aportes.some(a => coincideMesItem(a, mes, fechaAporte)) ||
-          state.tarjeta.some(t => coincideMesItem(t, mes, fechaTarjeta)) ||
-          state.ingresos.some(i => coincideMesItem(i, mes, fechaIngreso));
-        if (!hayDelMes && (state.boletas.length > 0 || state.prestamos.length > 0 || state.aportes.length > 0 || state.tarjeta.length > 0 || state.ingresos.length > 0)) {
-          chkTodo.checked = true;
-        }
-      }
-
-      renderTodo();
-    }
-
-    function filtrarPorPeriodo(lista, fnFecha) {
-      const verTodo = document.getElementById("verTodoHistorial").checked;
-      const mes = document.getElementById("filtroMes").value;
-      const textoPeriodo = verTodo ? "Todo el historial" : mes;
-      document.getElementById("badgePeriodo").textContent = textoPeriodo;
-      const badgeConsolidado = document.getElementById("badgePeriodoConsolidado");
-      if (badgeConsolidado) badgeConsolidado.textContent = textoPeriodo;
-      const badgeIngresos = document.getElementById("badgePeriodoIngresos");
-      if (badgeIngresos) badgeIngresos.textContent = textoPeriodo;
-      const badgeAportes = document.getElementById("badgePeriodoAportes");
-      if (badgeAportes) badgeAportes.textContent = textoPeriodo;
-      const badgeTarjeta = document.getElementById("badgePeriodoTarjeta");
-      if (badgeTarjeta) badgeTarjeta.textContent = textoPeriodo;
-      if (verTodo || !mes) return lista;
-      return lista.filter(item => coincideMesItem(item, mes, fnFecha));
-    }
-
-    function renderTodo() {
-      renderResumenYCartola();
-      renderIngresos();
-      renderTarjeta();
-      renderAportes();
-      renderPrestamos();
-    }
-
     /* ============================================================
-       CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR (v2.7.2)
+       CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR
        ============================================================ */
     function renderConsolidadoCesar(boletasFiltradas) {
       const tarjetaFiltrada = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
@@ -1980,7 +2338,6 @@
         if (etiqueta) mapaCategorias[cat].items.push(etiqueta);
       }
 
-      // 1. Parte de César en Cuentas del Hogar
       let totalHogarCesar = 0;
       boletasFiltradas.forEach(b => {
         const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
@@ -2012,11 +2369,10 @@
 
         if (cuotaCesar > 0) {
           totalHogarCesar += cuotaCesar;
-          sumarCat("Hogar y Cuentas Básicas", cuotaCesar, `• ${nombre}: ${formatoCLP(cuotaCesar)}`);
+          sumarCat("Hogar y Cuentas Básicas", cuotaCesar, `• ${escapeHTML(nombre)}: ${formatoCLP(cuotaCesar)}`);
         }
       });
 
-      // 2. Tarjeta de Crédito (excluye abonos y compras ya enviadas a Cartola de Casa)
       let totalTarjetaCesar = 0;
       tarjetaFiltrada.forEach(t => {
         const tipo = String(t?.tipo_movimiento || "cargo").toLowerCase();
@@ -2027,14 +2383,13 @@
         const cat = normalizarCategoriaTc(t?.categoria);
         if (tipo === "nota_credito") {
           totalTarjetaCesar -= monto;
-          sumarCat(cat, -monto, `- ${t.comercio} (-${formatoCLP(monto)} N.C.)`);
+          sumarCat(cat, -monto, `- ${escapeHTML(t.comercio)} (-${formatoCLP(monto)} N.C.)`);
         } else {
           totalTarjetaCesar += monto;
-          sumarCat(cat, monto, `• ${t.comercio}: ${formatoCLP(monto)}`);
+          sumarCat(cat, monto, `• ${escapeHTML(t.comercio)}: ${formatoCLP(monto)}`);
         }
       });
 
-      // 3. Mis Aportes (separando Víveres Casa, Michi Susy y Personal)
       let totalAportesCasa = 0;
       let totalMichi = 0;
       let totalPersonalAportes = 0;
@@ -2042,7 +2397,7 @@
       aportesFiltrados.forEach(a => {
         const monto = Math.abs(Number(a?.monto || 0));
         const catRaw = String(a?.categoria || "").toLowerCase();
-        const detalle = `• ${a.concepto || "Aporte"}: ${formatoCLP(monto)}`;
+        const detalle = `• ${escapeHTML(a.concepto || "Aporte")}: ${formatoCLP(monto)}`;
 
         if (catRaw.includes("michi") || catRaw.includes("susy")) {
           totalMichi += monto;
@@ -2103,7 +2458,7 @@
         card.className = "cat-card";
         card.innerHTML = `
           <div class="cat-card-header">
-            <span>${catNombre} <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem;">(${pct}%)</span></span>
+            <span>${escapeHTML(catNombre)} <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem;">(${pct}%)</span></span>
             <span style="color:${colorMonto};">${formatoCLP(data.total)}</span>
           </div>
           <div class="consolidado-bar-wrap">
@@ -2127,6 +2482,220 @@
       const texto = `Balance César (${periodo}):\n• Ingresos: ${ingresos}\n• Gastos Totales: ${total}\n• Saldo Disponible: ${saldo}\n\nDesglose Gastos:\n${lineas.join("\n")}`;
       navigator.clipboard.writeText(texto);
       mostrarOk("Balance y gastos consolidados copiados.");
+    }
+
+    /* ============================================================
+       CARTOLA & RESUMEN POR PERSONA (INCLUYE EXTERNOS CON PRÉSTAMOS)
+       ============================================================ */
+    function renderResumenYCartola() {
+      const integrantesCasa = obtenerIntegrantesCasa();
+      const boletasFiltradas = filtrarPorPeriodo(state.boletas, fechaBoleta);
+      const prestamosFiltrados = filtrarPorPeriodo(state.prestamos, fechaPrestamo);
+
+      renderConsolidadoCesar(boletasFiltradas);
+
+      const pendientes = boletasFiltradas.filter(b => estadoBoleta(b) !== "pagada");
+
+      const montosCuentas = {};
+      const itemsCuentas = {};
+      const detalleCuentasPersona = {};
+      integrantesCasa.forEach(p => {
+        montosCuentas[p] = 0;
+        itemsCuentas[p] = 0;
+        detalleCuentasPersona[p] = [];
+      });
+
+      const externosResumen = {};
+
+      pendientes.forEach(b => {
+        const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
+        const total = montoBoleta(b);
+        const nombre = conceptoBoleta(b);
+        const ext = extraerExternoBoleta(b);
+        const aporteExterno = ext.monto > 0 ? Math.min(total, ext.monto) : 0;
+
+        if (aporteExterno > 0) {
+          const extKey = ext.nombre || "Tía Maigo";
+          if (!externosResumen[extKey]) {
+            externosResumen[extKey] = { total: 0, items: 0, detalle: [] };
+          }
+          externosResumen[extKey].total += aporteExterno;
+          externosResumen[extKey].items += 1;
+          externosResumen[extKey].detalle.push(`${nombre} (${formatoCLP(aporteExterno)})`);
+        }
+
+        const montoRestante = Math.max(0, total - aporteExterno);
+
+        if (tipo === "fijo_mas_reparto") {
+          const fijoCesar = Math.min(montoRestante, montoFijoCesarBoleta(b));
+          const resto = Math.max(0, montoRestante - fijoCesar);
+          const participantes = obtenerParticipantesBoleta(b);
+          const cuotaResto = resto / participantes.length;
+
+          integrantesCasa.forEach(p => {
+            const entraEnResto = participantes.includes(p);
+            const aporte = (entraEnResto ? cuotaResto : 0) + (p === "César" ? fijoCesar : 0);
+            if (aporte <= 0) return;
+
+            montosCuentas[p] += aporte;
+            itemsCuentas[p] += 1;
+            if (p === "César") {
+              if (entraEnResto) {
+                detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)}) + parte resto (${formatoCLP(cuotaResto)}) = ${formatoCLP(aporte)}`);
+              } else {
+                detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)})`);
+              }
+            } else {
+              detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(aporte)})`);
+            }
+          });
+          return;
+        }
+
+        if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
+          const participantes = obtenerParticipantesBoleta(b);
+          const cuota = montoRestante / participantes.length;
+          participantes.forEach(p => {
+            montosCuentas[p] += cuota;
+            itemsCuentas[p] += 1;
+            detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(cuota)})`);
+          });
+          return;
+        }
+
+        const rawPagado = String(b?.pagado_por || "").toLowerCase().trim();
+        const resp = rawPagado === "cesar" || rawPagado === "césar" ? "César" :
+          rawPagado === "menita" ? "Menita" :
+          rawPagado === "mario" ? "Mario" :
+          rawPagado === "javier" ? "Javier" : responsableBoleta(b);
+
+        if (Object.prototype.hasOwnProperty.call(montosCuentas, resp)) {
+          montosCuentas[resp] += montoRestante;
+          itemsCuentas[resp] += 1;
+          detalleCuentasPersona[resp].push(`${nombre} (${formatoCLP(montoRestante)})`);
+        } else {
+          const cuota = montoRestante / integrantesCasa.length;
+          integrantesCasa.forEach(p => {
+            montosCuentas[p] += cuota;
+            itemsCuentas[p] += 1;
+            detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(cuota)})`);
+          });
+        }
+      });
+
+      const contResumen = document.getElementById("resumenPersonas");
+      contResumen.innerHTML = "";
+
+      integrantesCasa.forEach(persona => {
+        const totalCuentasPersona = montosCuentas[persona] || 0;
+        const cantItems = itemsCuentas[persona] || 0;
+        const prestamosActivos = prestamosFiltrados.filter(p => {
+          const estP = String(p.estado || "activo").toLowerCase();
+          return nombrePersonaPrestamo(p) === persona && estP !== "saldado" && estP !== "pagado" && saldoPendientePrestamo(p) > 0;
+        });
+        const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + saldoPendientePrestamo(p), 0);
+
+        const partesDetalle = [...detalleCuentasPersona[persona]];
+        prestamosActivos.forEach(p => {
+          partesDetalle.push(`Préstamo ${detallePrestamo(p)} (${formatoCLP(saldoPendientePrestamo(p))})`);
+        });
+        const textoIncluye = partesDetalle.length > 0 ? partesDetalle.join(", ") : "Sin cuentas pendientes ni préstamos activos";
+
+        const totalPersona = totalCuentasPersona + totalPrestamos;
+
+        const row = document.createElement("div");
+        row.className = "person-row";
+        row.innerHTML = `
+          <div style="flex:1;min-width:240px;">
+            <div class="person-name">
+              <span>${escapeHTML(persona)} (${persona === "César" ? "Tu parte a pagar" : "Debe transferir"})</span>
+              ${persona === "César" ? '<span class="badge">Administrador</span>' : ""}
+            </div>
+            <div class="amount-highlight" style="margin-top:6px;">${formatoCLP(totalPersona)}</div>
+            <div class="person-detail">
+              Cuentas hogar pendientes: ${formatoCLP(totalCuentasPersona)} (${cantItems} ítems) · Préstamos activos: ${formatoCLP(totalPrestamos)} (${prestamosActivos.length} activos)
+            </div>
+            <div class="person-breakdown">
+              Incluye: ${escapeHTML(textoIncluye)}
+            </div>
+          </div>
+          <div class="person-actions">
+            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${escapeHTML(persona)}', ${Math.round(totalPersona)}, '${encodeURIComponent(textoIncluye)}')">Copiar WhatsApp (${escapeHTML(persona)})</button>
+          </div>
+        `;
+        contResumen.appendChild(row);
+      });
+
+      // Combinar externos con aporte fijo en boletas + externos con préstamos activos en BD
+      const prestamosExternosActivos = prestamosFiltrados.filter(p => {
+        const nombre = nombrePersonaPrestamo(p);
+        const estP = String(p.estado || "activo").toLowerCase();
+        return !integrantesCasa.includes(nombre) && estP !== "saldado" && estP !== "pagado" && saldoPendientePrestamo(p) > 0;
+      });
+
+      prestamosExternosActivos.forEach(p => {
+        const extKey = nombrePersonaPrestamo(p);
+        const saldo = saldoPendientePrestamo(p);
+        if (!externosResumen[extKey]) {
+          externosResumen[extKey] = { total: 0, items: 0, detalle: [] };
+        }
+        externosResumen[extKey].total += saldo;
+        externosResumen[extKey].items += 1;
+        externosResumen[extKey].detalle.push(`Préstamo ${detallePrestamo(p)} (${formatoCLP(saldo)})`);
+      });
+
+      Object.keys(externosResumen).forEach(extNombre => {
+        const extData = externosResumen[extNombre];
+        const textoExt = extData.detalle.join(", ");
+        const rowExt = document.createElement("div");
+        rowExt.className = "person-row";
+        rowExt.innerHTML = `
+          <div style="flex:1;min-width:240px;">
+            <div class="person-name">
+              <span>${escapeHTML(extNombre)} (Externo · Debe transferir)</span>
+              <span class="badge-tc">Externo</span>
+            </div>
+            <div class="amount-highlight" style="margin-top:6px;">${formatoCLP(extData.total)}</div>
+            <div class="person-detail">
+              Pendiente total: ${formatoCLP(extData.total)} (${extData.items} ítem(s))
+            </div>
+            <div class="person-breakdown">
+              Incluye: ${escapeHTML(textoExt)}
+            </div>
+          </div>
+          <div class="person-actions">
+            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${escapeHTML(extNombre)}', ${Math.round(extData.total)}, '${encodeURIComponent(textoExt)}')">Copiar WhatsApp (${escapeHTML(extNombre)})</button>
+          </div>
+        `;
+        contResumen.appendChild(rowExt);
+      });
+
+      const tbody = document.getElementById("tablaCartolaBody");
+      tbody.innerHTML = "";
+      if (boletasFiltradas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin cuentas registradas para este filtro.</td></tr>`;
+        return;
+      }
+
+      boletasFiltradas.forEach(b => {
+        const est = estadoBoleta(b);
+        const pagada = est === "pagada";
+        const fechaMostrar = fechaBoleta(b);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHTML(conceptoBoleta(b))}</td>
+          <td>${escapeHTML(responsableBoleta(b))}</td>
+          <td>${fechaMostrar ? escapeHTML(String(fechaMostrar).slice(0, 10)) : "-"}</td>
+          <td>${formatoCLP(montoBoleta(b))}</td>
+          <td><span class="status-pill ${pagada ? "status-pagada" : "status-pendiente"}">${pagada ? "Pagada" : "Pendiente"}</span></td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm" onclick="abrirEdicionBoleta(${b.id})">Editar</button>
+            <button class="btn-sm" onclick="alternarEstadoBoleta(${b.id}, '${pagada ? "pendiente" : "pagada"}')">${pagada ? "Reabrir" : "Pagar"}</button>
+            <button class="btn-sm btn-danger" onclick="eliminarBoleta(${b.id})">X</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     /* ============================================================
@@ -2162,10 +2731,10 @@
         const fMostrar = fechaIngreso(i);
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${i.concepto || "-"}</td>
-          <td><span class="badge-tc">${i.categoria || "Ingreso"}</span></td>
-          <td>${fMostrar ? String(fMostrar).slice(0, 10) : "-"}</td>
-          <td style="color:var(--text-muted);font-size:0.83rem;">${i.nota || "-"}</td>
+          <td>${escapeHTML(i.concepto || "-")}</td>
+          <td><span class="badge-tc">${escapeHTML(i.categoria || "Ingreso")}</span></td>
+          <td>${fMostrar ? escapeHTML(String(fMostrar).slice(0, 10)) : "-"}</td>
+          <td style="color:var(--text-muted);font-size:0.83rem;">${escapeHTML(i.nota || "-")}</td>
           <td style="font-weight:700;color:var(--tc-blue);">${formatoCLP(i.monto)}</td>
           <td style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-sm" onclick="abrirEdicionIngreso(${i.id})">Editar</button>
@@ -2186,7 +2755,8 @@
         return;
       }
 
-      const mesSel = document.getElementById("filtroMes").value || document.getElementById("ingresoFecha").value.slice(0, 7);
+      const mesRaw = document.getElementById("filtroMes").value || document.getElementById("ingresoFecha").value.slice(0, 7);
+      const mesSel = /^\d{4}-\d{2}$/.test(mesRaw) ? mesRaw : new Date().toISOString().slice(0, 7);
       const fechaBase = `${mesSel}-05`;
       const periodoMes = `${mesSel}-01`;
 
@@ -2331,192 +2901,6 @@
       else await cargarDatosBD();
     }
 
-    function renderResumenYCartola() {
-      const boletasFiltradas = filtrarPorPeriodo(state.boletas, fechaBoleta);
-      const prestamosFiltrados = filtrarPorPeriodo(state.prestamos, fechaPrestamo);
-
-      renderConsolidadoCesar(boletasFiltradas);
-
-      const pendientes = boletasFiltradas.filter(b => estadoBoleta(b) !== "pagada");
-
-      const montosCuentas = { "César": 0, "Javier": 0, "Menita": 0, "Mario": 0 };
-      const itemsCuentas = { "César": 0, "Javier": 0, "Menita": 0, "Mario": 0 };
-      const detalleCuentasPersona = { "César": [], "Javier": [], "Menita": [], "Mario": [] };
-      const externosResumen = {};
-
-      pendientes.forEach(b => {
-        const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
-        const total = montoBoleta(b);
-        const nombre = conceptoBoleta(b);
-        const ext = extraerExternoBoleta(b);
-        const aporteExterno = ext.monto > 0 ? Math.min(total, ext.monto) : 0;
-
-        if (aporteExterno > 0) {
-          const extKey = ext.nombre || "Tía Maigo";
-          if (!externosResumen[extKey]) {
-            externosResumen[extKey] = { total: 0, items: 0, detalle: [] };
-          }
-          externosResumen[extKey].total += aporteExterno;
-          externosResumen[extKey].items += 1;
-          externosResumen[extKey].detalle.push(`${nombre} (${formatoCLP(aporteExterno)})`);
-        }
-
-        const montoRestante = Math.max(0, total - aporteExterno);
-
-        if (tipo === "fijo_mas_reparto") {
-          const fijoCesar = Math.min(montoRestante, montoFijoCesarBoleta(b));
-          const resto = Math.max(0, montoRestante - fijoCesar);
-          const participantes = obtenerParticipantesBoleta(b);
-          const cuotaResto = resto / participantes.length;
-
-          INTEGRANTES.forEach(p => {
-            const entraEnResto = participantes.includes(p);
-            const aporte = (entraEnResto ? cuotaResto : 0) + (p === "César" ? fijoCesar : 0);
-            if (aporte <= 0) return;
-
-            montosCuentas[p] += aporte;
-            itemsCuentas[p] += 1;
-            if (p === "César") {
-              if (entraEnResto) {
-                detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)}) + parte resto (${formatoCLP(cuotaResto)}) = ${formatoCLP(aporte)}`);
-              } else {
-                detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)})`);
-              }
-            } else {
-              detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(aporte)})`);
-            }
-          });
-          return;
-        }
-
-        if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
-          const participantes = obtenerParticipantesBoleta(b);
-          const cuota = montoRestante / participantes.length;
-          participantes.forEach(p => {
-            montosCuentas[p] += cuota;
-            itemsCuentas[p] += 1;
-            detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(cuota)})`);
-          });
-          return;
-        }
-
-        const rawPagado = String(b?.pagado_por || "").toLowerCase().trim();
-        const resp = rawPagado === "cesar" || rawPagado === "césar" ? "César" :
-          rawPagado === "menita" ? "Menita" :
-          rawPagado === "mario" ? "Mario" :
-          rawPagado === "javier" ? "Javier" : responsableBoleta(b);
-
-        if (Object.prototype.hasOwnProperty.call(montosCuentas, resp)) {
-          montosCuentas[resp] += montoRestante;
-          itemsCuentas[resp] += 1;
-          detalleCuentasPersona[resp].push(`${nombre} (${formatoCLP(montoRestante)})`);
-        } else {
-          const cuota = montoRestante / INTEGRANTES.length;
-          INTEGRANTES.forEach(p => {
-            montosCuentas[p] += cuota;
-            itemsCuentas[p] += 1;
-            detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(cuota)})`);
-          });
-        }
-      });
-
-      const contResumen = document.getElementById("resumenPersonas");
-      contResumen.innerHTML = "";
-
-      INTEGRANTES.forEach(persona => {
-        const totalCuentasPersona = montosCuentas[persona] || 0;
-        const cantItems = itemsCuentas[persona] || 0;
-        const prestamosActivos = prestamosFiltrados.filter(p => {
-          const estP = String(p.estado || "activo").toLowerCase();
-          return nombrePersonaPrestamo(p) === persona && estP !== "saldado" && estP !== "pagado";
-        });
-        const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + montoPrestamo(p), 0);
-
-        const partesDetalle = [...detalleCuentasPersona[persona]];
-        prestamosActivos.forEach(p => {
-          partesDetalle.push(`Préstamo ${detallePrestamo(p)} (${formatoCLP(montoPrestamo(p))})`);
-        });
-        const textoIncluye = partesDetalle.length > 0 ? partesDetalle.join(", ") : "Sin cuentas pendientes ni préstamos activos";
-
-        const totalPersona = totalCuentasPersona + totalPrestamos;
-
-        const row = document.createElement("div");
-        row.className = "person-row";
-        row.innerHTML = `
-          <div style="flex:1;min-width:240px;">
-            <div class="person-name">
-              <span>${persona} (${persona === "César" ? "Tu parte a pagar" : "Debe transferir"})</span>
-              ${persona === "César" ? '<span class="badge">Administrador</span>' : ""}
-            </div>
-            <div class="amount-highlight" style="margin-top:6px;">${formatoCLP(totalPersona)}</div>
-            <div class="person-detail">
-              Cuentas hogar pendientes: ${formatoCLP(totalCuentasPersona)} (${cantItems} ítems) · Préstamos activos: ${formatoCLP(totalPrestamos)} (${prestamosActivos.length} activos)
-            </div>
-            <div class="person-breakdown">
-              Incluye: ${textoIncluye}
-            </div>
-          </div>
-          <div class="person-actions">
-            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${persona}', ${Math.round(totalPersona)}, '${encodeURIComponent(textoIncluye)}')">Copiar WhatsApp (${persona})</button>
-          </div>
-        `;
-        contResumen.appendChild(row);
-      });
-
-      Object.keys(externosResumen).forEach(extNombre => {
-        const extData = externosResumen[extNombre];
-        const textoExt = extData.detalle.join(", ");
-        const rowExt = document.createElement("div");
-        rowExt.className = "person-row";
-        rowExt.innerHTML = `
-          <div style="flex:1;min-width:240px;">
-            <div class="person-name">
-              <span>${extNombre} (Integrante externo · Debe transferir)</span>
-              <span class="badge">Externo</span>
-            </div>
-            <div class="amount-highlight" style="margin-top:6px;">${formatoCLP(extData.total)}</div>
-            <div class="person-detail">
-              Aporte externo pendiente: ${formatoCLP(extData.total)} (${extData.items} ítems)
-            </div>
-            <div class="person-breakdown">
-              Incluye: ${textoExt}
-            </div>
-          </div>
-          <div class="person-actions">
-            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${extNombre.replace(/'/g, "\\'")}', ${Math.round(extData.total)}, '${encodeURIComponent(textoExt)}')">Copiar WhatsApp (${extNombre})</button>
-          </div>
-        `;
-        contResumen.appendChild(rowExt);
-      });
-
-      const tbody = document.getElementById("tablaCartolaBody");
-      tbody.innerHTML = "";
-      if (boletasFiltradas.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin cuentas registradas para este filtro.</td></tr>`;
-        return;
-      }
-
-      boletasFiltradas.forEach(b => {
-        const est = estadoBoleta(b);
-        const pagada = est === "pagada";
-        const fechaMostrar = fechaBoleta(b);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${conceptoBoleta(b)}</td>
-          <td>${responsableBoleta(b)}</td>
-          <td>${fechaMostrar ? String(fechaMostrar).slice(0, 10) : "-"}</td>
-          <td>${formatoCLP(montoBoleta(b))}</td>
-          <td><span class="status-pill ${pagada ? "status-pagada" : "status-pendiente"}">${pagada ? "Pagada" : "Pendiente"}</span></td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn-sm" onclick="abrirEdicionBoleta(${b.id})">Editar</button>
-            <button class="btn-sm" onclick="alternarEstadoBoleta(${b.id}, '${pagada ? "pendiente" : "pagada"}')">${pagada ? "Reabrir" : "Pagar"}</button>
-            <button class="btn-sm btn-danger" onclick="eliminarBoleta(${b.id})">X</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
     /* ============================================================
        MÓDULO TARJETA DE CRÉDITO PERSONAL
        ============================================================ */
@@ -2574,7 +2958,7 @@
           totalNotasCredito += monto;
           if (!grupos[cat]) grupos[cat] = { total: 0, items: [] };
           grupos[cat].total -= monto;
-          grupos[cat].items.push(`- ${t.comercio} (-${formatoCLP(monto)} N.C.)`);
+          grupos[cat].items.push(`- ${escapeHTML(t.comercio)} (-${formatoCLP(monto)} N.C.)`);
           return;
         }
 
@@ -2587,7 +2971,7 @@
 
         if (!grupos[cat]) grupos[cat] = { total: 0, items: [] };
         grupos[cat].total += monto;
-        grupos[cat].items.push(`• ${t.comercio}: ${formatoCLP(monto)}`);
+        grupos[cat].items.push(`• ${escapeHTML(t.comercio)}: ${formatoCLP(monto)}`);
       });
 
       const gastoNeto = totalCargos - totalNotasCredito;
@@ -2611,7 +2995,7 @@
         card.className = "cat-card";
         card.innerHTML = `
           <div class="cat-card-header">
-            <span>${catNombre}</span>
+            <span>${escapeHTML(catNombre)}</span>
             <span style="color:var(--accent);">${formatoCLP(info.total)}</span>
           </div>
           <div class="cat-card-items">${info.items.join("<br/>")}</div>
@@ -2644,9 +3028,9 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${fMostrar ? String(fMostrar).slice(0, 10) : "-"}</td>
-          <td>${t.comercio || "-"}${badgeCasa}</td>
-          <td>${normalizarCategoriaTc(t.categoria)}</td>
+          <td>${fMostrar ? escapeHTML(String(fMostrar).slice(0, 10)) : "-"}</td>
+          <td>${escapeHTML(t.comercio || "-")}${badgeCasa}</td>
+          <td>${escapeHTML(normalizarCategoriaTc(t.categoria))}</td>
           <td>${badgeTipo}</td>
           <td style="font-weight:600;">${signo}${formatoCLP(t.monto)}</td>
           <td style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -2802,6 +3186,7 @@
     }
 
     async function confirmarEnvioACasa() {
+      const integrantesCasa = obtenerIntegrantesCasa();
       const tcId = Number(document.getElementById("casaTcId").value);
       const concepto = document.getElementById("casaTcConcepto").value.trim();
       const monto = Number(document.getElementById("casaTcMonto").value);
@@ -2814,7 +3199,7 @@
         return;
       }
 
-      let pagadoPorValor = INTEGRANTES.join(", ");
+      let pagadoPorValor = integrantesCasa.join(", ");
       if (responsable === "Seleccionados") {
         const elegidos = Array.from(document.querySelectorAll(".casa-tc-member-chk:checked")).map(el => el.value);
         if (elegidos.length === 0) {
@@ -2873,7 +3258,7 @@
       }
 
       const status = document.getElementById("tcScanStatus");
-      status.textContent = `Analizando ${files.length} imagen(es) con Gemini IA...`;
+      status.textContent = `Analizando ${files.length} imagen(es) con Gemini 2.5 Flash...`;
 
       try {
         const parts = [];
@@ -2912,28 +3297,14 @@ Reglas estrictas:
           });
         }
 
-        const bodyPayload = JSON.stringify({ contents: [{ parts }] });
-        const modelos = ["gemini-3.8-flash", "gemini-2.5-flash"];
-        let resp = null;
-        let json = null;
-        let ultimoError = "";
-
-        for (const modelo of modelos) {
-          resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: bodyPayload
-          });
-          json = await resp.json();
-          if (resp.ok) break;
-          ultimoError = json.error?.message || `Error llamando a ${modelo}`;
-          if (!/no longer available|not found|not supported/i.test(ultimoError)) {
-            throw new Error(ultimoError);
-          }
-        }
-
-        if (!resp || !resp.ok) {
-          throw new Error(ultimoError || "Error llamando a Gemini API");
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const json = await resp.json();
+        if (!resp.ok) {
+          throw new Error(json.error?.message || "Error llamando a Gemini API");
         }
 
         const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
@@ -2991,14 +3362,14 @@ Reglas estrictas:
 
       state.tcScanItems.forEach((item, idx) => {
         const opcionesCat = CATEGORIAS_TARJETA.map(c =>
-          `<option value="${c}" ${item.categoria === c ? "selected" : ""}>${c}</option>`
+          `<option value="${escapeHTML(c)}" ${item.categoria === c ? "selected" : ""}>${escapeHTML(c)}</option>`
         ).join("");
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><input type="checkbox" id="tcChk_${idx}" ${item.yaExisteBD ? "" : "checked"} /></td>
-          <td><input type="date" id="tcFec_${idx}" value="${item.fecha}" /></td>
-          <td><input type="text" id="tcCom_${idx}" value="${item.comercio.replace(/"/g, "&quot;")}" /></td>
+          <td><input type="date" id="tcFec_${idx}" value="${escapeHTML(item.fecha)}" /></td>
+          <td><input type="text" id="tcCom_${idx}" value="${escapeHTML(item.comercio)}" /></td>
           <td><select id="tcCat_${idx}">${opcionesCat}</select></td>
           <td>
             <select id="tcTip_${idx}">
@@ -3111,10 +3482,10 @@ Reglas estrictas:
         const fMostrar = fechaAporte(a);
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${a.concepto || "-"}</td>
-          <td><span class="${esMichi ? "badge-michi" : "badge"}">${a.categoria || "Casa"}</span></td>
-          <td>${fMostrar ? String(fMostrar).slice(0, 10) : "-"}</td>
-          <td style="color:var(--text-muted);font-size:0.83rem;">${a.nota || "-"}</td>
+          <td>${escapeHTML(a.concepto || "-")}</td>
+          <td><span class="${esMichi ? "badge-michi" : "badge"}">${escapeHTML(a.categoria || "Casa")}</span></td>
+          <td>${fMostrar ? escapeHTML(String(fMostrar).slice(0, 10)) : "-"}</td>
+          <td style="color:var(--text-muted);font-size:0.83rem;">${escapeHTML(a.nota || "-")}</td>
           <td style="font-weight:600;">${formatoCLP(a.monto)}</td>
           <td style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-sm" onclick="abrirEdicionAporte(${a.id})">Editar</button>
@@ -3221,12 +3592,13 @@ Reglas estrictas:
     function copiarWhatsApp(persona, total, detalleEncoded) {
       const periodo = document.getElementById("badgePeriodo").textContent;
       const detalle = decodeURIComponent(detalleEncoded || "");
-      const texto = `Hola ${persona}, resumen cuentas (${periodo}):\n• Incluye: ${detalle}\n*Total a transferir a César: ${formatoCLP(total)}*`;
+      const texto = `Hola ${persona}, resumen (${periodo}):\n• Incluye: ${detalle}\n*Total a transferir a César: ${formatoCLP(total)}*`;
       navigator.clipboard.writeText(texto);
       mostrarOk(`Resumen de ${persona} copiado al portapapeles.`);
     }
 
     async function agregarCuentaManual() {
+      const integrantesCasa = obtenerIntegrantesCasa();
       const concepto = document.getElementById("cuentaConcepto").value.trim();
       const monto = Number(document.getElementById("cuentaMonto").value);
       const fecha = document.getElementById("cuentaFecha").value;
@@ -3256,7 +3628,7 @@ Reglas estrictas:
       } else if (tipoRepartoBD === "individual") {
         pagadoPorValor = responsable;
       } else if (tipoRepartoBD === "partes_iguales") {
-        pagadoPorValor = INTEGRANTES.join(", ");
+        pagadoPorValor = integrantesCasa.join(", ");
       }
 
       const periodoMes = `${fecha.slice(0, 7)}-01`;
@@ -3304,29 +3676,189 @@ Reglas estrictas:
       else await cargarDatosBD();
     }
 
+    /* ============================================================
+       MÓDULO PRÉSTAMOS (100% SQL + ABONOS PARCIALES)
+       ============================================================ */
+    function fechaPrestamo(p) {
+      return p?.fecha_entrega || p?.fecha_cobro || p?.periodo_mes || p?.creado_en || "";
+    }
+
+    function montoPrestamo(p) {
+      return Number(p?.monto_total_cobrar || p?.monto_original || p?.monto || 0);
+    }
+
+    function totalAbonadoPrestamo(prestamoId) {
+      return state.prestamosAbonos
+        .filter(a => Number(a.prestamo_id) === Number(prestamoId))
+        .reduce((acc, a) => acc + Math.max(0, Number(a.monto_abono || 0)), 0);
+    }
+
+    function saldoPendientePrestamo(p) {
+      const est = String(p?.estado || "activo").toLowerCase();
+      if (est === "saldado" || est === "pagado") return 0;
+      const total = montoPrestamo(p);
+      const abonado = totalAbonadoPrestamo(p.id);
+      return Math.max(0, total - abonado);
+    }
+
+    function nombrePersonaPrestamo(p) {
+      if (p?.persona) return p.persona;
+      const found = state.personas.find(per => Number(per.id) === Number(p?.persona_id));
+      if (found) return found.nombre;
+      return p?.persona_id != null ? `Persona #${p.persona_id}` : "Sin persona";
+    }
+
+    function detallePrestamo(p) {
+      return p?.concepto || p?.nota_cobro || p?.notas || "-";
+    }
+
+    function toggleNuevaPersonaRapida() {
+      const box = document.getElementById("nuevaPersonaRapidaBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    async function crearPersonaRapida() {
+      const nombre = document.getElementById("rapidaPersonaNombre").value.trim();
+      const soloPrestamos = document.getElementById("rapidaPersonaTipo").value === "true";
+
+      if (!nombre) {
+        mostrarError("Ingresa el nombre de la persona.");
+        return;
+      }
+
+      const { data, error } = await db
+        .from("mis_cuentas_personas")
+        .insert([{
+          nombre,
+          es_propietario_cuenta: false,
+          activo: true,
+          solo_prestamos: soloPrestamos
+        }])
+        .select()
+        .single();
+
+      if (error) {
+        mostrarError("Error creando persona: " + error.message);
+        return;
+      }
+
+      document.getElementById("rapidaPersonaNombre").value = "";
+      document.getElementById("nuevaPersonaRapidaBox").style.display = "none";
+      mostrarOk(`"${nombre}" agregado a la base de datos.`);
+      await cargarDatosBD();
+
+      if (data?.id) {
+        document.getElementById("prestamoPersona").value = String(data.id);
+      }
+    }
+
+    async function agregarPersonaConfig() {
+      const nombre = document.getElementById("cfgPersonaNombre").value.trim();
+      const soloPrestamos = document.getElementById("cfgPersonaSoloPrestamos").value === "true";
+
+      if (!nombre) {
+        mostrarError("Ingresa un nombre válido.");
+        return;
+      }
+
+      const { error } = await db.from("mis_cuentas_personas").insert([{
+        nombre,
+        es_propietario_cuenta: false,
+        activo: true,
+        solo_prestamos: soloPrestamos
+      }]);
+
+      if (error) {
+        mostrarError("Error guardando persona: " + error.message);
+        return;
+      }
+
+      document.getElementById("cfgPersonaNombre").value = "";
+      mostrarOk(`Persona "${nombre}" agregada en PostgreSQL.`);
+      await cargarDatosBD();
+    }
+
+    async function alternarTipoPersona(id, nuevoSoloPrestamos) {
+      const { error } = await db
+        .from("mis_cuentas_personas")
+        .update({ solo_prestamos: nuevoSoloPrestamos })
+        .eq("id", id);
+      if (error) mostrarError("Error actualizando tipo: " + error.message);
+      else await cargarDatosBD();
+    }
+
+    async function alternarActivoPersona(id, nuevoActivo) {
+      const { error } = await db
+        .from("mis_cuentas_personas")
+        .update({ activo: nuevoActivo })
+        .eq("id", id);
+      if (error) mostrarError("Error actualizando estado: " + error.message);
+      else await cargarDatosBD();
+    }
+
     function renderPrestamos() {
       const lista = filtrarPorPeriodo(state.prestamos, fechaPrestamo);
+
+      let totalPendiente = 0;
+      let cantActivos = 0;
+      let totalRecuperado = 0;
+      let totalCapital = 0;
+
+      lista.forEach(p => {
+        const total = montoPrestamo(p);
+        const est = String(p.estado || "activo").toLowerCase();
+        const saldado = est === "saldado" || est === "pagado";
+        const abonado = saldado ? total : totalAbonadoPrestamo(p.id);
+        const saldo = saldado ? 0 : Math.max(0, total - abonado);
+
+        totalCapital += total;
+        totalRecuperado += abonado;
+        if (!saldado && saldo > 0) {
+          totalPendiente += saldo;
+          cantActivos += 1;
+        }
+      });
+
+      document.getElementById("statPrestamosPendiente").textContent = formatoCLP(totalPendiente);
+      document.getElementById("statPrestamosPendienteSub").textContent = `${cantActivos} préstamo(s) con saldo activo`;
+      document.getElementById("statPrestamosRecuperado").textContent = formatoCLP(totalRecuperado);
+      document.getElementById("statPrestamosTotal").textContent = formatoCLP(totalCapital);
+
       const tbody = document.getElementById("tablaPrestamosBody");
       tbody.innerHTML = "";
 
       if (lista.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin préstamos registrados en este filtro.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;">Sin préstamos registrados en este filtro.</td></tr>`;
         return;
       }
 
       lista.forEach(p => {
         const est = String(p.estado || "activo").toLowerCase();
-        const saldado = est === "saldado" || est === "pagado";
-        const fechaMostrar = fechaPrestamo(p);
+        const total = montoPrestamo(p);
+        const abonado = totalAbonadoPrestamo(p.id);
+        const saldo = saldoPendientePrestamo(p);
+        const saldado = est === "saldado" || est === "pagado" || saldo === 0;
+        const fechaEnt = fechaPrestamo(p) ? String(fechaPrestamo(p)).slice(0, 10) : "-";
+        const fechaCob = p?.fecha_cobro ? ` / Cobro: ${String(p.fecha_cobro).slice(0, 10)}` : "";
+        const cuotasInfo = Number(p?.cantidad_cuotas || 1) > 1 ? ` · ${p.cantidad_cuotas} cuotas` : "";
+        const nombreP = nombrePersonaPrestamo(p);
+        const detalleP = detallePrestamo(p);
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${nombrePersonaPrestamo(p)}</td>
-          <td>${detallePrestamo(p)}</td>
-          <td>${fechaMostrar ? String(fechaMostrar).slice(0, 10) : "-"}</td>
-          <td>${formatoCLP(montoPrestamo(p))}</td>
+          <td style="font-weight:600;">${escapeHTML(nombreP)}</td>
+          <td>${escapeHTML(detalleP)}<span style="color:var(--text-muted);font-size:0.78rem;">${escapeHTML(cuotasInfo)}</span></td>
+          <td style="font-size:0.83rem;">${escapeHTML(fechaEnt)}${escapeHTML(fechaCob)}</td>
+          <td>
+            <div>${formatoCLP(total)}</div>
+            ${abonado > 0 ? `<div style="font-size:0.77rem;color:var(--accent);">Abonado: ${formatoCLP(abonado)}</div>` : ""}
+          </td>
+          <td style="font-weight:700;color:${saldado ? "var(--text-muted)" : "var(--warning)"};">${formatoCLP(saldo)}</td>
           <td><span class="status-pill ${saldado ? "status-pagada" : "status-pendiente"}">${saldado ? "Saldado" : "Activo"}</span></td>
-          <td style="display:flex;gap:6px;">
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${!saldado ? `<button class="btn-sm btn-tc" onclick="abrirPanelAbono(${p.id})">+ Abono</button>` : ""}
             <button class="btn-sm" onclick="alternarEstadoPrestamo(${p.id}, '${saldado ? "activo" : "saldado"}')">${saldado ? "Reactivar" : "Saldar"}</button>
+            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${escapeHTML(nombreP)}', ${Math.round(saldo)}, '${encodeURIComponent(`Préstamo: ${detalleP}`)}')">WA</button>
             <button class="btn-sm btn-danger" onclick="eliminarPrestamo(${p.id})">X</button>
           </td>
         `;
@@ -3335,24 +3867,36 @@ Reglas estrictas:
     }
 
     async function agregarPrestamo() {
-      const persona = document.getElementById("prestamoPersona").value;
+      const personaId = Number(document.getElementById("prestamoPersona").value);
       const detalle = document.getElementById("prestamoDetalle").value.trim();
-      const monto = Number(document.getElementById("prestamoMonto").value);
+      const monto = Math.round(Number(document.getElementById("prestamoMonto").value || 0));
+      const tasaInteres = Math.max(0, Number(document.getElementById("prestamoInteres").value || 0));
+      const cuotas = Math.max(1, Math.round(Number(document.getElementById("prestamoCuotas").value || 1)));
       const fecha = document.getElementById("prestamoFecha").value;
+      const fechaCobro = document.getElementById("prestamoFechaCobro").value || null;
+      const nota = document.getElementById("prestamoNota").value.trim();
 
-      if (!detalle || !monto || !fecha) {
-        mostrarError("Completa detalle, monto y fecha del préstamo.");
+      if (!personaId || !detalle || monto <= 0 || !fecha) {
+        mostrarError("Selecciona una persona y completa detalle, monto y fecha de entrega.");
         return;
       }
 
-      const personaId = PERSONA_NOMBRE_A_ID[persona] || 1;
+      const montoInteres = Math.round(monto * (tasaInteres / 100));
+      const montoTotalCobrar = monto + montoInteres;
       const periodoMes = `${fecha.slice(0, 7)}-01`;
+
       const { error } = await db.from("mis_cuentas_prestamos").insert([{
         persona_id: personaId,
         concepto: detalle,
         monto_original: monto,
-        monto_total_cobrar: monto,
+        tasa_interes: tasaInteres,
+        monto_interes: montoInteres,
+        monto_total_cobrar: montoTotalCobrar,
+        cantidad_cuotas: cuotas,
         fecha_entrega: fecha,
+        fecha_cobro: fechaCobro,
+        nota_cobro: nota || null,
+        notas: nota || null,
         periodo_mes: periodoMes,
         estado: "activo"
       }]);
@@ -3364,7 +3908,78 @@ Reglas estrictas:
 
       document.getElementById("prestamoDetalle").value = "";
       document.getElementById("prestamoMonto").value = "";
-      mostrarOk("Préstamo registrado.");
+      document.getElementById("prestamoInteres").value = "0";
+      document.getElementById("prestamoCuotas").value = "1";
+      document.getElementById("prestamoFechaCobro").value = "";
+      document.getElementById("prestamoNota").value = "";
+      mostrarOk("Préstamo registrado correctamente en PostgreSQL.");
+      await cargarDatosBD();
+    }
+
+    function abrirPanelAbono(prestamoId) {
+      const p = state.prestamos.find(item => Number(item.id) === Number(prestamoId));
+      if (!p) return;
+
+      const saldo = saldoPendientePrestamo(p);
+      document.getElementById("abonoPrestamoId").value = p.id;
+      document.getElementById("abonoPrestamoTitulo").textContent = `${nombrePersonaPrestamo(p)} · ${detallePrestamo(p)} (Saldo: ${formatoCLP(saldo)})`;
+      document.getElementById("abonoMontoInput").value = saldo;
+      document.getElementById("abonoCuotaInput").value = "";
+      document.getElementById("abonoNotaInput").value = "";
+
+      const abonosDeEste = state.prestamosAbonos.filter(a => Number(a.prestamo_id) === Number(p.id));
+      const histDiv = document.getElementById("listaAbonosHistorial");
+      if (abonosDeEste.length === 0) {
+        histDiv.innerHTML = "Sin abonos previos registrados para este préstamo.";
+      } else {
+        histDiv.innerHTML = "<strong>Abonos registrados:</strong><br/>" + abonosDeEste.map(a =>
+          `• ${escapeHTML(String(a.fecha_abono).slice(0, 10))}: <strong>${formatoCLP(a.monto_abono)}</strong> ${a.numero_cuota ? `(Cuota ${a.numero_cuota})` : ""} ${a.nota_abono || a.nota ? `- ${escapeHTML(a.nota_abono || a.nota)}` : ""}`
+        ).join("<br/>");
+      }
+
+      document.getElementById("abonoPrestamoPanel").style.display = "block";
+    }
+
+    function cerrarPanelAbono() {
+      document.getElementById("abonoPrestamoPanel").style.display = "none";
+    }
+
+    async function guardarAbonoPrestamo() {
+      const prestamoId = Number(document.getElementById("abonoPrestamoId").value);
+      const montoAbono = Math.round(Number(document.getElementById("abonoMontoInput").value || 0));
+      const fechaAbono = document.getElementById("abonoFechaInput").value;
+      const numCuotaRaw = document.getElementById("abonoCuotaInput").value;
+      const notaAbono = document.getElementById("abonoNotaInput").value.trim();
+
+      if (!prestamoId || montoAbono <= 0 || !fechaAbono) {
+        mostrarError("Ingresa un monto y fecha válidos para el abono.");
+        return;
+      }
+
+      const p = state.prestamos.find(item => Number(item.id) === prestamoId);
+      const saldoActual = p ? saldoPendientePrestamo(p) : montoAbono;
+
+      const { error } = await db.from("mis_cuentas_prestamos_abonos").insert([{
+        prestamo_id: prestamoId,
+        monto_abono: montoAbono,
+        fecha_abono: fechaAbono,
+        numero_cuota: numCuotaRaw ? Number(numCuotaRaw) : null,
+        nota: notaAbono || null,
+        nota_abono: notaAbono || null
+      }]);
+
+      if (error) {
+        mostrarError("Error registrando abono: " + error.message);
+        return;
+      }
+
+      // Si el abono cubre todo el saldo pendiente, marcar automáticamente el préstamo como saldado
+      if (montoAbono >= saldoActual) {
+        await db.from("mis_cuentas_prestamos").update({ estado: "saldado" }).eq("id", prestamoId);
+      }
+
+      cerrarPanelAbono();
+      mostrarOk(montoAbono >= saldoActual ? "Préstamo saldado completamente." : "Abono parcial registrado.");
       await cargarDatosBD();
     }
 
@@ -3375,37 +3990,96 @@ Reglas estrictas:
     }
 
     async function eliminarPrestamo(id) {
-      if (!confirm("¿Eliminar este préstamo?")) return;
+      if (!confirm("¿Eliminar este préstamo y sus abonos asociados?")) return;
+      await db.from("mis_cuentas_prestamos_abonos").delete().eq("prestamo_id", id);
       const { error } = await db.from("mis_cuentas_prestamos").delete().eq("id", id);
       if (error) mostrarError("Error eliminando préstamo: " + error.message);
       else await cargarDatosBD();
     }
 
-    async function guardarApiKeyBD() {
-      const apiKey = document.getElementById("geminiKeyInput").value.trim();
-      if (!apiKey) {
-        mostrarError("Ingresa una clave válida antes de guardar.");
+    /* ============================================================
+       MÓDULO ACERCA DE & VERSIONES (POSTGRESQL)
+       ============================================================ */
+    function toggleFormNuevaVersion() {
+      const box = document.getElementById("formNuevaVersionBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    async function guardarNuevaVersionBD() {
+      const version = document.getElementById("verNumeroInput").value.trim();
+      const titulo = document.getElementById("verTituloInput").value.trim();
+      const tipo = document.getElementById("verTipoInput").value;
+      const fecha = document.getElementById("verFechaInput").value;
+      const cambiosRaw = document.getElementById("verCambiosInput").value.trim();
+
+      if (!version || !titulo || !fecha || !cambiosRaw) {
+        mostrarError("Completa versión, título, fecha y al menos un cambio.");
         return;
       }
 
-      const { error } = await db
-        .from("mis_cuentas_config")
-        .upsert([{ id: 1, gemini_api_key: apiKey, actualizado_en: new Date().toISOString() }]);
+      const cambiosArray = cambiosRaw
+        .split("\n")
+        .map(l => l.replace(/^[•\-*]\s*/, "").trim())
+        .filter(Boolean);
+
+      const { error } = await db.from("mis_cuentas_versiones").insert([{
+        version,
+        titulo,
+        tipo,
+        fecha,
+        cambios: cambiosArray
+      }]);
 
       if (error) {
-        mostrarError("Error guardando API Key: " + error.message);
+        mostrarError("Error guardando versión en SQL: " + error.message);
         return;
       }
 
-      state.config.gemini_api_key = apiKey;
-      mostrarOk("Gemini API Key guardada en la base de datos.");
+      document.getElementById("verNumeroInput").value = "";
+      document.getElementById("verTituloInput").value = "";
+      document.getElementById("verCambiosInput").value = "";
+      document.getElementById("formNuevaVersionBox").style.display = "none";
+      mostrarOk(`Versión ${version} registrada en mis_cuentas_versiones.`);
+      await cargarDatosBD();
     }
 
-    function toggleMostrarClave() {
-      const inp = document.getElementById("geminiKeyInput");
-      inp.type = inp.type === "password" ? "text" : "password";
+    function renderAcercaDe() {
+      const cont = document.getElementById("listaVersionesContainer");
+      if (!cont) return;
+      cont.innerHTML = "";
+
+      if (!state.versiones || state.versiones.length === 0) {
+        cont.innerHTML = `<div style="color:var(--text-muted);font-size:0.86rem;">Sin historial de versiones cargado en mis_cuentas_versiones.</div>`;
+        return;
+      }
+
+      state.versiones.forEach(v => {
+        const badgeClass = v.tipo === "major" ? "badge" : v.tipo === "fix" ? "badge-warn" : "badge-tc";
+        const tipoTexto = v.tipo === "major" ? "Versión Mayor" : v.tipo === "fix" ? "Corrección" : "Mejora";
+        const listaCambios = Array.isArray(v.cambios) ? v.cambios : [];
+
+        const card = document.createElement("div");
+        card.className = "version-card";
+        card.innerHTML = `
+          <div class="version-header">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="color:var(--accent);font-size:1rem;">${escapeHTML(v.version)}</strong>
+              <span style="font-weight:600;">— ${escapeHTML(v.titulo)}</span>
+              <span class="${badgeClass}">${tipoTexto}</span>
+            </div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">${escapeHTML(String(v.fecha || "").slice(0, 10))}</span>
+          </div>
+          <ul class="version-list">
+            ${listaCambios.map(c => `<li>${escapeHTML(c)}</li>`).join("")}
+          </ul>
+        `;
+        cont.appendChild(card);
+      });
     }
 
+    /* ============================================================
+       ESCÁNER MASIVO DE BOLETAS (GEMINI 2.5 FLASH)
+       ============================================================ */
     function archivoABase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -3430,7 +4104,7 @@ Reglas estrictas:
       }
 
       const status = document.getElementById("scanStatus");
-      status.textContent = "Analizando imagen con Gemini...";
+      status.textContent = "Analizando imagen con Gemini 2.5 Flash...";
 
       try {
         const base64Data = await archivoABase64(file);
@@ -3444,36 +4118,22 @@ Reglas:
 - Si no se distingue fecha exacta, usa "${fechaDefecto}".
 - responsable por defecto es "Compartida".`;
 
-        const bodyPayload = JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: file.type || "image/jpeg", data: base64Data } }
-            ]
-          }]
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: file.type || "image/jpeg", data: base64Data } }
+              ]
+            }]
+          })
         });
 
-        const modelos = ["gemini-3.8-flash", "gemini-2.5-flash"];
-        let resp = null;
-        let json = null;
-        let ultimoError = "";
-
-        for (const modelo of modelos) {
-          resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: bodyPayload
-          });
-          json = await resp.json();
-          if (resp.ok) break;
-          ultimoError = json.error?.message || `Error llamando a ${modelo}`;
-          if (!/no longer available|not found|not supported/i.test(ultimoError)) {
-            throw new Error(ultimoError);
-          }
-        }
-
-        if (!resp || !resp.ok) {
-          throw new Error(ultimoError || "Error llamando a Gemini API");
+        const json = await resp.json();
+        if (!resp.ok) {
+          throw new Error(json.error?.message || "Error llamando a Gemini API");
         }
 
         const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
@@ -3505,9 +4165,9 @@ Reglas:
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><input type="checkbox" id="scanChk_${idx}" checked /></td>
-          <td><input type="text" id="scanCon_${idx}" value="${String(item.concepto || "").replace(/"/g, "&quot;")}" /></td>
+          <td><input type="text" id="scanCon_${idx}" value="${escapeHTML(item.concepto || "")}" /></td>
           <td><input type="number" id="scanMon_${idx}" value="${Number(item.monto || 0)}" /></td>
-          <td><input type="date" id="scanFec_${idx}" value="${item.fecha || document.getElementById("cuentaFecha").value}" /></td>
+          <td><input type="date" id="scanFec_${idx}" value="${escapeHTML(item.fecha || document.getElementById("cuentaFecha").value)}" /></td>
           <td>
             <select id="scanRes_${idx}">
               <option value="Compartida" ${item.responsable === "Compartida" ? "selected" : ""}>Compartida</option>
@@ -3529,6 +4189,7 @@ Reglas:
     }
 
     async function guardarLoteEscaneado() {
+      const integrantesCasa = obtenerIntegrantesCasa();
       const lote = [];
       state.scanItems.forEach((_, idx) => {
         if (document.getElementById(`scanChk_${idx}`).checked) {
@@ -3550,7 +4211,7 @@ Reglas:
               fecha,
               periodo_mes: fecha ? `${fecha.slice(0, 7)}-01` : null,
               tipo_reparto: tipoRepartoBD,
-              pagado_por: tipoRepartoBD === "individual" ? responsable : INTEGRANTES.join(", "),
+              pagado_por: tipoRepartoBD === "individual" ? responsable : integrantesCasa.join(", "),
               monto_fijo_cesar: montoFijoCesar,
               alias_referencia: extMon > 0 ? `[EXT:${extNom}|${extMon}]` : null,
               estado: "pendiente",
@@ -3584,12 +4245,21 @@ Reglas:
     }
 
     (async function boot() {
-      await cargarConfiguracionInicial();
-      if (sessionStorage.getItem("cuentas_auth") === "1") {
-        document.getElementById("loginView").style.display = "none";
-        document.getElementById("appView").style.display = "block";
-        suscribirCambiosTiempoReal();
-        await cargarDatosBD();
+      const pinSesion = sessionStorage.getItem("cuentas_pin_sesion");
+      if (sessionStorage.getItem("cuentas_auth") === "1" && pinSesion) {
+        const { data } = await db.rpc("verificar_pin_cuentas", { p_pin: pinSesion });
+        if (data && data.ok) {
+          state.config.gemini_api_key = data.gemini_api_key || "";
+          state.config.tema = data.tema || "dark";
+          document.documentElement.setAttribute("data-theme", state.config.tema);
+          document.getElementById("geminiKeyInput").value = state.config.gemini_api_key;
+          document.getElementById("loginView").style.display = "none";
+          document.getElementById("appView").style.display = "block";
+          suscribirCambiosTiempoReal();
+          await cargarDatosBD();
+        } else {
+          cerrarSesion();
+        }
       }
     })();
   </script>
