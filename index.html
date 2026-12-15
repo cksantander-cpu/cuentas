@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.9.0</title>
+  <title>Mis Cuentas & Préstamos v2.9.1</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -629,7 +629,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.9.0 · Multiverso IA</span>
+        <span class="badge">v2.9.1 · Multiverso IA</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -671,7 +671,7 @@
           <h3>
             <span>Asistente IA del Multiverso — Todo en Una Pasada</span>
             <div style="display:flex;gap:8px;align-items:center;">
-              <span class="badge-michi">Gemini 2.5 Flash · Multi-Tabla</span>
+              <span class="badge-michi">Gemini 3.5 Flash-Lite · Multi-Tabla</span>
               <button class="btn-sm" onclick="toggleCuerpoMultiverso()" id="btnToggleMultiverso">Minimizar</button>
             </div>
           </h3>
@@ -1626,7 +1626,7 @@
         <div class="card">
           <h3>
             <span>Acerca de Mis Cuentas & Préstamos</span>
-            <span class="badge">v2.9.0 · Multiverso IA</span>
+            <span class="badge">v2.9.1 · Multiverso IA</span>
           </h3>
           <p style="font-size:0.9rem;line-height:1.6;color:var(--text-main);margin-top:0;">
             Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar, ingresos mensuales en UF y arriendos, cartola de tarjeta de crédito con escáner OCR por lotes mediante Gemini IA, aportes semanales, control de préstamos con abonos parciales y el Asistente IA del Multiverso.
@@ -1639,7 +1639,7 @@
             </div>
             <div class="stat-box">
               <div class="stat-label">Asistente IA del Multiverso</div>
-              <div class="stat-value" style="font-size:1rem;color:var(--tc-blue);">Gemini 2.5 Flash</div>
+              <div class="stat-value" style="font-size:1rem;color:var(--tc-blue);">Gemini 3.5 Flash-Lite</div>
               <div class="stat-sub">Clasificación multi-tabla simultánea</div>
             </div>
             <div class="stat-box">
@@ -1663,7 +1663,7 @@
             <div class="grid-form">
               <div class="field">
                 <label>Versión</label>
-                <input type="text" id="verNumeroInput" placeholder="Ej: v2.9.1" />
+                <input type="text" id="verNumeroInput" placeholder="Ej: v2.9.2" />
               </div>
               <div class="field">
                 <label>Título</label>
@@ -1705,6 +1705,7 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const INTEGRANTES_CASA_DEFAULT = ["César", "Javier", "Menita", "Mario"];
+    const MODELOS_GEMINI_CANDIDATOS = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
     const CATEGORIAS_TARJETA = [
       "Auto, Seguros y Transporte",
@@ -1755,6 +1756,28 @@
     let realtimeChannel = null;
     let errorTimer = null;
     let okTimer = null;
+
+    async function llamarGeminiConFallback(apiKey, parts) {
+      const payload = JSON.stringify({ contents: [{ parts }] });
+      let ultimoError = "";
+
+      for (const modelo of MODELOS_GEMINI_CANDIDATOS) {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload
+        });
+        const json = await resp.json();
+        if (resp.ok) {
+          return { json, modeloUsado: modelo };
+        }
+        ultimoError = json.error?.message || `Error llamando a ${modelo}`;
+        if (!/no longer available|not found|not supported|deprecated/i.test(ultimoError)) {
+          throw new Error(ultimoError);
+        }
+      }
+      throw new Error(ultimoError || "Ningún modelo Gemini disponible respondió correctamente.");
+    }
 
     function escapeHTML(str) {
       return String(str ?? "")
@@ -2131,7 +2154,7 @@
       const btn = document.getElementById("btnAnalizarMultiverso");
       const status = document.getElementById("mvStatus");
       btn.disabled = true;
-      status.textContent = `Analizando ${files.length} imagen(es)${textoLibre ? " + texto" : ""} con Gemini 2.5 Flash...`;
+      status.textContent = `Analizando ${files.length} imagen(es)${textoLibre ? " + texto" : ""} con Gemini 3.5 Flash-Lite...`;
 
       try {
         const parts = [];
@@ -2192,16 +2215,7 @@ Reglas de clasificación por "destino":
           });
         }
 
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-
-        const json = await resp.json();
-        if (!resp.ok) {
-          throw new Error(json.error?.message || "Error llamando a Gemini API");
-        }
+        const { json, modeloUsado } = await llamarGeminiConFallback(apiKey, parts);
 
         const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
         const cleanJson = rawText.replace(/```json|```/gi, "").trim();
@@ -2250,7 +2264,7 @@ Reglas de clasificación por "destino":
 
         state.mvScanItems = procesados;
         renderPreviewMultiverso();
-        status.textContent = `Multiverso detectó ${procesados.length} movimiento(s). Revisa destino, persona y montos antes de confirmar.`;
+        status.textContent = `Multiverso (${modeloUsado}) detectó ${procesados.length} movimiento(s). Revisa destino, persona y montos antes de confirmar.`;
       } catch (err) {
         console.error(err);
         status.textContent = "";
@@ -2319,7 +2333,6 @@ Reglas de clasificación por "destino":
         `;
       }
 
-      // prestamo o abono_prestamo
       const optsPersonas = activas.map(p =>
         `<option value="${p.id}" ${Number(item.persona_id) === Number(p.id) ? "selected" : ""}>${escapeHTML(p.nombre)}${p.solo_prestamos ? " (Ext.)" : ""}</option>`
       ).join("");
@@ -2486,7 +2499,6 @@ Reglas de clasificación por "destino":
         return;
       }
 
-      // Procesar abonos a préstamos activos de la persona elegida
       for (const ab of abonosPorProcesar) {
         const prestamoActivo = state.prestamos.find(
           p => Number(p.persona_id) === Number(ab.personaId) &&
@@ -2506,7 +2518,6 @@ Reglas de clasificación por "destino":
             await db.from("mis_cuentas_prestamos").update({ estado: "saldado" }).eq("id", prestamoActivo.id);
           }
         } else {
-          // Si esa persona no tenía préstamo activo, registrarlo como ingreso extra para no perder el dinero
           await db.from("mis_cuentas_ingresos").insert([{
             concepto: `Transferencia recibida (${ab.nota})`,
             categoria: "Ingreso Extra",
@@ -2546,7 +2557,7 @@ Reglas de clasificación por "destino":
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v290-sync")
+        .channel("mis-cuentas-v291-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_personas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos" }, () => cargarDatosBD())
@@ -3808,7 +3819,7 @@ Reglas de clasificación por "destino":
       }
 
       const status = document.getElementById("tcScanStatus");
-      status.textContent = `Analizando ${files.length} imagen(es) con Gemini 2.5 Flash...`;
+      status.textContent = `Analizando ${files.length} imagen(es) con Gemini 3.5 Flash-Lite...`;
 
       try {
         const parts = [];
@@ -3847,15 +3858,7 @@ Reglas estrictas:
           });
         }
 
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const json = await resp.json();
-        if (!resp.ok) {
-          throw new Error(json.error?.message || "Error llamando a Gemini API");
-        }
+        const { json, modeloUsado } = await llamarGeminiConFallback(apiKey, parts);
 
         const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
         const cleanJson = rawText.replace(/```json|```/gi, "").trim();
@@ -3896,7 +3899,7 @@ Reglas estrictas:
 
         state.tcScanItems = limpios;
         renderPreviewTarjeta();
-        status.textContent = `Se detectaron ${limpios.length} movimiento(s) únicos${repetidosFiltrados > 0 ? ` (${repetidosFiltrados} duplicados entre fotos descartados)` : ""}. Revisa antes de guardar.`;
+        status.textContent = `(${modeloUsado}) Se detectaron ${limpios.length} movimiento(s) únicos${repetidosFiltrados > 0 ? ` (${repetidosFiltrados} duplicados entre fotos descartados)` : ""}. Revisa antes de guardar.`;
       } catch (err) {
         console.error(err);
         status.textContent = "";
@@ -4627,7 +4630,7 @@ Reglas estrictas:
     }
 
     /* ============================================================
-       ESCÁNER MASIVO DE BOLETAS (GEMINI 2.5 FLASH)
+       ESCÁNER MASIVO DE BOLETAS (GEMINI 3.5 FLASH-LITE + FALLBACK)
        ============================================================ */
     function archivoABase64(file) {
       return new Promise((resolve, reject) => {
@@ -4653,7 +4656,7 @@ Reglas estrictas:
       }
 
       const status = document.getElementById("scanStatus");
-      status.textContent = "Analizando imagen con Gemini 2.5 Flash...";
+      status.textContent = "Analizando imagen con Gemini 3.5 Flash-Lite...";
 
       try {
         const base64Data = await archivoABase64(file);
@@ -4667,23 +4670,10 @@ Reglas:
 - Si no se distingue fecha exacta, usa "${fechaDefecto}".
 - responsable por defecto es "Compartida".`;
 
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: file.type || "image/jpeg", data: base64Data } }
-              ]
-            }]
-          })
-        });
-
-        const json = await resp.json();
-        if (!resp.ok) {
-          throw new Error(json.error?.message || "Error llamando a Gemini API");
-        }
+        const { json, modeloUsado } = await llamarGeminiConFallback(apiKey, [
+          { text: prompt },
+          { inline_data: { mime_type: file.type || "image/jpeg", data: base64Data } }
+        ]);
 
         const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
         const cleanJson = rawText.replace(/```json|```/gi, "").trim();
@@ -4696,7 +4686,7 @@ Reglas:
 
         state.scanItems = items;
         renderPreviewScan();
-        status.textContent = `Se detectaron ${items.length} cuenta(s). Revisa antes de guardar.`;
+        status.textContent = `(${modeloUsado}) Se detectaron ${items.length} cuenta(s). Revisa antes de guardar.`;
       } catch (err) {
         console.error(err);
         status.textContent = "";
@@ -4813,4 +4803,4 @@ Reglas:
     })();
   </script>
 </body>
-</html>
+</html>.
