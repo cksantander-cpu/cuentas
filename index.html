@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v3.0.0</title>
+  <title>Mis Cuentas & Préstamos v3.1.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -236,12 +236,6 @@
       color: var(--tc-blue);
     }
 
-    .btn-michi {
-      background: rgba(168, 85, 247, 0.18);
-      border-color: var(--michi);
-      color: var(--text-main);
-    }
-
     .btn-danger {
       background: rgba(239, 68, 68, 0.15);
       border-color: var(--danger);
@@ -355,6 +349,14 @@
       gap: 12px;
     }
 
+    .person-row.debtor {
+      border-left: 4px solid var(--warning);
+    }
+
+    .person-row.clear {
+      opacity: 0.72;
+    }
+
     .person-row:last-child {
       margin-bottom: 0;
     }
@@ -378,7 +380,7 @@
       font-size: 0.83rem;
       color: var(--text-main);
       margin-top: 6px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .person-actions {
@@ -399,6 +401,42 @@
       font-weight: 700;
       color: var(--accent);
       font-size: 1.15rem;
+    }
+
+    .quota-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quota-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .quota-chip:hover {
+      opacity: 0.88;
+    }
+
+    .quota-chip.paid {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .quota-chip.pending {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warning);
+      color: var(--warning);
     }
 
     .grid-form {
@@ -550,6 +588,7 @@
       text-align: left;
       padding: 10px 8px;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
 
     th {
@@ -562,6 +601,7 @@
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 600;
+      display: inline-block;
     }
 
     .status-pendiente {
@@ -669,7 +709,7 @@
     <div class="login-card">
       <img src="logo.png" alt="Logo Mis Cuentas" class="login-logo-subtle" onerror="this.style.display='none'" />
       <h2>Mis Cuentas & Préstamos</h2>
-      <p>Ingresa tu PIN para acceder a la cartola del hogar</p>
+      <p>Ingresa tu PIN para acceder al resumen financiero</p>
       <div class="field" style="margin-bottom:12px;">
         <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN de acceso" style="text-align:center;font-size:1.1rem;letter-spacing:4px;" />
       </div>
@@ -683,7 +723,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v3.0.0 · Ciclo & Reparto Dinámico</span>
+        <span class="badge">v3.1.0 · Resumen & Deudores</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -703,7 +743,7 @@
     </header>
 
     <nav class="tabs">
-      <button class="active" data-tab="tabCartola" onclick="cambiarTab(this)">Cartola</button>
+      <button class="active" data-tab="tabResumen" onclick="cambiarTab(this)">Resumen</button>
       <button data-tab="tabIngresos" onclick="cambiarTab(this)">Ingresos</button>
       <button data-tab="tabCuentas" onclick="cambiarTab(this)">Cuentas</button>
       <button data-tab="tabTarjeta" onclick="cambiarTab(this)">Tarjeta</button>
@@ -717,10 +757,10 @@
       <div id="globalError" class="alert-error"></div>
       <div id="globalOk" class="alert-ok"></div>
 
-      <!-- TAB 1: CARTOLA -->
-      <section id="tabCartola" class="section active">
+      <!-- TAB 1: RESUMEN EJECUTIVO (SOLO RESÚMENES Y DEUDORES) -->
+      <section id="tabResumen" class="section active">
 
-        <!-- ASISTENTE IA DEL MULTIVERSO (UNIVERSAL MULTI-DESTINO) -->
+        <!-- ASISTENTE IA DEL MULTIVERSO -->
         <div class="card multiverse-card">
           <h3>
             <span>Asistente IA del Multiverso — Todo en Una Pasada</span>
@@ -768,16 +808,15 @@
               <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
                 <button class="btn-primary" onclick="guardarLoteMultiverso()">Confirmar y Guardar Todo en PostgreSQL</button>
                 <button class="btn-danger" onclick="limpiarPreviewMultiverso()">Cancelar</button>
-                <span style="font-size:0.8rem;color:var(--text-muted);">Puedes corregir cualquier destino, persona o monto antes de guardar.</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- BLOQUE CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR -->
+        <!-- RESUMEN DE BALANCE Y GASTOS DE CÉSAR -->
         <div class="card">
           <h3>
-            <span>Mi Balance y Gastos Consolidados del Mes (Por Categoría)</span>
+            <span>Mi Balance y Gastos Consolidados del Mes</span>
             <div style="display:flex;gap:8px;align-items:center;">
               <button class="btn-sm btn-primary" onclick="copiarResumenConsolidadoCesar()">Copiar Mis Gastos</button>
               <span class="badge" id="badgePeriodoConsolidado"></span>
@@ -785,7 +824,7 @@
           </h3>
           <div class="stats-grid">
             <div class="stat-box">
-              <div class="stat-label">Ingresos Totales del Período</div>
+              <div class="stat-label">Mis Ingresos del Período</div>
               <div class="stat-value" style="color:var(--tc-blue);" id="statConsolidadoIngresos">$0</div>
               <div class="stat-sub" id="statConsolidadoIngresosSub">Pensión + Arriendos registrados</div>
             </div>
@@ -800,142 +839,28 @@
               <div class="stat-sub" id="statConsolidadoSaldoSub">Ingresos menos egresos del mes</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Hogar + Víveres vs. Tarjeta + Susy</div>
-              <div class="stat-value" style="font-size:1.05rem;color:var(--text-main);" id="statConsolidadoSplit">$0 / $0</div>
-              <div class="stat-sub" id="statConsolidadoSplitSub">Casa (tu parte) vs. Personal + Michi</div>
+              <div class="stat-label">Total por Cobrar a Deudores</div>
+              <div class="stat-value" style="color:var(--warning);" id="statConsolidadoPorCobrar">$0</div>
+              <div class="stat-sub" id="statConsolidadoPorCobrarSub">Cuotas cuentas impagas + préstamos</div>
             </div>
           </div>
           <div id="consolidadoCategoriasGrid" class="cat-grid"></div>
         </div>
 
+        <!-- RESUMEN DE TODOS LOS DEUDORES HACIA CÉSAR -->
         <div class="card">
           <h3>
-            <span>Resumen por Persona — Cuentas Pendientes y Préstamos Activos</span>
-            <span class="badge" id="badgePeriodo"></span>
+            <span>Deudores — Cuotas Impagas de Cuentas & Préstamos Activos hacia César</span>
+            <span class="badge-warn" id="badgePeriodo">0 deudores</span>
           </h3>
-          <p style="margin:0 0 12px;font-size:0.83rem;color:var(--text-muted);">
-            Muestra todas las cuentas pendientes (incluyendo arrastres sin pagar) y todos los préstamos con saldo activo, sin mezclar los ya saldados.
+          <p style="margin:0 0 12px;font-size:0.84rem;color:var(--text-muted);line-height:1.45;">
+            Aunque ya hayas pagado una cuenta a la empresa (ej. Mundo o Luz), aquí siguen apareciendo todos los integrantes o externos que aún no te transfieren su cuota, sumado a cualquier préstamo vigente.
           </p>
-          <div id="resumenPersonas"></div>
-        </div>
-
-        <!-- BLOQUE 1 DE CUENTAS: PENDIENTES ACTIVAS -->
-        <div class="card">
-          <h3>
-            <span>Cuentas Pendientes de Pago (Activas)</span>
-            <span class="badge-warn" id="badgeCuentasPendientesCount">0 pendientes</span>
-          </h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Concepto</th>
-                  <th>Asignado a</th>
-                  <th>Fecha / Venc.</th>
-                  <th>Monto</th>
-                  <th>Estado</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody id="tablaCartolaPendientesBody"></tbody>
-            </table>
-          </div>
-
-          <div id="editBoletaPanel" class="edit-panel">
-            <h3 style="margin-bottom:10px;">Editar Participación / Cuenta</h3>
-            <input type="hidden" id="editBoletaId" />
-            <div class="grid-form">
-              <div class="field">
-                <label>Concepto</label>
-                <input type="text" id="editBoletaConcepto" />
-              </div>
-              <div class="field">
-                <label>Monto Total ($ CLP)</label>
-                <input type="number" id="editBoletaMonto" />
-              </div>
-              <div class="field">
-                <label>Fecha</label>
-                <input type="date" id="editBoletaFecha" />
-              </div>
-              <div class="field">
-                <label>Reparto / Asignado a</label>
-                <select id="editBoletaResponsable" onchange="toggleMontoFijoEdicion()">
-                  <option value="Compartida">Compartida (÷ 4)</option>
-                  <option value="Seleccionados">Entre elegidos (2, 3 o más)</option>
-                  <option value="Fijo + Reparto">César fijo + resto ÷ elegidos (4 o menos)</option>
-                  <option value="César">César (individual)</option>
-                  <option value="Menita">Menita (individual)</option>
-                  <option value="Mario">Mario (individual)</option>
-                  <option value="Javier">Javier (individual)</option>
-                </select>
-              </div>
-              <div class="field" id="editMontoFijoWrap" style="display:none;">
-                <label>Monto Fijo César ($ CLP)</label>
-                <input type="number" id="editBoletaMontoFijoCesar" placeholder="30000" />
-              </div>
-              <div class="field" id="editParticipantesWrap" style="display:none;grid-column:1 / -1;">
-                <label id="editParticipantesLabel">Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)</label>
-                <div class="members-box">
-                  <label><input type="checkbox" class="edit-member-chk" value="César" checked /> César</label>
-                  <label><input type="checkbox" class="edit-member-chk" value="Javier" checked /> Javier</label>
-                  <label><input type="checkbox" class="edit-member-chk" value="Menita" checked /> Menita</label>
-                  <label><input type="checkbox" class="edit-member-chk" value="Mario" checked /> Mario</label>
-                </div>
-              </div>
-              <div class="field" style="grid-column:1 / -1;">
-                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-main);">
-                  <input type="checkbox" id="editExternoActivo" onchange="toggleExternoEdicion()" />
-                  Aporte fijo de integrante externo (ej. Tía Maigo en Cencosud)
-                </label>
-                <div id="editExternoCampos" class="grid-form" style="display:none;margin-top:8px;">
-                  <div class="field">
-                    <label>Nombre integrante externo</label>
-                    <input type="text" id="editExternoNombre" placeholder="Tía Maigo" />
-                  </div>
-                  <div class="field">
-                    <label>Monto fijo externo ($ CLP)</label>
-                    <input type="number" id="editExternoMonto" placeholder="90000" />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div style="margin-top:12px;display:flex;gap:10px;">
-              <button class="btn-primary btn-sm" onclick="guardarEdicionBoleta()">Guardar Cambios</button>
-              <button class="btn-sm" onclick="cerrarEdicionBoleta()">Cancelar</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- BLOQUE 2 DE CUENTAS: HISTÓRICO PAGADO -->
-        <div class="card">
-          <h3>
-            <span>Histórico de Cuentas Pagadas</span>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <span class="badge" id="badgeCuentasPagadasCount">0 pagadas</span>
-              <button class="btn-sm" onclick="toggleHistoricoCuentas()" id="btnToggleHistCuentas">Mostrar</button>
-            </div>
-          </h3>
-          <div id="wrapHistoricoCuentas" style="display:none;">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Concepto</th>
-                    <th>Asignado a</th>
-                    <th>Fecha / Venc.</th>
-                    <th>Monto</th>
-                    <th>Estado</th>
-                    <th>Acción</th>
-                  </tr>
-                </thead>
-                <tbody id="tablaCartolaPagadasBody"></tbody>
-              </table>
-            </div>
-          </div>
+          <div id="resumenDeudoresContainer"></div>
         </div>
       </section>
 
-      <!-- TAB 2: INGRESOS MENSUALES (CON RADAR DE CICLO + ESCÁNER IA LIQUIDACIÓN) -->
+      <!-- TAB 2: INGRESOS MENSUALES -->
       <section id="tabIngresos" class="section">
         <div class="card">
           <h3>
@@ -946,7 +871,6 @@
             Control visual según tus fechas reales de pago: <strong>jueves semanal</strong> (Opel Grandland), <strong>quincena</strong> (Pensión BICE Vida 22,37 UF) y <strong>fin de mes</strong> (Arriendo Cerro Navia).
           </p>
 
-          <!-- RADAR DE LOS 3 HITOS DEL MES -->
           <div class="cycle-grid" id="radarCicloIngresosGrid"></div>
 
           <div class="stats-grid">
@@ -967,7 +891,6 @@
             </div>
           </div>
 
-          <!-- ESCÁNER IA DE LIQUIDACIÓN BICE VIDA / COMPROBANTES DE ARRIENDO -->
           <div class="scanner-box">
             <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
               <strong>Analizador IA de Liquidación BICE Vida / Arriendos:</strong> Sube la captura de tu liquidación mensual o comprobante de transferencia. La IA desglosará automáticamente la <strong>UF del día, haberes brutos, descuento Fonasa, otros descuentos y el líquido exacto</strong>.
@@ -1001,7 +924,6 @@
             </div>
           </div>
 
-          <!-- CARGA RÁPIDA CON CONTADOR REAL DE JUEVES DEL MES -->
           <div class="scanner-box" style="margin-bottom:0;">
             <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
               <strong>Carga rápida del mes (calendario real):</strong> Este mes tiene <strong id="lblJuevesDelMes">4 jueves</strong>. Ajusta la UF o los descuentos si lo cargas sin foto:
@@ -1127,7 +1049,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: CUENTAS -->
+      <!-- TAB 3: CUENTAS (GESTIÓN COMPLETA: ESCÁNER + INGRESO + PENDIENTES + CUOTAS POR PERSONA + HISTÓRICO) -->
       <section id="tabCuentas" class="section">
         <div class="card">
           <h3>Escáner Inteligente Masivo con Gemini IA</h3>
@@ -1169,11 +1091,11 @@
           <div class="grid-form">
             <div class="field">
               <label>Concepto / Servicio</label>
-              <input type="text" id="cuentaConcepto" placeholder="Ej: Luz Frontel, Agua, Internet" />
+              <input type="text" id="cuentaConcepto" placeholder="Ej: Luz Frontel, Agua, Mundo Internet" />
             </div>
             <div class="field">
               <label>Monto ($ CLP)</label>
-              <input type="number" id="cuentaMonto" placeholder="25000" />
+              <input type="number" id="cuentaMonto" placeholder="44980" />
             </div>
             <div class="field">
               <label>Fecha / Vencimiento</label>
@@ -1223,6 +1145,122 @@
             <button class="btn-primary" onclick="agregarCuentaManual()">Guardar Cuenta</button>
           </div>
         </div>
+
+        <!-- TABLA 1: CUENTAS PENDIENTES A LA EMPRESA -->
+        <div class="card">
+          <h3>
+            <span>Cuentas Pendientes de Pago a la Empresa</span>
+            <span class="badge-warn" id="badgeCuentasPendientesCount">0 pendientes</span>
+          </h3>
+          <p style="margin:0 0 12px;font-size:0.83rem;color:var(--text-muted);">
+            Haz clic en cada píldora de persona (<span style="color:var(--warning);font-weight:600;">Naranja = Pendiente</span> / <span style="color:var(--accent);font-weight:600;">Verde = Ya te pagó</span>) para marcar quién te transfirió su parte, y usa <strong>Pagar Empresa</strong> cuando hayas pagado la boleta.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Concepto & Cuotas por Persona</th>
+                  <th>Reparto</th>
+                  <th>Fecha / Venc.</th>
+                  <th>Monto Total</th>
+                  <th>Empresa</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCuentasPendientesBody"></tbody>
+            </table>
+          </div>
+
+          <div id="editBoletaPanel" class="edit-panel">
+            <h3 style="margin-bottom:10px;">Editar Participación / Cuenta</h3>
+            <input type="hidden" id="editBoletaId" />
+            <div class="grid-form">
+              <div class="field">
+                <label>Concepto</label>
+                <input type="text" id="editBoletaConcepto" />
+              </div>
+              <div class="field">
+                <label>Monto Total ($ CLP)</label>
+                <input type="number" id="editBoletaMonto" />
+              </div>
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="editBoletaFecha" />
+              </div>
+              <div class="field">
+                <label>Reparto / Asignado a</label>
+                <select id="editBoletaResponsable" onchange="toggleMontoFijoEdicion()">
+                  <option value="Compartida">Compartida (÷ 4)</option>
+                  <option value="Seleccionados">Entre elegidos (2, 3 o más)</option>
+                  <option value="Fijo + Reparto">César fijo + resto ÷ elegidos (4 o menos)</option>
+                  <option value="César">César (individual)</option>
+                  <option value="Menita">Menita (individual)</option>
+                  <option value="Mario">Mario (individual)</option>
+                  <option value="Javier">Javier (individual)</option>
+                </select>
+              </div>
+              <div class="field" id="editMontoFijoWrap" style="display:none;">
+                <label>Monto Fijo César ($ CLP)</label>
+                <input type="number" id="editBoletaMontoFijoCesar" placeholder="30000" />
+              </div>
+              <div class="field" id="editParticipantesWrap" style="display:none;grid-column:1 / -1;">
+                <label id="editParticipantesLabel">Quiénes participan en esta cuenta (ej. Mundo entre 2 o 3)</label>
+                <div class="members-box">
+                  <label><input type="checkbox" class="edit-member-chk" value="César" checked /> César</label>
+                  <label><input type="checkbox" class="edit-member-chk" value="Javier" checked /> Javier</label>
+                  <label><input type="checkbox" class="edit-member-chk" value="Menita" checked /> Menita</label>
+                  <label><input type="checkbox" class="edit-member-chk" value="Mario" checked /> Mario</label>
+                </div>
+              </div>
+              <div class="field" style="grid-column:1 / -1;">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-main);">
+                  <input type="checkbox" id="editExternoActivo" onchange="toggleExternoEdicion()" />
+                  Aporte fijo de integrante externo (ej. Tía Maigo en Cencosud)
+                </label>
+                <div id="editExternoCampos" class="grid-form" style="display:none;margin-top:8px;">
+                  <div class="field">
+                    <label>Nombre integrante externo</label>
+                    <input type="text" id="editExternoNombre" placeholder="Tía Maigo" />
+                  </div>
+                  <div class="field">
+                    <label>Monto fijo externo ($ CLP)</label>
+                    <input type="number" id="editExternoMonto" placeholder="90000" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;">
+              <button class="btn-primary btn-sm" onclick="guardarEdicionBoleta()">Guardar Cambios</button>
+              <button class="btn-sm" onclick="cerrarEdicionBoleta()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLA 2: CUENTAS PAGADAS A LA EMPRESA (CON CONTROL DE DEUDORES PENDIENTES) -->
+        <div class="card">
+          <h3>
+            <span>Cuentas Pagadas a la Empresa (Histórico y Cuotas por Cobrar)</span>
+            <span class="badge" id="badgeCuentasPagadasCount">0 pagadas</span>
+          </h3>
+          <p style="margin:0 0 12px;font-size:0.83rem;color:var(--text-muted);">
+            Si pagaste una cuenta (ej. Mundo) y alguien aún no te transfiere, su píldora sigue en <span style="color:var(--warning);font-weight:600;">Naranja</span> y sumando en la pestaña <strong>Resumen</strong> hasta que le hagas clic para marcarla recibida.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Concepto & Estado por Persona</th>
+                  <th>Reparto</th>
+                  <th>Fecha / Venc.</th>
+                  <th>Monto Total</th>
+                  <th>Empresa</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCuentasPagadasBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 4: TARJETA DE CRÉDITO PERSONAL -->
@@ -1249,7 +1287,7 @@
             <div class="stat-box">
               <div class="stat-label">Compras Traspasadas a la Casa</div>
               <div class="stat-value" style="color:var(--warning);" id="statTcEnviadoCasa">$0</div>
-              <div class="stat-sub" id="statTcEnviadoCasaSub">0 compras enviadas a Cartola</div>
+              <div class="stat-sub" id="statTcEnviadoCasaSub">0 compras enviadas a Cuentas</div>
             </div>
           </div>
         </div>
@@ -1395,11 +1433,11 @@
           </div>
 
           <div id="enviarCasaPanel" class="edit-panel">
-            <h3 style="margin-bottom:10px;">Traspasar Compra de Tarjeta a Cartola de la Casa</h3>
+            <h3 style="margin-bottom:10px;">Traspasar Compra de Tarjeta a Cuentas de la Casa</h3>
             <input type="hidden" id="casaTcId" />
             <div class="grid-form">
               <div class="field">
-                <label>Concepto en Cartola</label>
+                <label>Concepto en Cuentas</label>
                 <input type="text" id="casaTcConcepto" />
               </div>
               <div class="field">
@@ -1431,7 +1469,7 @@
               </div>
             </div>
             <div style="margin-top:12px;display:flex;gap:10px;">
-              <button class="btn-primary btn-sm" onclick="confirmarEnvioACasa()">Confirmar Envío a Cartola</button>
+              <button class="btn-primary btn-sm" onclick="confirmarEnvioACasa()">Confirmar Envío a Cuentas</button>
               <button class="btn-sm" onclick="cerrarPanelCasa()">Cancelar</button>
             </div>
           </div>
@@ -1459,7 +1497,7 @@
             <div class="stat-box">
               <div class="stat-label">Desembolso Total del Período</div>
               <div class="stat-value" id="statAportesTotal">$0</div>
-              <div class="stat-sub" id="statAportesTotalSub">Control personal (no entra en Cartola)</div>
+              <div class="stat-sub" id="statAportesTotalSub">Control personal (no entra en Cuentas)</div>
             </div>
           </div>
         </div>
@@ -1556,7 +1594,7 @@
         </div>
       </section>
 
-      <!-- TAB 6: PRÉSTAMOS (ACTIVOS SIEMPRE VISIBLES + HISTÓRICO SALDADOS + REPARTO DINÁMICO) -->
+      <!-- TAB 6: PRÉSTAMOS -->
       <section id="tabPrestamos" class="section">
         <div class="card">
           <h3>
@@ -1653,7 +1691,6 @@
               <input type="text" id="prestamoNota" placeholder="Ej: Paga a fin de mes" />
             </div>
 
-            <!-- PANEL DINÁMICO ENTRE VARIOS -->
             <div class="field" id="prestamoRepartoVariosWrap" style="display:none;grid-column:1 / -1;">
               <div class="scanner-box" style="margin-bottom:0;">
                 <label style="color:var(--accent);font-weight:700;margin-bottom:8px;">
@@ -1668,7 +1705,6 @@
           </div>
         </div>
 
-        <!-- TABLA 1: PRÉSTAMOS ACTIVOS -->
         <div class="card">
           <h3>
             <span>Préstamos Activos (Con Saldo Pendiente)</span>
@@ -1720,7 +1756,6 @@
           </div>
         </div>
 
-        <!-- TABLA 2: HISTÓRICO DE PRÉSTAMOS SALDADOS -->
         <div class="card">
           <h3>
             <span>Histórico de Préstamos Saldados</span>
@@ -1754,7 +1789,7 @@
         <div class="card">
           <h3>Mantenedor de Personas (<code>mis_cuentas_personas</code>)</h3>
           <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0;">
-            Todas las personas se leen y guardan en PostgreSQL. Las marcadas como <strong>Solo Préstamos</strong> aparecen en Préstamos y en la Cartola cuando tienen deuda activa, sin participar en el reparto de cuentas del hogar.
+            Todas las personas se leen y guardan en PostgreSQL. Las marcadas como <strong>Solo Préstamos</strong> aparecen en Préstamos y en el Resumen cuando tienen deuda activa, sin participar en el reparto de cuentas del hogar.
           </p>
           <div class="grid-form" style="margin-bottom:14px;">
             <div class="field">
@@ -1813,10 +1848,10 @@
         <div class="card">
           <h3>
             <span>Acerca de Mis Cuentas & Préstamos</span>
-            <span class="badge">v3.0.0 · Ciclo & Reparto Dinámico</span>
+            <span class="badge">v3.1.0 · Resumen & Deudores</span>
           </h3>
           <p style="font-size:0.9rem;line-height:1.6;color:var(--text-main);margin-top:0;">
-            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar, seguimiento inteligente del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), lectura IA de liquidaciones BICE Vida, cartola de tarjeta de crédito con escáner OCR por lotes, aportes semanales y préstamos con reparto dinámico y abonos parciales.
+            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, seguimiento inteligente del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), lectura IA de liquidaciones BICE Vida, cartola de tarjeta de crédito con escáner OCR por lotes, aportes semanales y préstamos con reparto dinámico y abonos parciales.
           </p>
           <div class="stats-grid" style="margin-bottom:0;">
             <div class="stat-box">
@@ -1850,11 +1885,11 @@
             <div class="grid-form">
               <div class="field">
                 <label>Versión</label>
-                <input type="text" id="verNumeroInput" placeholder="Ej: v3.0.1" />
+                <input type="text" id="verNumeroInput" placeholder="Ej: v3.1.1" />
               </div>
               <div class="field">
                 <label>Título</label>
-                <input type="text" id="verTituloInput" placeholder="Ej: Exportación PDF de Cartola" />
+                <input type="text" id="verTituloInput" placeholder="Ej: Exportación PDF de Resumen" />
               </div>
               <div class="field">
                 <label>Tipo</label>
@@ -1923,6 +1958,7 @@
     let state = {
       personas: [],
       boletas: [],
+      detallePersonas: [],
       prestamos: [],
       prestamosAbonos: [],
       aportes: [],
@@ -2187,6 +2223,162 @@
       const raw = String(b?.estado_boleta || b?.estado || "pendiente").toLowerCase().trim();
       if (raw === "pagada" || raw === "pagada_por_cesar" || raw === "pagado") return "pagada";
       return raw;
+    }
+
+    /* ============================================================
+       SINCRONIZACIÓN DE CUOTAS INDIVIDUALES EN mis_cuentas_detalle_persona
+       ============================================================ */
+    async function asegurarPersonaIdPorNombre(nombreRaw) {
+      const nombreLimpio = String(nombreRaw || "").trim();
+      if (!nombreLimpio) return null;
+      const existente = state.personas.find(p => p.nombre.toLowerCase().trim() === nombreLimpio.toLowerCase());
+      if (existente) return existente.id;
+
+      const { data, error } = await db
+        .from("mis_cuentas_personas")
+        .insert([{
+          nombre: nombreLimpio,
+          es_propietario_cuenta: false,
+          activo: true,
+          solo_prestamos: false
+        }])
+        .select()
+        .single();
+
+      if (!error && data) {
+        state.personas.push(data);
+        return data.id;
+      }
+      return null;
+    }
+
+    async function sincronizarDetallePersonasDeBoleta(boletaObj, preservarPagosExistentes = true) {
+      if (!boletaObj || !boletaObj.id) return;
+
+      const existentes = state.detallePersonas.filter(d => Number(d.cuenta_id) === Number(boletaObj.id));
+      const mapaPagadosPrevios = new Map();
+      if (preservarPagosExistentes) {
+        existentes.forEach(d => {
+          const yaPagado = Boolean(d.pagado) || String(d.estado_transferencia || "").toLowerCase() === "pagado";
+          mapaPagadosPrevios.set(Number(d.persona_id), yaPagado);
+        });
+      }
+
+      const integrantesCasa = obtenerIntegrantesCasa();
+      const total = montoBoleta(boletaObj);
+      const concepto = conceptoBoleta(boletaObj);
+      const tipo = String(boletaObj.tipo_reparto || "").toLowerCase().trim();
+      const ext = extraerExternoBoleta(boletaObj);
+      const aporteExterno = ext.monto > 0 ? Math.min(total, ext.monto) : 0;
+      const montoRestante = Math.max(0, total - aporteExterno);
+
+      const cuotasCalculadas = [];
+
+      if (aporteExterno > 0) {
+        const extId = await asegurarPersonaIdPorNombre(ext.nombre);
+        if (extId) {
+          cuotasCalculadas.push({
+            persona_id: extId,
+            nombre: ext.nombre,
+            monto_asignado: Math.round(aporteExterno),
+            glosa_detalle: `${concepto} (Aporte fijo)`
+          });
+        }
+      }
+
+      if (tipo === "fijo_mas_reparto") {
+        const fijoCesar = Math.min(montoRestante, montoFijoCesarBoleta(boletaObj));
+        const resto = Math.max(0, montoRestante - fijoCesar);
+        const participantes = obtenerParticipantesBoleta(boletaObj);
+        const cuotaResto = participantes.length > 0 ? Math.round(resto / participantes.length) : 0;
+
+        const cesarId = await asegurarPersonaIdPorNombre("César");
+        const totalCesar = fijoCesar + (participantes.includes("César") ? cuotaResto : 0);
+        if (cesarId && totalCesar > 0) {
+          cuotasCalculadas.push({
+            persona_id: cesarId,
+            nombre: "César",
+            monto_asignado: Math.round(totalCesar),
+            glosa_detalle: concepto
+          });
+        }
+
+        for (const pNombre of participantes) {
+          if (pNombre === "César") continue;
+          const pId = await asegurarPersonaIdPorNombre(pNombre);
+          if (pId && cuotaResto > 0) {
+            cuotasCalculadas.push({
+              persona_id: pId,
+              nombre: pNombre,
+              monto_asignado: Math.round(cuotaResto),
+              glosa_detalle: concepto
+            });
+          }
+        }
+      } else if (tipo === "individual") {
+        const rawPagado = String(boletaObj.pagado_por || "").trim();
+        const pNombre = rawPagado.toLowerCase() === "cesar" ? "César" : (rawPagado || "César");
+        const pId = await asegurarPersonaIdPorNombre(pNombre);
+        if (pId && montoRestante > 0) {
+          cuotasCalculadas.push({
+            persona_id: pId,
+            nombre: pNombre,
+            monto_asignado: Math.round(montoRestante),
+            glosa_detalle: concepto
+          });
+        }
+      } else {
+        const participantes = obtenerParticipantesBoleta(boletaObj);
+        const cuota = participantes.length > 0 ? Math.round(montoRestante / participantes.length) : Math.round(montoRestante / integrantesCasa.length);
+        for (const pNombre of participantes) {
+          const pId = await asegurarPersonaIdPorNombre(pNombre);
+          if (pId && cuota > 0) {
+            cuotasCalculadas.push({
+              persona_id: pId,
+              nombre: pNombre,
+              monto_asignado: cuota,
+              glosa_detalle: concepto
+            });
+          }
+        }
+      }
+
+      await db.from("mis_cuentas_detalle_persona").delete().eq("cuenta_id", boletaObj.id);
+
+      if (cuotasCalculadas.length > 0) {
+        const filasInsert = cuotasCalculadas.map(c => {
+          const esCesar = c.nombre.toLowerCase() === "césar" || c.nombre.toLowerCase() === "cesar";
+          const pagado = esCesar ? true : (mapaPagadosPrevios.get(Number(c.persona_id)) || false);
+          return {
+            cuenta_id: boletaObj.id,
+            persona_id: c.persona_id,
+            glosa_detalle: c.glosa_detalle,
+            monto_asignado: c.monto_asignado,
+            estado_transferencia: pagado ? "pagado" : "pendiente",
+            pagado,
+            fecha_pago: pagado ? new Date().toISOString() : null
+          };
+        });
+        await db.from("mis_cuentas_detalle_persona").insert(filasInsert);
+      }
+    }
+
+    async function alternarPagoCuotaPersona(detalleId, nuevoPagado) {
+      const { error } = await db
+        .from("mis_cuentas_detalle_persona")
+        .update({
+          pagado: nuevoPagado,
+          estado_transferencia: nuevoPagado ? "pagado" : "pendiente",
+          fecha_pago: nuevoPagado ? new Date().toISOString() : null
+        })
+        .eq("id", detalleId);
+
+      if (error) {
+        mostrarError("Error actualizando cuota individual: " + error.message);
+        return;
+      }
+      mostrarOk(nuevoPagado ? "Transferencia marcada como recibida." : "Cuota devuelta a pendiente.");
+      await cargarDatosBD();
     }
 
     /* ============================================================
@@ -2686,8 +2878,18 @@ Reglas de clasificación por "destino":
         return;
       }
 
+      if (loteBoletas.length > 0) {
+        const { data: boletasCreadas, error: errB } = await db.from("mis_cuentas_boletas").insert(loteBoletas).select();
+        if (errB) {
+          mostrarError("Error guardando cuentas: " + errB.message);
+          return;
+        }
+        for (const bNueva of (boletasCreadas || [])) {
+          await sincronizarDetallePersonasDeBoleta(bNueva, false);
+        }
+      }
+
       const promesas = [];
-      if (loteBoletas.length > 0) promesas.push(db.from("mis_cuentas_boletas").insert(loteBoletas));
       if (loteTarjeta.length > 0) promesas.push(db.from("mis_cuentas_tarjeta").insert(loteTarjeta));
       if (loteIngresos.length > 0) promesas.push(db.from("mis_cuentas_ingresos").insert(loteIngresos));
       if (lotePrestamos.length > 0) promesas.push(db.from("mis_cuentas_prestamos").insert(lotePrestamos));
@@ -2758,9 +2960,10 @@ Reglas de clasificación por "destino":
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v300-sync")
+        .channel("mis-cuentas-v310-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_personas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => cargarDatosBD())
+        .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_detalle_persona" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos_abonos" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_aportes" }, () => cargarDatosBD())
@@ -2774,6 +2977,7 @@ Reglas de clasificación por "destino":
       const [
         resPersonas,
         resBoletas,
+        resDetallePersonas,
         resPrestamos,
         resAbonos,
         resAportes,
@@ -2783,6 +2987,7 @@ Reglas de clasificación por "destino":
       ] = await Promise.all([
         db.from("mis_cuentas_personas").select("*").order("solo_prestamos", { ascending: true }).order("id", { ascending: true }),
         db.from("mis_cuentas_boletas").select("*"),
+        db.from("mis_cuentas_detalle_persona").select("*").order("persona_id", { ascending: true }),
         db.from("mis_cuentas_prestamos").select("*"),
         db.from("mis_cuentas_prestamos_abonos").select("*").order("fecha_abono", { ascending: false }),
         db.from("mis_cuentas_aportes").select("*"),
@@ -2796,6 +3001,9 @@ Reglas de clasificación por "destino":
 
       if (resBoletas.error) mostrarError("Error cargando cuentas: " + resBoletas.error.message);
       else state.boletas = ordenarDesc(resBoletas.data || [], fechaBoleta);
+
+      if (resDetallePersonas.error) console.warn("Tabla detalle persona error:", resDetallePersonas.error.message);
+      else state.detallePersonas = resDetallePersonas.data || [];
 
       if (resPrestamos.error) mostrarError("Error cargando préstamos: " + resPrestamos.error.message);
       else state.prestamos = ordenarDesc(resPrestamos.data || [], fechaPrestamo);
@@ -2863,7 +3071,6 @@ Reglas de clasificación por "destino":
         }
       }
 
-      // Checkboxes dinámicos para reparto múltiple en Préstamos
       const multiBox = document.getElementById("prestamoMultiPersonasCheckboxes");
       if (multiBox) {
         const previamenteMarcados = new Set(
@@ -2911,7 +3118,6 @@ Reglas de clasificación por "destino":
       const verTodo = document.getElementById("verTodoHistorial").checked;
       const mes = document.getElementById("filtroMes").value;
       const textoPeriodo = verTodo ? "Todo el historial" : mes;
-      document.getElementById("badgePeriodo").textContent = textoPeriodo;
       const badgeConsolidado = document.getElementById("badgePeriodoConsolidado");
       if (badgeConsolidado) badgeConsolidado.textContent = textoPeriodo;
       const badgeIngresos = document.getElementById("badgePeriodoIngresos");
@@ -2925,8 +3131,9 @@ Reglas de clasificación por "destino":
     }
 
     function renderTodo() {
-      renderResumenYCartola();
+      renderResumenYDeudores();
       renderIngresos();
+      renderCuentas();
       renderTarjeta();
       renderAportes();
       renderPrestamos();
@@ -2978,14 +3185,6 @@ Reglas de clasificación por "destino":
       if (chk && !document.getElementById("editExternoNombre").value.trim()) {
         document.getElementById("editExternoNombre").value = "Tía Maigo";
       }
-    }
-
-    function toggleHistoricoCuentas() {
-      const wrap = document.getElementById("wrapHistoricoCuentas");
-      const btn = document.getElementById("btnToggleHistCuentas");
-      const oculto = wrap.style.display === "none";
-      wrap.style.display = oculto ? "block" : "none";
-      btn.textContent = oculto ? "Ocultar" : "Mostrar";
     }
 
     function abrirEdicionBoleta(id) {
@@ -3087,14 +3286,24 @@ Reglas de clasificación por "destino":
         alias_referencia: extMonto > 0 ? `[EXT:${extNombre}|${extMonto}]` : null
       };
 
-      const { error } = await db.from("mis_cuentas_boletas").update(payload).eq("id", id);
+      const { data: boletaAct, error } = await db
+        .from("mis_cuentas_boletas")
+        .update(payload)
+        .eq("id", id)
+        .select()
+        .single();
+
       if (error) {
         mostrarError("Error actualizando cuenta: " + error.message);
         return;
       }
 
+      if (boletaAct) {
+        await sincronizarDetallePersonasDeBoleta(boletaAct, true);
+      }
+
       cerrarEdicionBoleta();
-      mostrarOk("Participación de la cuenta actualizada.");
+      mostrarOk("Participación de la cuenta y cuotas individuales actualizadas.");
       await cargarDatosBD();
     }
 
@@ -3103,9 +3312,10 @@ Reglas de clasificación por "destino":
     }
 
     /* ============================================================
-       CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR
+       TAB 1: RESUMEN EJECUTIVO & DEUDORES HACIA CÉSAR
        ============================================================ */
-    function renderConsolidadoCesar(boletasParaBalance) {
+    function renderResumenYDeudores() {
+      const boletasDelPeriodo = filtrarPorPeriodo(state.boletas, fechaBoleta);
       const tarjetaFiltrada = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
       const aportesFiltrados = filtrarPorPeriodo(state.aportes, fechaAporte);
       const ingresosFiltrados = filtrarPorPeriodo(state.ingresos, fechaIngreso);
@@ -3121,8 +3331,9 @@ Reglas de clasificación por "destino":
         if (etiqueta) mapaCategorias[cat].items.push(etiqueta);
       }
 
+      // 1. Parte propia de César en Cuentas del Período
       let totalHogarCesar = 0;
-      boletasParaBalance.forEach(b => {
+      boletasDelPeriodo.forEach(b => {
         const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
         const total = montoBoleta(b);
         const nombre = conceptoBoleta(b);
@@ -3156,6 +3367,7 @@ Reglas de clasificación por "destino":
         }
       });
 
+      // 2. Tarjeta de Crédito
       let totalTarjetaCesar = 0;
       tarjetaFiltrada.forEach(t => {
         const tipo = String(t?.tipo_movimiento || "cargo").toLowerCase();
@@ -3173,6 +3385,7 @@ Reglas de clasificación por "destino":
         }
       });
 
+      // 3. Mis Aportes
       let totalAportesCasa = 0;
       let totalMichi = 0;
       let totalPersonalAportes = 0;
@@ -3196,8 +3409,72 @@ Reglas de clasificación por "destino":
 
       const totalGeneralCesar = totalHogarCesar + totalTarjetaCesar + totalAportesCasa + totalMichi + totalPersonalAportes;
       const saldoDisponible = totalIngresosCesar - totalGeneralCesar;
-      const totalCasaYAportes = totalHogarCesar + totalAportesCasa;
-      const totalPropioYMichi = totalTarjetaCesar + totalMichi + totalPersonalAportes;
+
+      // 4. Cálculo Unificado de Deudores hacia César (Cuotas impagas en mis_cuentas_detalle_persona + Préstamos activos)
+      const mapaDeudores = new Map();
+
+      function asegurarDeudor(personaId, nombreFallback) {
+        const pid = Number(personaId);
+        if (!mapaDeudores.has(pid)) {
+          const perObj = state.personas.find(p => Number(p.id) === pid);
+          mapaDeudores.set(pid, {
+            persona_id: pid,
+            nombre: perObj ? perObj.nombre : (nombreFallback || `Persona #${pid}`),
+            solo_prestamos: perObj ? Boolean(perObj.solo_prestamos) : false,
+            totalCuentas: 0,
+            cantCuentas: 0,
+            totalPrestamos: 0,
+            cantPrestamos: 0,
+            detalles: []
+          });
+        }
+        return mapaDeudores.get(pid);
+      }
+
+      // Cuotas impagas por persona en mis_cuentas_detalle_persona (excluyendo a César)
+      const boletasMap = new Map(state.boletas.map(b => [Number(b.id), b]));
+      state.detallePersonas.forEach(d => {
+        const pagado = Boolean(d.pagado) || String(d.estado_transferencia || "").toLowerCase() === "pagado";
+        if (pagado) return;
+
+        const perObj = state.personas.find(p => Number(p.id) === Number(d.persona_id));
+        const nombreP = perObj ? perObj.nombre : "";
+        if (nombreP.toLowerCase() === "césar" || nombreP.toLowerCase() === "cesar") return;
+
+        const boletaPadre = boletasMap.get(Number(d.cuenta_id));
+        if (!boletaPadre) return;
+
+        const montoCuota = Math.max(0, Number(d.monto_asignado || 0));
+        if (montoCuota <= 0) return;
+
+        const deudor = asegurarDeudor(d.persona_id, nombreP);
+        const estEmpresa = estadoBoleta(boletaPadre) === "pagada" ? " [Pagada por César]" : "";
+        deudor.totalCuentas += montoCuota;
+        deudor.cantCuentas += 1;
+        deudor.detalles.push(`Cuenta ${conceptoBoleta(boletaPadre)}${estEmpresa} (${formatoCLP(montoCuota)})`);
+      });
+
+      // Préstamos activos con saldo > 0 (excluyendo a César)
+      state.prestamos.forEach(p => {
+        const estP = String(p.estado || "activo").toLowerCase();
+        if (estP === "saldado" || estP === "pagado") return;
+        const saldo = saldoPendientePrestamo(p);
+        if (saldo <= 0) return;
+
+        const nombreP = nombrePersonaPrestamo(p);
+        if (nombreP.toLowerCase() === "césar" || nombreP.toLowerCase() === "cesar") return;
+
+        const deudor = asegurarDeudor(p.persona_id, nombreP);
+        deudor.totalPrestamos += saldo;
+        deudor.cantPrestamos += 1;
+        deudor.detalles.push(`Préstamo ${detallePrestamo(p)} (${formatoCLP(saldo)})`);
+      });
+
+      const listaDeudores = Array.from(mapaDeudores.values())
+        .filter(d => (d.totalCuentas + d.totalPrestamos) > 0)
+        .sort((a, b) => (b.totalCuentas + b.totalPrestamos) - (a.totalCuentas + a.totalPrestamos));
+
+      const totalGlobalPorCobrar = listaDeudores.reduce((acc, d) => acc + d.totalCuentas + d.totalPrestamos, 0);
 
       document.getElementById("statConsolidadoIngresos").textContent = formatoCLP(totalIngresosCesar);
       document.getElementById("statConsolidadoIngresosSub").textContent = `${ingresosFiltrados.length} fuente(s) de ingreso`;
@@ -3212,8 +3489,8 @@ Reglas de clasificación por "destino":
         ? "Balance positivo del período"
         : "Egresos superan ingresos registrados";
 
-      document.getElementById("statConsolidadoSplit").textContent = `${formatoCLP(totalCasaYAportes)} / ${formatoCLP(totalPropioYMichi)}`;
-      document.getElementById("statConsolidadoSplitSub").textContent = `Casa + Víveres vs. TC + Susy`;
+      document.getElementById("statConsolidadoPorCobrar").textContent = formatoCLP(totalGlobalPorCobrar);
+      document.getElementById("statConsolidadoPorCobrarSub").textContent = `${listaDeudores.length} persona(s) con deuda hacia ti`;
 
       const ordenadas = Object.entries(mapaCategorias)
         .filter(([, data]) => data.total !== 0)
@@ -3230,26 +3507,65 @@ Reglas de clasificación por "destino":
 
       if (ordenadas.length === 0) {
         grid.innerHTML = `<div style="color:var(--text-muted);font-size:0.86rem;">Sin gastos registrados para César en este período.</div>`;
+      } else {
+        ordenadas.forEach(([catNombre, data]) => {
+          const pct = totalGeneralCesar > 0 ? Math.max(0, Math.round((data.total / totalGeneralCesar) * 100)) : 0;
+          const esMichi = catNombre.toLowerCase().includes("michi");
+          const colorMonto = esMichi ? "var(--michi)" : "var(--accent)";
+          const card = document.createElement("div");
+          card.className = "cat-card";
+          card.innerHTML = `
+            <div class="cat-card-header">
+              <span>${escapeHTML(catNombre)} <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem;">(${pct}%)</span></span>
+              <span style="color:${colorMonto};">${formatoCLP(data.total)}</span>
+            </div>
+            <div class="consolidado-bar-wrap">
+              <div class="consolidado-bar-fill" style="width:${Math.min(100, pct)}%;background:${colorMonto};"></div>
+            </div>
+            <div class="cat-card-items">${data.items.join("<br/>")}</div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      // Render Tarjetas de Deudores en Resumen
+      document.getElementById("badgePeriodo").textContent = `${listaDeudores.length} deudor(es)`;
+      const contDeudores = document.getElementById("resumenDeudoresContainer");
+      contDeudores.innerHTML = "";
+
+      if (listaDeudores.length === 0) {
+        contDeudores.innerHTML = `<div style="color:var(--accent);font-size:0.9rem;font-weight:600;">¡Nadie te debe plata hoy! Todas las cuotas de cuentas y préstamos están al día.</div>`;
         return;
       }
 
-      ordenadas.forEach(([catNombre, data]) => {
-        const pct = totalGeneralCesar > 0 ? Math.max(0, Math.round((data.total / totalGeneralCesar) * 100)) : 0;
-        const esMichi = catNombre.toLowerCase().includes("michi");
-        const colorMonto = esMichi ? "var(--michi)" : "var(--accent)";
-        const card = document.createElement("div");
-        card.className = "cat-card";
-        card.innerHTML = `
-          <div class="cat-card-header">
-            <span>${escapeHTML(catNombre)} <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem;">(${pct}%)</span></span>
-            <span style="color:${colorMonto};">${formatoCLP(data.total)}</span>
+      listaDeudores.forEach(d => {
+        const totalDeuda = d.totalCuentas + d.totalPrestamos;
+        const textoIncluye = d.detalles.join(", ");
+        const badgeRol = d.solo_prestamos
+          ? `<span class="badge-tc">Externo</span>`
+          : `<span class="badge">Hogar</span>`;
+
+        const row = document.createElement("div");
+        row.className = "person-row debtor";
+        row.innerHTML = `
+          <div style="flex:1;min-width:240px;">
+            <div class="person-name">
+              <span>${escapeHTML(d.nombre)} — Debe transferir a César</span>
+              ${badgeRol}
+            </div>
+            <div class="amount-highlight" style="margin-top:6px;color:var(--warning);">${formatoCLP(totalDeuda)}</div>
+            <div class="person-detail">
+              Cuotas cuentas pendientes: ${formatoCLP(d.totalCuentas)} (${d.cantCuentas} ítem(s)) · Préstamos activos: ${formatoCLP(d.totalPrestamos)} (${d.cantPrestamos} activo(s))
+            </div>
+            <div class="person-breakdown">
+              <strong>Detalle deuda:</strong> ${escapeHTML(textoIncluye)}
+            </div>
           </div>
-          <div class="consolidado-bar-wrap">
-            <div class="consolidado-bar-fill" style="width:${Math.min(100, pct)}%;background:${colorMonto};"></div>
+          <div class="person-actions">
+            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${escapeHTML(d.nombre)}', ${Math.round(totalDeuda)}, '${encodeURIComponent(textoIncluye)}')">Copiar WhatsApp (${escapeHTML(d.nombre)})</button>
           </div>
-          <div class="cat-card-items">${data.items.join("<br/>")}</div>
         `;
-        grid.appendChild(card);
+        contDeudores.appendChild(row);
       });
     }
 
@@ -3258,220 +3574,71 @@ Reglas de clasificación por "destino":
       const ingresos = document.getElementById("statConsolidadoIngresos").textContent;
       const total = document.getElementById("statConsolidadoTotal").textContent;
       const saldo = document.getElementById("statConsolidadoSaldo").textContent;
+      const porCobrar = document.getElementById("statConsolidadoPorCobrar").textContent;
 
       const lineas = (state.ultimoConsolidadoCesar || []).map(
         item => `• ${item.categoria} (${item.porcentaje}%): ${formatoCLP(item.total)}`
       );
-      const texto = `Balance César (${periodo}):\n• Ingresos: ${ingresos}\n• Gastos Totales: ${total}\n• Saldo Disponible: ${saldo}\n\nDesglose Gastos:\n${lineas.join("\n")}`;
+      const texto = `Resumen César (${periodo}):\n• Ingresos: ${ingresos}\n• Gastos Totales: ${total}\n• Saldo Disponible: ${saldo}\n• Por Cobrar a Deudores: ${porCobrar}\n\nDesglose Gastos:\n${lineas.join("\n")}`;
       navigator.clipboard.writeText(texto);
-      mostrarOk("Balance y gastos consolidados copiados.");
+      mostrarOk("Resumen consolidado copiado.");
     }
 
     /* ============================================================
-       CARTOLA & RESUMEN POR PERSONA (PENDIENTES ACTIVAS VS HISTÓRICO)
+       TAB 3: CUENTAS (PENDIENTES EMPRESA + CUOTAS POR PERSONA + HISTÓRICO)
        ============================================================ */
-    function renderResumenYCartola() {
-      const integrantesCasa = obtenerIntegrantesCasa();
+    function renderChipsCuotasBoleta(boletaId) {
+      const detalles = state.detallePersonas.filter(d => Number(d.cuenta_id) === Number(boletaId));
+      if (detalles.length === 0) {
+        return `<div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Sin cuotas individuales generadas.</div>`;
+      }
+
+      const chips = detalles.map(d => {
+        const perObj = state.personas.find(p => Number(p.id) === Number(d.persona_id));
+        const nombre = perObj ? perObj.nombre : `#${d.persona_id}`;
+        const pagado = Boolean(d.pagado) || String(d.estado_transferencia || "").toLowerCase() === "pagado";
+        const esCesar = nombre.toLowerCase() === "césar" || nombre.toLowerCase() === "cesar";
+        const icono = pagado ? "✓" : "⏳";
+        const titulo = esCesar
+          ? "Parte de César"
+          : (pagado ? "Pagado a César (clic para revertir)" : "Pendiente de transferir a César (clic para marcar recibido)");
+
+        return `<span class="quota-chip ${pagado ? "paid" : "pending"}" title="${escapeHTML(titulo)}" onclick="alternarPagoCuotaPersona(${d.id}, ${!pagado})">${icono} ${escapeHTML(nombre)}: ${formatoCLP(d.monto_asignado)}</span>`;
+      }).join("");
+
+      return `<div class="quota-chips">${chips}</div>`;
+    }
+
+    function renderCuentas() {
       const boletasDelPeriodo = filtrarPorPeriodo(state.boletas, fechaBoleta);
 
-      renderConsolidadoCesar(boletasDelPeriodo);
+      // Todas las cuentas pendientes de pago a la empresa (incluyendo arrastres impagos)
+      const pendientesEmpresa = state.boletas.filter(b => estadoBoleta(b) !== "pagada");
+      // Cuentas pagadas a la empresa según el filtro de período
+      const pagadasEmpresa = boletasDelPeriodo.filter(b => estadoBoleta(b) === "pagada");
 
-      // Todas las cuentas pendientes (incluso de meses anteriores si siguen impagas)
-      const pendientesActivas = state.boletas.filter(b => estadoBoleta(b) !== "pagada");
-      // Histórico de pagadas según filtro de período
-      const pagadasHistorico = boletasDelPeriodo.filter(b => estadoBoleta(b) === "pagada");
-
-      // Todos los préstamos activos con saldo > 0 (sin importar el mes en que se dieron)
-      const todosPrestamosActivos = state.prestamos.filter(p => {
-        const estP = String(p.estado || "activo").toLowerCase();
-        return estP !== "saldado" && estP !== "pagado" && saldoPendientePrestamo(p) > 0;
-      });
-
-      const montosCuentas = {};
-      const itemsCuentas = {};
-      const detalleCuentasPersona = {};
-      integrantesCasa.forEach(p => {
-        montosCuentas[p] = 0;
-        itemsCuentas[p] = 0;
-        detalleCuentasPersona[p] = [];
-      });
-
-      const externosResumen = {};
-
-      pendientesActivas.forEach(b => {
-        const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
-        const total = montoBoleta(b);
-        const nombre = conceptoBoleta(b);
-        const ext = extraerExternoBoleta(b);
-        const aporteExterno = ext.monto > 0 ? Math.min(total, ext.monto) : 0;
-
-        if (aporteExterno > 0) {
-          const extKey = ext.nombre || "Tía Maigo";
-          if (!externosResumen[extKey]) {
-            externosResumen[extKey] = { total: 0, items: 0, detalle: [] };
-          }
-          externosResumen[extKey].total += aporteExterno;
-          externosResumen[extKey].items += 1;
-          externosResumen[extKey].detalle.push(`${nombre} (${formatoCLP(aporteExterno)})`);
-        }
-
-        const montoRestante = Math.max(0, total - aporteExterno);
-
-        if (tipo === "fijo_mas_reparto") {
-          const fijoCesar = Math.min(montoRestante, montoFijoCesarBoleta(b));
-          const resto = Math.max(0, montoRestante - fijoCesar);
-          const participantes = obtenerParticipantesBoleta(b);
-          const cuotaResto = resto / participantes.length;
-
-          integrantesCasa.forEach(p => {
-            const entraEnResto = participantes.includes(p);
-            const aporte = (entraEnResto ? cuotaResto : 0) + (p === "César" ? fijoCesar : 0);
-            if (aporte <= 0) return;
-
-            montosCuentas[p] += aporte;
-            itemsCuentas[p] += 1;
-            if (p === "César") {
-              if (entraEnResto) {
-                detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)}) + parte resto (${formatoCLP(cuotaResto)}) = ${formatoCLP(aporte)}`);
-              } else {
-                detalleCuentasPersona[p].push(`${nombre}: fijo (${formatoCLP(fijoCesar)})`);
-              }
-            } else {
-              detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(aporte)})`);
-            }
-          });
-          return;
-        }
-
-        if (tipo === "partes_iguales" || tipo === "compartida" || tipo === "dividida" || tipo === "hogar" || tipo === "igual" || tipo === "") {
-          const participantes = obtenerParticipantesBoleta(b);
-          const cuota = montoRestante / participantes.length;
-          participantes.forEach(p => {
-            montosCuentas[p] += cuota;
-            itemsCuentas[p] += 1;
-            detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(cuota)})`);
-          });
-          return;
-        }
-
-        const rawPagado = String(b?.pagado_por || "").toLowerCase().trim();
-        const resp = rawPagado === "cesar" || rawPagado === "césar" ? "César" :
-          rawPagado === "menita" ? "Menita" :
-          rawPagado === "mario" ? "Mario" :
-          rawPagado === "javier" ? "Javier" : responsableBoleta(b);
-
-        if (Object.prototype.hasOwnProperty.call(montosCuentas, resp)) {
-          montosCuentas[resp] += montoRestante;
-          itemsCuentas[resp] += 1;
-          detalleCuentasPersona[resp].push(`${nombre} (${formatoCLP(montoRestante)})`);
-        } else {
-          const cuota = montoRestante / integrantesCasa.length;
-          integrantesCasa.forEach(p => {
-            montosCuentas[p] += cuota;
-            itemsCuentas[p] += 1;
-            detalleCuentasPersona[p].push(`${nombre} (${formatoCLP(cuota)})`);
-          });
-        }
-      });
-
-      const contResumen = document.getElementById("resumenPersonas");
-      contResumen.innerHTML = "";
-
-      integrantesCasa.forEach(persona => {
-        const totalCuentasPersona = montosCuentas[persona] || 0;
-        const cantItems = itemsCuentas[persona] || 0;
-        const prestamosActivos = todosPrestamosActivos.filter(p => nombrePersonaPrestamo(p) === persona);
-        const totalPrestamos = prestamosActivos.reduce((acc, p) => acc + saldoPendientePrestamo(p), 0);
-
-        const partesDetalle = [...detalleCuentasPersona[persona]];
-        prestamosActivos.forEach(p => {
-          partesDetalle.push(`Préstamo ${detallePrestamo(p)} (${formatoCLP(saldoPendientePrestamo(p))})`);
-        });
-        const textoIncluye = partesDetalle.length > 0 ? partesDetalle.join(", ") : "Sin cuentas pendientes ni préstamos activos";
-
-        const totalPersona = totalCuentasPersona + totalPrestamos;
-
-        const row = document.createElement("div");
-        row.className = "person-row";
-        row.innerHTML = `
-          <div style="flex:1;min-width:240px;">
-            <div class="person-name">
-              <span>${escapeHTML(persona)} (${persona === "César" ? "Tu parte a pagar" : "Debe transferir"})</span>
-              ${persona === "César" ? '<span class="badge">Administrador</span>' : ""}
-            </div>
-            <div class="amount-highlight" style="margin-top:6px;">${formatoCLP(totalPersona)}</div>
-            <div class="person-detail">
-              Cuentas hogar pendientes: ${formatoCLP(totalCuentasPersona)} (${cantItems} ítems) · Préstamos activos: ${formatoCLP(totalPrestamos)} (${prestamosActivos.length} activos)
-            </div>
-            <div class="person-breakdown">
-              Incluye: ${escapeHTML(textoIncluye)}
-            </div>
-          </div>
-          <div class="person-actions">
-            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${escapeHTML(persona)}', ${Math.round(totalPersona)}, '${encodeURIComponent(textoIncluye)}')">Copiar WhatsApp (${escapeHTML(persona)})</button>
-          </div>
-        `;
-        contResumen.appendChild(row);
-      });
-
-      const prestamosExternosActivos = todosPrestamosActivos.filter(p => !integrantesCasa.includes(nombrePersonaPrestamo(p)));
-
-      prestamosExternosActivos.forEach(p => {
-        const extKey = nombrePersonaPrestamo(p);
-        const saldo = saldoPendientePrestamo(p);
-        if (!externosResumen[extKey]) {
-          externosResumen[extKey] = { total: 0, items: 0, detalle: [] };
-        }
-        externosResumen[extKey].total += saldo;
-        externosResumen[extKey].items += 1;
-        externosResumen[extKey].detalle.push(`Préstamo ${detallePrestamo(p)} (${formatoCLP(saldo)})`);
-      });
-
-      Object.keys(externosResumen).forEach(extNombre => {
-        const extData = externosResumen[extNombre];
-        const textoExt = extData.detalle.join(", ");
-        const rowExt = document.createElement("div");
-        rowExt.className = "person-row";
-        rowExt.innerHTML = `
-          <div style="flex:1;min-width:240px;">
-            <div class="person-name">
-              <span>${escapeHTML(extNombre)} (Externo · Debe transferir)</span>
-              <span class="badge-tc">Externo</span>
-            </div>
-            <div class="amount-highlight" style="margin-top:6px;">${formatoCLP(extData.total)}</div>
-            <div class="person-detail">
-              Pendiente total: ${formatoCLP(extData.total)} (${extData.items} ítem(s))
-            </div>
-            <div class="person-breakdown">
-              Incluye: ${escapeHTML(textoExt)}
-            </div>
-          </div>
-          <div class="person-actions">
-            <button class="btn-sm btn-primary" onclick="copiarWhatsApp('${escapeHTML(extNombre)}', ${Math.round(extData.total)}, '${encodeURIComponent(textoExt)}')">Copiar WhatsApp (${escapeHTML(extNombre)})</button>
-          </div>
-        `;
-        contResumen.appendChild(rowExt);
-      });
-
-      // Render Tabla 1: Cuentas Pendientes Activas
-      document.getElementById("badgeCuentasPendientesCount").textContent = `${pendientesActivas.length} pendiente(s)`;
-      const tbodyPend = document.getElementById("tablaCartolaPendientesBody");
+      document.getElementById("badgeCuentasPendientesCount").textContent = `${pendientesEmpresa.length} pendiente(s)`;
+      const tbodyPend = document.getElementById("tablaCuentasPendientesBody");
       tbodyPend.innerHTML = "";
-      if (pendientesActivas.length === 0) {
-        tbodyPend.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">¡Al día! No hay cuentas pendientes de pago.</td></tr>`;
+
+      if (pendientesEmpresa.length === 0) {
+        tbodyPend.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">No hay cuentas pendientes de pago a empresas.</td></tr>`;
       } else {
-        pendientesActivas.forEach(b => {
+        pendientesEmpresa.forEach(b => {
           const fechaMostrar = fechaBoleta(b);
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td>${escapeHTML(conceptoBoleta(b))}</td>
-            <td>${escapeHTML(responsableBoleta(b))}</td>
-            <td>${fechaMostrar ? escapeHTML(String(fechaMostrar).slice(0, 10)) : "-"}</td>
-            <td>${formatoCLP(montoBoleta(b))}</td>
+            <td>
+              <div style="font-weight:600;">${escapeHTML(conceptoBoleta(b))}</div>
+              ${renderChipsCuotasBoleta(b.id)}
+            </td>
+            <td style="font-size:0.83rem;">${escapeHTML(responsableBoleta(b))}</td>
+            <td style="font-size:0.83rem;">${fechaMostrar ? escapeHTML(String(fechaMostrar).slice(0, 10)) : "-"}</td>
+            <td style="font-weight:700;">${formatoCLP(montoBoleta(b))}</td>
             <td><span class="status-pill status-pendiente">Pendiente</span></td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn-sm" onclick="abrirEdicionBoleta(${b.id})">Editar</button>
-              <button class="btn-sm btn-primary" onclick="alternarEstadoBoleta(${b.id}, 'pagada')">Pagar</button>
+              <button class="btn-sm btn-primary" onclick="alternarEstadoBoleta(${b.id}, 'pagada')">Pagar Empresa</button>
               <button class="btn-sm btn-danger" onclick="eliminarBoleta(${b.id})">X</button>
             </td>
           `;
@@ -3479,22 +3646,25 @@ Reglas de clasificación por "destino":
         });
       }
 
-      // Render Tabla 2: Histórico Pagadas
-      document.getElementById("badgeCuentasPagadasCount").textContent = `${pagadasHistorico.length} pagada(s)`;
-      const tbodyPag = document.getElementById("tablaCartolaPagadasBody");
+      document.getElementById("badgeCuentasPagadasCount").textContent = `${pagadasEmpresa.length} pagada(s)`;
+      const tbodyPag = document.getElementById("tablaCuentasPagadasBody");
       tbodyPag.innerHTML = "";
-      if (pagadasHistorico.length === 0) {
-        tbodyPag.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin cuentas pagadas en el filtro seleccionado.</td></tr>`;
+
+      if (pagadasEmpresa.length === 0) {
+        tbodyPag.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin cuentas pagadas a empresas en el filtro seleccionado.</td></tr>`;
       } else {
-        pagadasHistorico.forEach(b => {
+        pagadasEmpresa.forEach(b => {
           const fechaMostrar = fechaBoleta(b);
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td>${escapeHTML(conceptoBoleta(b))}</td>
-            <td>${escapeHTML(responsableBoleta(b))}</td>
-            <td>${fechaMostrar ? escapeHTML(String(fechaMostrar).slice(0, 10)) : "-"}</td>
-            <td>${formatoCLP(montoBoleta(b))}</td>
-            <td><span class="status-pill status-pagada">Pagada</span></td>
+            <td>
+              <div style="font-weight:600;">${escapeHTML(conceptoBoleta(b))}</div>
+              ${renderChipsCuotasBoleta(b.id)}
+            </td>
+            <td style="font-size:0.83rem;">${escapeHTML(responsableBoleta(b))}</td>
+            <td style="font-size:0.83rem;">${fechaMostrar ? escapeHTML(String(fechaMostrar).slice(0, 10)) : "-"}</td>
+            <td style="font-weight:700;">${formatoCLP(montoBoleta(b))}</td>
+            <td><span class="status-pill status-pagada">Pagada Empresa</span></td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn-sm" onclick="abrirEdicionBoleta(${b.id})">Editar</button>
               <button class="btn-sm" onclick="alternarEstadoBoleta(${b.id}, 'pendiente')">Reabrir</button>
@@ -3506,8 +3676,102 @@ Reglas de clasificación por "destino":
       }
     }
 
+    async function agregarCuentaManual() {
+      const integrantesCasa = obtenerIntegrantesCasa();
+      const concepto = document.getElementById("cuentaConcepto").value.trim();
+      const monto = Number(document.getElementById("cuentaMonto").value);
+      const fecha = document.getElementById("cuentaFecha").value;
+      const responsable = document.getElementById("cuentaResponsable").value;
+      const tipoRepartoBD = mapearTipoRepartoBD(responsable);
+      const montoFijoCesar = tipoRepartoBD === "fijo_mas_reparto"
+        ? Math.max(0, Number(document.getElementById("cuentaMontoFijoCesar").value || 0))
+        : 0;
+
+      if (!concepto || !monto || !fecha) {
+        mostrarError("Completa concepto, monto y fecha.");
+        return;
+      }
+
+      const extActivo = document.getElementById("manualExternoActivo").checked;
+      const extNombre = (document.getElementById("manualExternoNombre").value || "Tía Maigo").trim();
+      const extMonto = extActivo ? Math.max(0, Number(document.getElementById("manualExternoMonto").value || 0)) : 0;
+
+      let pagadoPorValor = "César";
+      if (responsable === "Seleccionados" || responsable === "Fijo + Reparto") {
+        const elegidos = Array.from(document.querySelectorAll(".manual-member-chk:checked")).map(el => el.value);
+        if (elegidos.length === 0) {
+          mostrarError("Selecciona al menos una persona para repartir la cuenta.");
+          return;
+        }
+        pagadoPorValor = elegidos.join(", ");
+      } else if (tipoRepartoBD === "individual") {
+        pagadoPorValor = responsable;
+      } else if (tipoRepartoBD === "partes_iguales") {
+        pagadoPorValor = integrantesCasa.join(", ");
+      }
+
+      const periodoMes = `${fecha.slice(0, 7)}-01`;
+      const { data: boletaCreada, error } = await db
+        .from("mis_cuentas_boletas")
+        .insert([{
+          concepto,
+          servicio: concepto,
+          monto_total: monto,
+          fecha,
+          periodo_mes: periodoMes,
+          tipo_reparto: tipoRepartoBD,
+          pagado_por: pagadoPorValor,
+          monto_fijo_cesar: montoFijoCesar,
+          alias_referencia: extMonto > 0 ? `[EXT:${extNombre}|${extMonto}]` : null,
+          estado: "pendiente",
+          estado_boleta: "pendiente"
+        }])
+        .select()
+        .single();
+
+      if (error) {
+        mostrarError("Error guardando cuenta: " + error.message);
+        return;
+      }
+
+      if (boletaCreada) {
+        await sincronizarDetallePersonasDeBoleta(boletaCreada, false);
+      }
+
+      document.getElementById("cuentaConcepto").value = "";
+      document.getElementById("cuentaMonto").value = "";
+      document.getElementById("cuentaMontoFijoCesar").value = "";
+      document.getElementById("manualExternoMonto").value = "";
+      mostrarOk("Cuenta y cuotas individuales guardadas correctamente.");
+      await cargarDatosBD();
+    }
+
+    async function alternarEstadoBoleta(id, nuevoEstado) {
+      const estadoBD = mapearEstadoBoletaBD(nuevoEstado);
+      const { error } = await db
+        .from("mis_cuentas_boletas")
+        .update({ estado: estadoBD, estado_boleta: estadoBD })
+        .eq("id", id);
+      if (error) {
+        mostrarError("Error actualizando estado: " + error.message);
+      } else {
+        mostrarOk(estadoBD === "pagada_por_cesar"
+          ? "Boleta marcada como pagada a la empresa. Las cuotas impagas siguen activas en Resumen."
+          : "Boleta reabierta.");
+        await cargarDatosBD();
+      }
+    }
+
+    async function eliminarBoleta(id) {
+      if (!confirm("¿Eliminar esta cuenta y su desglose por persona?")) return;
+      await db.from("mis_cuentas_detalle_persona").delete().eq("cuenta_id", id);
+      const { error } = await db.from("mis_cuentas_boletas").delete().eq("id", id);
+      if (error) mostrarError("Error eliminando cuenta: " + error.message);
+      else await cargarDatosBD();
+    }
+
     /* ============================================================
-       MÓDULO INGRESOS MENSUALES (RADAR CICLO + ESCÁNER IA LIQUIDACIÓN)
+       MÓDULO INGRESOS MENSUALES
        ============================================================ */
     function renderIngresos() {
       const mesSel = document.getElementById("filtroMes").value || new Date().toISOString().slice(0, 7);
@@ -3543,7 +3807,6 @@ Reglas de clasificación por "destino":
         }
       });
 
-      // Render Radar de los 3 hitos reales de ingresos del mes
       const radarGrid = document.getElementById("radarCicloIngresosGrid");
       if (radarGrid) {
         const esperadoAuto = juevesMes * 100000;
@@ -4010,7 +4273,7 @@ Reglas estrictas:
       document.getElementById("statTcAbonosSub").textContent = `${cantAbonos} abono(s) registrados (no suman al gasto)`;
 
       document.getElementById("statTcEnviadoCasa").textContent = formatoCLP(totalEnviadoCasa);
-      document.getElementById("statTcEnviadoCasaSub").textContent = `${cantEnviadoCasa} compra(s) enviadas a Cartola`;
+      document.getElementById("statTcEnviadoCasaSub").textContent = `${cantEnviadoCasa} compra(s) enviadas a Cuentas`;
 
       const catGrid = document.getElementById("tcCategoriasGrid");
       catGrid.innerHTML = "";
@@ -4238,28 +4501,36 @@ Reglas estrictas:
         pagadoPorValor = responsable;
       }
 
-      const { error: errIns } = await db.from("mis_cuentas_boletas").insert([{
-        concepto,
-        servicio: concepto,
-        monto_total: monto,
-        fecha,
-        periodo_mes: `${fecha.slice(0, 7)}-01`,
-        tipo_reparto: tipoRepartoBD,
-        pagado_por: pagadoPorValor,
-        monto_fijo_cesar: 0,
-        estado: "pendiente",
-        estado_boleta: "pendiente"
-      }]);
+      const { data: boletaCreada, error: errIns } = await db
+        .from("mis_cuentas_boletas")
+        .insert([{
+          concepto,
+          servicio: concepto,
+          monto_total: monto,
+          fecha,
+          periodo_mes: `${fecha.slice(0, 7)}-01`,
+          tipo_reparto: tipoRepartoBD,
+          pagado_por: pagadoPorValor,
+          monto_fijo_cesar: 0,
+          estado: "pendiente",
+          estado_boleta: "pendiente"
+        }])
+        .select()
+        .single();
 
       if (errIns) {
-        mostrarError("Error enviando compra a la Cartola: " + errIns.message);
+        mostrarError("Error enviando compra a Cuentas: " + errIns.message);
         return;
+      }
+
+      if (boletaCreada) {
+        await sincronizarDetallePersonasDeBoleta(boletaCreada, false);
       }
 
       await db.from("mis_cuentas_tarjeta").update({ enviado_a_casa: true }).eq("id", tcId);
 
       cerrarPanelCasa();
-      mostrarOk("Compra traspasada a la Cartola de la casa.");
+      mostrarOk("Compra traspasada a Cuentas y repartida por persona.");
       await cargarDatosBD();
     }
 
@@ -4609,90 +4880,10 @@ Reglas estrictas:
     }
 
     function copiarWhatsApp(persona, total, detalleEncoded) {
-      const periodo = document.getElementById("badgePeriodo").textContent;
       const detalle = decodeURIComponent(detalleEncoded || "");
-      const texto = `Hola ${persona}, resumen (${periodo}):\n• Incluye: ${detalle}\n*Total a transferir a César: ${formatoCLP(total)}*`;
+      const texto = `Hola ${persona}, te paso el detalle pendiente:\n• Incluye: ${detalle}\n*Total a transferir a César: ${formatoCLP(total)}*`;
       navigator.clipboard.writeText(texto);
       mostrarOk(`Resumen de ${persona} copiado al portapapeles.`);
-    }
-
-    async function agregarCuentaManual() {
-      const integrantesCasa = obtenerIntegrantesCasa();
-      const concepto = document.getElementById("cuentaConcepto").value.trim();
-      const monto = Number(document.getElementById("cuentaMonto").value);
-      const fecha = document.getElementById("cuentaFecha").value;
-      const responsable = document.getElementById("cuentaResponsable").value;
-      const tipoRepartoBD = mapearTipoRepartoBD(responsable);
-      const montoFijoCesar = tipoRepartoBD === "fijo_mas_reparto"
-        ? Math.max(0, Number(document.getElementById("cuentaMontoFijoCesar").value || 0))
-        : 0;
-
-      if (!concepto || !monto || !fecha) {
-        mostrarError("Completa concepto, monto y fecha.");
-        return;
-      }
-
-      const extActivo = document.getElementById("manualExternoActivo").checked;
-      const extNombre = (document.getElementById("manualExternoNombre").value || "Tía Maigo").trim();
-      const extMonto = extActivo ? Math.max(0, Number(document.getElementById("manualExternoMonto").value || 0)) : 0;
-
-      let pagadoPorValor = "César";
-      if (responsable === "Seleccionados" || responsable === "Fijo + Reparto") {
-        const elegidos = Array.from(document.querySelectorAll(".manual-member-chk:checked")).map(el => el.value);
-        if (elegidos.length === 0) {
-          mostrarError("Selecciona al menos una persona para repartir la cuenta.");
-          return;
-        }
-        pagadoPorValor = elegidos.join(", ");
-      } else if (tipoRepartoBD === "individual") {
-        pagadoPorValor = responsable;
-      } else if (tipoRepartoBD === "partes_iguales") {
-        pagadoPorValor = integrantesCasa.join(", ");
-      }
-
-      const periodoMes = `${fecha.slice(0, 7)}-01`;
-      const { error } = await db.from("mis_cuentas_boletas").insert([{
-        concepto,
-        servicio: concepto,
-        monto_total: monto,
-        fecha,
-        periodo_mes: periodoMes,
-        tipo_reparto: tipoRepartoBD,
-        pagado_por: pagadoPorValor,
-        monto_fijo_cesar: montoFijoCesar,
-        alias_referencia: extMonto > 0 ? `[EXT:${extNombre}|${extMonto}]` : null,
-        estado: "pendiente",
-        estado_boleta: "pendiente"
-      }]);
-
-      if (error) {
-        mostrarError("Error guardando cuenta: " + error.message);
-        return;
-      }
-
-      document.getElementById("cuentaConcepto").value = "";
-      document.getElementById("cuentaMonto").value = "";
-      document.getElementById("cuentaMontoFijoCesar").value = "";
-      document.getElementById("manualExternoMonto").value = "";
-      mostrarOk("Cuenta guardada correctamente.");
-      await cargarDatosBD();
-    }
-
-    async function alternarEstadoBoleta(id, nuevoEstado) {
-      const estadoBD = mapearEstadoBoletaBD(nuevoEstado);
-      const { error } = await db
-        .from("mis_cuentas_boletas")
-        .update({ estado: estadoBD, estado_boleta: estadoBD })
-        .eq("id", id);
-      if (error) mostrarError("Error actualizando estado: " + error.message);
-      else await cargarDatosBD();
-    }
-
-    async function eliminarBoleta(id) {
-      if (!confirm("¿Eliminar esta cuenta?")) return;
-      const { error } = await db.from("mis_cuentas_boletas").delete().eq("id", id);
-      if (error) mostrarError("Error eliminando cuenta: " + error.message);
-      else await cargarDatosBD();
     }
 
     /* ============================================================
@@ -4872,13 +5063,11 @@ Reglas estrictas:
     }
 
     function renderPrestamos() {
-      // Activos: TODOS los que tienen estado activo y saldo pendiente > 0 (sin filtrar por mes para no perder deudas vigentes)
       const activos = state.prestamos.filter(p => {
         const est = String(p.estado || "activo").toLowerCase();
         return est !== "saldado" && est !== "pagado" && saldoPendientePrestamo(p) > 0;
       });
 
-      // Saldados: filtrables por mes o todo el historial según selector superior
       const todosSaldados = state.prestamos.filter(p => {
         const est = String(p.estado || "activo").toLowerCase();
         return est === "saldado" || est === "pagado" || saldoPendientePrestamo(p) === 0;
@@ -4904,7 +5093,6 @@ Reglas estrictas:
       document.getElementById("statPrestamosTotal").textContent = formatoCLP(totalHistoricoSaldado);
       document.getElementById("statPrestamosTotalSub").textContent = `${saldadosFiltrados.length} préstamo(s) saldado(s) en historial`;
 
-      // Tabla 1: Activos
       const tbodyAct = document.getElementById("tablaPrestamosActivosBody");
       tbodyAct.innerHTML = "";
       if (activos.length === 0) {
@@ -4942,7 +5130,6 @@ Reglas estrictas:
         });
       }
 
-      // Tabla 2: Histórico Saldados
       const tbodySal = document.getElementById("tablaPrestamosSaldadosBody");
       tbodySal.innerHTML = "";
       if (saldadosFiltrados.length === 0) {
@@ -5385,14 +5572,18 @@ Reglas:
         return;
       }
 
-      const { error } = await db.from("mis_cuentas_boletas").insert(lote);
+      const { data: boletasCreadas, error } = await db.from("mis_cuentas_boletas").insert(lote).select();
       if (error) {
         mostrarError("Error guardando lote: " + error.message);
         return;
       }
 
+      for (const bNueva of (boletasCreadas || [])) {
+        await sincronizarDetallePersonasDeBoleta(bNueva, false);
+      }
+
       limpiarPreviewScan();
-      mostrarOk(`Se guardaron ${lote.length} cuenta(s) desde el escáner.`);
+      mostrarOk(`Se guardaron ${lote.length} cuenta(s) y sus cuotas individuales.`);
       await cargarDatosBD();
     }
 
