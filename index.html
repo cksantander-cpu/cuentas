@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v2.8.0</title>
+  <title>Mis Cuentas & Préstamos v2.9.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -236,6 +236,12 @@
       color: var(--tc-blue);
     }
 
+    .btn-michi {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: var(--michi);
+      color: var(--text-main);
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.15);
       border-color: var(--danger);
@@ -303,6 +309,11 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .multiverse-card {
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      background: linear-gradient(135deg, var(--bg-card) 0%, rgba(168, 85, 247, 0.07) 100%);
     }
 
     .alert-error {
@@ -618,7 +629,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v2.8.0 · SQL & Préstamos</span>
+        <span class="badge">v2.9.0 · Multiverso IA</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -654,6 +665,62 @@
 
       <!-- TAB 1: CARTOLA -->
       <section id="tabCartola" class="section active">
+
+        <!-- ASISTENTE IA DEL MULTIVERSO (UNIVERSAL MULTI-DESTINO) -->
+        <div class="card multiverse-card">
+          <h3>
+            <span>Asistente IA del Multiverso — Todo en Una Pasada</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge-michi">Gemini 2.5 Flash · Multi-Tabla</span>
+              <button class="btn-sm" onclick="toggleCuerpoMultiverso()" id="btnToggleMultiverso">Minimizar</button>
+            </div>
+          </h3>
+          <div id="cuerpoMultiverso">
+            <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
+              Sube <strong>una o varias capturas mezcladas</strong> (liquidación BICE Vida, comprobantes de transferencias hechas o recibidas, boletas de luz/agua/internet, cartola de tarjeta de crédito o boletas del súper/Susy) <strong>y/o pega un texto</strong>. La IA detecta automáticamente a qué tabla va cada movimiento y cruza los nombres con tus contactos reales de PostgreSQL.
+            </p>
+            <div class="grid-form" style="margin-bottom:10px;">
+              <div class="field">
+                <label>Capturas / Boletas / Comprobantes (múltiples)</label>
+                <input type="file" id="mvScanFiles" accept="image/*" multiple />
+              </div>
+              <div class="field">
+                <label>Texto opcional (WhatsApp, correo banco, nota)</label>
+                <input type="text" id="mvTextoLibre" placeholder="Ej: Le transferí 50 lucas a Diego Alegria hoy y pagué la luz" />
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn-primary" id="btnAnalizarMultiverso" onclick="analizarMultiversoIA()">Analizar Todo con IA</button>
+              </div>
+            </div>
+            <div id="mvStatus" style="font-size:0.84rem;color:var(--text-muted);"></div>
+
+            <div id="mvPreviewBox" style="display:none;margin-top:14px;">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Usar</th>
+                      <th>Destino en BD</th>
+                      <th>Fecha</th>
+                      <th>Concepto / Comercio</th>
+                      <th>Asignación / Categoría / Persona</th>
+                      <th>Monto ($)</th>
+                      <th>Nota / Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mvPreviewBody"></tbody>
+                </table>
+              </div>
+              <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="btn-primary" onclick="guardarLoteMultiverso()">Confirmar y Guardar Todo en PostgreSQL</button>
+                <button class="btn-danger" onclick="limpiarPreviewMultiverso()">Cancelar</button>
+                <span style="font-size:0.8rem;color:var(--text-muted);">Puedes corregir cualquier destino, persona o monto antes de guardar.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE CONSOLIDADO DE BALANCE Y GASTOS DE CÉSAR -->
         <div class="card">
           <h3>
             <span>Mi Balance y Gastos Consolidados del Mes (Por Categoría)</span>
@@ -1354,7 +1421,7 @@
         </div>
       </section>
 
-      <!-- TAB 6: PRÉSTAMOS (100% SQL mis_cuentas_personas + abonos) -->
+      <!-- TAB 6: PRÉSTAMOS -->
       <section id="tabPrestamos" class="section">
         <div class="card">
           <h3>
@@ -1465,7 +1532,6 @@
             </table>
           </div>
 
-          <!-- PANEL REGISTRAR ABONO PARCIAL -->
           <div id="abonoPrestamoPanel" class="edit-panel">
             <h3 style="margin-bottom:10px;">Registrar Abono al Préstamo — <span id="abonoPrestamoTitulo"></span></h3>
             <input type="hidden" id="abonoPrestamoId" />
@@ -1560,10 +1626,10 @@
         <div class="card">
           <h3>
             <span>Acerca de Mis Cuentas & Préstamos</span>
-            <span class="badge">v2.8.0 · PostgreSQL + Supabase</span>
+            <span class="badge">v2.9.0 · Multiverso IA</span>
           </h3>
           <p style="font-size:0.9rem;line-height:1.6;color:var(--text-main);margin-top:0;">
-            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar, ingresos mensuales en UF y arriendos, cartola de tarjeta de crédito con escáner OCR por lotes mediante Gemini IA, aportes semanales y control de préstamos con abonos parciales.
+            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar, ingresos mensuales en UF y arriendos, cartola de tarjeta de crédito con escáner OCR por lotes mediante Gemini IA, aportes semanales, control de préstamos con abonos parciales y el Asistente IA del Multiverso.
           </p>
           <div class="stats-grid" style="margin-bottom:0;">
             <div class="stat-box">
@@ -1572,9 +1638,9 @@
               <div class="stat-sub">100% SQL relacional + Realtime Sync</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Motor OCR & Clasificación</div>
+              <div class="stat-label">Asistente IA del Multiverso</div>
               <div class="stat-value" style="font-size:1rem;color:var(--tc-blue);">Gemini 2.5 Flash</div>
-              <div class="stat-sub">Lectura masiva de boletas y cartolas</div>
+              <div class="stat-sub">Clasificación multi-tabla simultánea</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Seguridad</div>
@@ -1597,7 +1663,7 @@
             <div class="grid-form">
               <div class="field">
                 <label>Versión</label>
-                <input type="text" id="verNumeroInput" placeholder="Ej: v2.8.1" />
+                <input type="text" id="verNumeroInput" placeholder="Ej: v2.9.1" />
               </div>
               <div class="field">
                 <label>Título</label>
@@ -1650,6 +1716,22 @@
       "Ferretería y Otros"
     ];
 
+    const CATEGORIAS_INGRESOS = [
+      "Pensión",
+      "Arriendo Propiedad",
+      "Arriendo Vehículo",
+      "Ingreso Extra"
+    ];
+
+    const CATEGORIAS_APORTES = [
+      "Abarrotes / Supermercado",
+      "Feria / Verduras",
+      "Carnes / Pollo",
+      "Pan / Gas / Otros Casa",
+      "Gasto Michi (Susy)",
+      "Gasto Personal"
+    ];
+
     let state = {
       personas: [],
       boletas: [],
@@ -1666,6 +1748,7 @@
       },
       scanItems: [],
       tcScanItems: [],
+      mvScanItems: [],
       ultimoConsolidadoCesar: []
     };
 
@@ -1722,7 +1805,7 @@
       el.textContent = msg;
       el.style.display = "block";
       if (errorTimer) clearTimeout(errorTimer);
-      errorTimer = setTimeout(() => { el.style.display = "none"; }, 7000);
+      errorTimer = setTimeout(() => { el.style.display = "none"; }, 7500);
     }
 
     function mostrarOk(msg) {
@@ -1730,7 +1813,7 @@
       el.textContent = msg;
       el.style.display = "block";
       if (okTimer) clearTimeout(okTimer);
-      okTimer = setTimeout(() => { el.style.display = "none"; }, 4500);
+      okTimer = setTimeout(() => { el.style.display = "none"; }, 5500);
     }
 
     function normalizarMesLocal(val) {
@@ -1990,12 +2073,480 @@
     }
 
     /* ============================================================
+       ASISTENTE IA DEL MULTIVERSO (UNIVERSAL MULTI-TABLA)
+       ============================================================ */
+    function toggleCuerpoMultiverso() {
+      const cuerpo = document.getElementById("cuerpoMultiverso");
+      const btn = document.getElementById("btnToggleMultiverso");
+      const oculto = cuerpo.style.display === "none";
+      cuerpo.style.display = oculto ? "block" : "none";
+      btn.textContent = oculto ? "Minimizar" : "Expandir";
+    }
+
+    function buscarPersonaIdPorNombre(nombreRaw) {
+      const target = String(nombreRaw || "").toLowerCase().trim();
+      if (!target) return null;
+      const activas = state.personas.filter(p => p.activo !== false);
+      const exacta = activas.find(p => p.nombre.toLowerCase().trim() === target);
+      if (exacta) return exacta.id;
+      const parcial = activas.find(p =>
+        p.nombre.toLowerCase().includes(target) || target.includes(p.nombre.toLowerCase())
+      );
+      return parcial ? parcial.id : null;
+    }
+
+    function normalizarCategoriaIngreso(catRaw) {
+      const low = String(catRaw || "").toLowerCase();
+      if (low.includes("pens") || low.includes("bice")) return "Pensión";
+      if (low.includes("propiedad") || low.includes("cerro") || low.includes("santiago") || low.includes("casa")) return "Arriendo Propiedad";
+      if (low.includes("veh") || low.includes("auto") || low.includes("opel") || low.includes("grandland")) return "Arriendo Vehículo";
+      return "Ingreso Extra";
+    }
+
+    function normalizarCategoriaAporte(catRaw) {
+      const low = String(catRaw || "").toLowerCase();
+      if (low.includes("michi") || low.includes("susy") || low.includes("gato")) return "Gasto Michi (Susy)";
+      if (low.includes("personal")) return "Gasto Personal";
+      if (low.includes("feria") || low.includes("verdur") || low.includes("fruta")) return "Feria / Verduras";
+      if (low.includes("carne") || low.includes("pollo") || low.includes("cerdo")) return "Carnes / Pollo";
+      if (low.includes("pan") || low.includes("gas")) return "Pan / Gas / Otros Casa";
+      return "Abarrotes / Supermercado";
+    }
+
+    async function analizarMultiversoIA() {
+      const fileInput = document.getElementById("mvScanFiles");
+      const files = Array.from(fileInput.files || []);
+      const textoLibre = document.getElementById("mvTextoLibre").value.trim();
+      const apiKey = (state.config.gemini_api_key || document.getElementById("geminiKeyInput").value || "").trim();
+
+      if (files.length === 0 && !textoLibre) {
+        mostrarError("Sube al menos una imagen o escribe un texto para analizar en el Multiverso.");
+        return;
+      }
+      if (!apiKey) {
+        mostrarError("No hay Gemini API Key configurada en la pestaña Config.");
+        return;
+      }
+
+      const btn = document.getElementById("btnAnalizarMultiverso");
+      const status = document.getElementById("mvStatus");
+      btn.disabled = true;
+      status.textContent = `Analizando ${files.length} imagen(es)${textoLibre ? " + texto" : ""} con Gemini 2.5 Flash...`;
+
+      try {
+        const parts = [];
+        const hoyStr = document.getElementById("cuentaFecha").value || new Date().toISOString().slice(0, 10);
+        const listaPersonasCtx = state.personas
+          .filter(p => p.activo !== false)
+          .map(p => `${p.id}:${p.nombre}${p.solo_prestamos ? " (externo)" : " (hogar)"}`)
+          .join(", ");
+
+        const prestamosActivosCtx = state.prestamos
+          .filter(p => String(p.estado || "activo").toLowerCase() === "activo")
+          .map(p => `ID#${p.id} ${nombrePersonaPrestamo(p)} (${detallePrestamo(p)}, saldo ${formatoCLP(saldoPendientePrestamo(p))})`)
+          .join("; ");
+
+        const prompt = `Eres el Asistente IA del Multiverso de una aplicación financiera personal y familiar en Chile ("Mis Cuentas & Préstamos").
+Analiza TODAS las imágenes adjuntas y el texto proporcionado, y extrae TODOS los movimientos financieros en un único arreglo JSON puro (sin markdown, sin bloques \`\`\`json, sin explicaciones):
+
+[
+  {
+    "destino": "boleta | tarjeta | ingreso | prestamo | abono_prestamo | aporte",
+    "fecha": "YYYY-MM-DD",
+    "concepto": "Nombre claro del servicio, comercio o motivo",
+    "monto": 25000,
+    "subtipo": "Para boleta: Compartida/César/Menita/Mario/Javier | Para tarjeta: cargo/nota_credito/abono | Para ingreso/aporte: categoría | Para prestamo/abono_prestamo: nombre de la persona",
+    "categoria": "Categoría específica si aplica",
+    "persona_nombre": "Nombre de la persona si es préstamo, abono o cuenta individual",
+    "nota": "Detalle útil extraído (ej. UF, descuento Fonasa, banco, cuota)"
+  }
+]
+
+Contexto real de la base de datos del usuario (César):
+- Personas registradas: [${listaPersonasCtx}]
+- Préstamos activos actuales: [${prestamosActivosCtx || "ninguno"}]
+- Fecha por defecto si no se ve en el documento: "${hoyStr}"
+
+Reglas de clasificación por "destino":
+1. "ingreso": Liquidación de pensión BICE Vida (extrae el líquido a pagar y anota UF o descuento Fonasa en "nota"), o transferencias recibidas por arriendo de propiedad en Santiago o arriendo semanal de auto Opel Grandland.
+2. "boleta": Cuentas de servicios básicos o del hogar (luz Frontel, agua Aguas Araucanía, internet Mundo, gas, Servipag, o estado de cuenta Cencosud compartido).
+3. "tarjeta": Movimientos de tarjeta de crédito personal (compras, suscripciones Disney+/Prime/YouTube, bencina Copec/Shell, seguros, comisiones). Si dice "Monto Cancelado" o pago de tarjeta usa subtipo "abono"; si dice "Nota De Credito" usa subtipo "nota_credito"; para compras usa "cargo".
+4. "prestamo": Comprobante de transferencia enviada por César a otra persona (ej. Diego Alegria, Chanito, Hualo Osses, Diego, Javier, etc.) o registro de dinero prestado. Pon el nombre exacto del destinatario en "persona_nombre".
+5. "abono_prestamo": Transferencia recibida por César desde una persona que tiene un préstamo activo para pagar o abonar su deuda. Pon su nombre en "persona_nombre".
+6. "aporte": Boletas de supermercado, feria, carnes o comida/arena de la gata Susy pagadas por César.
+7. "monto": Siempre número entero positivo en pesos chilenos (CLP) sin puntos ni signos. Si un movimiento aparece repetido entre capturas traslapadas, inclúyelo UNA sola vez.`;
+
+        parts.push({ text: prompt });
+
+        if (textoLibre) {
+          parts.push({ text: `Texto adicional ingresado por el usuario:\n"${textoLibre}"` });
+        }
+
+        for (const f of files) {
+          const b64 = await archivoABase64(f);
+          parts.push({
+            inline_data: {
+              mime_type: f.type || "image/jpeg",
+              data: b64
+            }
+          });
+        }
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+
+        const json = await resp.json();
+        if (!resp.ok) {
+          throw new Error(json.error?.message || "Error llamando a Gemini API");
+        }
+
+        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        const cleanJson = rawText.replace(/```json|```/gi, "").trim();
+        const itemsRaw = JSON.parse(cleanJson);
+
+        if (!Array.isArray(itemsRaw) || itemsRaw.length === 0) {
+          status.textContent = "No se detectaron movimientos claros. Prueba con otra imagen o más detalle en texto.";
+          btn.disabled = false;
+          return;
+        }
+
+        const existentesTc = new Set(state.tarjeta.map(t => claveUnicaMovimientoTc(t.fecha, t.comercio, t.monto)));
+        const vistosLote = new Set();
+        const procesados = [];
+
+        itemsRaw.forEach(it => {
+          const destinosValidos = ["boleta", "tarjeta", "ingreso", "prestamo", "abono_prestamo", "aporte"];
+          const destino = destinosValidos.includes(String(it.destino || "").toLowerCase())
+            ? String(it.destino).toLowerCase()
+            : "boleta";
+
+          const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(it.fecha || "")) ? it.fecha : hoyStr;
+          const concepto = String(it.concepto || "").trim();
+          const monto = Math.abs(Math.round(Number(it.monto || 0)));
+          if (!concepto || monto <= 0) return;
+
+          const clave = `${destino}|${fecha}|${concepto.toLowerCase()}|${monto}`;
+          if (vistosLote.has(clave)) return;
+          vistosLote.add(clave);
+
+          const personaIdDetectada = buscarPersonaIdPorNombre(it.persona_nombre || it.subtipo || "");
+          const yaExisteTc = destino === "tarjeta" && existentesTc.has(claveUnicaMovimientoTc(fecha, concepto, monto));
+
+          procesados.push({
+            destino,
+            fecha,
+            concepto,
+            monto,
+            subtipo: String(it.subtipo || "").trim(),
+            categoria: String(it.categoria || "").trim(),
+            persona_id: personaIdDetectada || (state.personas[0]?.id || 1),
+            nota: String(it.nota || "").trim(),
+            yaExisteTc
+          });
+        });
+
+        state.mvScanItems = procesados;
+        renderPreviewMultiverso();
+        status.textContent = `Multiverso detectó ${procesados.length} movimiento(s). Revisa destino, persona y montos antes de confirmar.`;
+      } catch (err) {
+        console.error(err);
+        status.textContent = "";
+        mostrarError("Error en Asistente del Multiverso: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function construirCeldaDetalleMultiverso(item, idx) {
+      const dest = item.destino;
+      const activas = state.personas.filter(p => p.activo !== false);
+
+      if (dest === "boleta") {
+        const respSel = ["Compartida", "César", "Menita", "Mario", "Javier"].includes(item.subtipo)
+          ? item.subtipo
+          : "Compartida";
+        return `
+          <select id="mvDet_${idx}">
+            <option value="Compartida" ${respSel === "Compartida" ? "selected" : ""}>Compartida (÷ 4)</option>
+            <option value="César" ${respSel === "César" ? "selected" : ""}>Individual: César</option>
+            <option value="Menita" ${respSel === "Menita" ? "selected" : ""}>Individual: Menita</option>
+            <option value="Mario" ${respSel === "Mario" ? "selected" : ""}>Individual: Mario</option>
+            <option value="Javier" ${respSel === "Javier" ? "selected" : ""}>Individual: Javier</option>
+          </select>
+        `;
+      }
+
+      if (dest === "tarjeta") {
+        const catNorm = normalizarCategoriaTc(item.categoria || item.concepto);
+        const tipoMov = ["cargo", "nota_credito", "abono"].includes(item.subtipo) ? item.subtipo : "cargo";
+        const optsCat = CATEGORIAS_TARJETA.map(c =>
+          `<option value="${escapeHTML(c)}" ${catNorm === c ? "selected" : ""}>${escapeHTML(c)}</option>`
+        ).join("");
+        return `
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <select id="mvDet_${idx}">${optsCat}</select>
+            <select id="mvSub_${idx}" style="width:105px;">
+              <option value="cargo" ${tipoMov === "cargo" ? "selected" : ""}>Cargo</option>
+              <option value="nota_credito" ${tipoMov === "nota_credito" ? "selected" : ""}>N. Crédito</option>
+              <option value="abono" ${tipoMov === "abono" ? "selected" : ""}>Abono TC</option>
+            </select>
+          </div>
+        `;
+      }
+
+      if (dest === "ingreso") {
+        const catIng = normalizarCategoriaIngreso(item.categoria || item.concepto);
+        return `
+          <select id="mvDet_${idx}">
+            ${CATEGORIAS_INGRESOS.map(c =>
+              `<option value="${escapeHTML(c)}" ${catIng === c ? "selected" : ""}>${escapeHTML(c)}</option>`
+            ).join("")}
+          </select>
+        `;
+      }
+
+      if (dest === "aporte") {
+        const catAp = normalizarCategoriaAporte(item.categoria || item.concepto);
+        return `
+          <select id="mvDet_${idx}">
+            ${CATEGORIAS_APORTES.map(c =>
+              `<option value="${escapeHTML(c)}" ${catAp === c ? "selected" : ""}>${escapeHTML(c)}</option>`
+            ).join("")}
+          </select>
+        `;
+      }
+
+      // prestamo o abono_prestamo
+      const optsPersonas = activas.map(p =>
+        `<option value="${p.id}" ${Number(item.persona_id) === Number(p.id) ? "selected" : ""}>${escapeHTML(p.nombre)}${p.solo_prestamos ? " (Ext.)" : ""}</option>`
+      ).join("");
+      return `<select id="mvDet_${idx}">${optsPersonas}</select>`;
+    }
+
+    function cambiarDestinoFilaMultiverso(idx, nuevoDestino) {
+      if (!state.mvScanItems[idx]) return;
+      state.mvScanItems[idx].destino = nuevoDestino;
+      const cell = document.getElementById(`mvDetCell_${idx}`);
+      if (cell) {
+        cell.innerHTML = construirCeldaDetalleMultiverso(state.mvScanItems[idx], idx);
+      }
+    }
+
+    function renderPreviewMultiverso() {
+      const box = document.getElementById("mvPreviewBox");
+      const tbody = document.getElementById("mvPreviewBody");
+      tbody.innerHTML = "";
+      box.style.display = "block";
+
+      state.mvScanItems.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="checkbox" id="mvChk_${idx}" ${item.yaExisteTc ? "" : "checked"} /></td>
+          <td>
+            <select id="mvDest_${idx}" onchange="cambiarDestinoFilaMultiverso(${idx}, this.value)">
+              <option value="boleta" ${item.destino === "boleta" ? "selected" : ""}>Cuenta Hogar</option>
+              <option value="tarjeta" ${item.destino === "tarjeta" ? "selected" : ""}>Tarjeta Crédito</option>
+              <option value="ingreso" ${item.destino === "ingreso" ? "selected" : ""}>Ingreso</option>
+              <option value="prestamo" ${item.destino === "prestamo" ? "selected" : ""}>Préstamo (Dar)</option>
+              <option value="abono_prestamo" ${item.destino === "abono_prestamo" ? "selected" : ""}>Abono Préstamo</option>
+              <option value="aporte" ${item.destino === "aporte" ? "selected" : ""}>Mi Aporte / Susy</option>
+            </select>
+          </td>
+          <td><input type="date" id="mvFec_${idx}" value="${escapeHTML(item.fecha)}" /></td>
+          <td><input type="text" id="mvCon_${idx}" value="${escapeHTML(item.concepto)}" /></td>
+          <td id="mvDetCell_${idx}">${construirCeldaDetalleMultiverso(item, idx)}</td>
+          <td><input type="number" id="mvMon_${idx}" value="${item.monto}" style="width:105px;" /></td>
+          <td>
+            <input type="text" id="mvNot_${idx}" value="${escapeHTML(item.nota)}" placeholder="Nota" style="width:120px;" />
+            ${item.yaExisteTc ? '<span class="badge-warn">Ya en TC</span>' : ""}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function guardarLoteMultiverso() {
+      const integrantesCasa = obtenerIntegrantesCasa();
+      const loteBoletas = [];
+      const loteTarjeta = [];
+      const loteIngresos = [];
+      const lotePrestamos = [];
+      const abonosPorProcesar = [];
+      const loteAportes = [];
+
+      state.mvScanItems.forEach((_, idx) => {
+        const chk = document.getElementById(`mvChk_${idx}`);
+        if (!chk || !chk.checked) return;
+
+        const destino = document.getElementById(`mvDest_${idx}`).value;
+        const fecha = document.getElementById(`mvFec_${idx}`).value;
+        const concepto = document.getElementById(`mvCon_${idx}`).value.trim();
+        const monto = Math.abs(Math.round(Number(document.getElementById(`mvMon_${idx}`).value || 0)));
+        const nota = document.getElementById(`mvNot_${idx}`).value.trim();
+        const detalleVal = document.getElementById(`mvDet_${idx}`)?.value || "";
+
+        if (!concepto || monto <= 0 || !fecha) return;
+        const periodoMes = `${fecha.slice(0, 7)}-01`;
+
+        if (destino === "boleta") {
+          const tipoRepartoBD = mapearTipoRepartoBD(detalleVal);
+          loteBoletas.push({
+            concepto,
+            servicio: concepto,
+            monto_total: monto,
+            fecha,
+            periodo_mes: periodoMes,
+            tipo_reparto: tipoRepartoBD,
+            pagado_por: tipoRepartoBD === "individual" ? detalleVal : integrantesCasa.join(", "),
+            monto_fijo_cesar: 0,
+            notas: nota || null,
+            estado: "pendiente",
+            estado_boleta: "pendiente"
+          });
+        } else if (destino === "tarjeta") {
+          const tipoMov = document.getElementById(`mvSub_${idx}`)?.value || "cargo";
+          loteTarjeta.push({
+            comercio: concepto,
+            categoria: detalleVal || "Ferretería y Otros",
+            monto,
+            fecha,
+            periodo_mes: periodoMes,
+            tipo_movimiento: tipoMov,
+            enviado_a_casa: false,
+            nota: nota || null
+          });
+        } else if (destino === "ingreso") {
+          loteIngresos.push({
+            concepto,
+            categoria: detalleVal || "Ingreso Extra",
+            monto,
+            fecha,
+            periodo_mes: periodoMes,
+            es_recurrente: detalleVal !== "Ingreso Extra",
+            nota: nota || null
+          });
+        } else if (destino === "prestamo") {
+          const personaId = Number(detalleVal) || 1;
+          lotePrestamos.push({
+            persona_id: personaId,
+            concepto,
+            monto_original: monto,
+            tasa_interes: 0,
+            monto_interes: 0,
+            monto_total_cobrar: monto,
+            cantidad_cuotas: 1,
+            fecha_entrega: fecha,
+            nota_cobro: nota || null,
+            notas: nota || null,
+            periodo_mes: periodoMes,
+            estado: "activo"
+          });
+        } else if (destino === "abono_prestamo") {
+          const personaId = Number(detalleVal);
+          abonosPorProcesar.push({ personaId, monto, fecha, nota: nota || concepto });
+        } else if (destino === "aporte") {
+          loteAportes.push({
+            concepto,
+            categoria: detalleVal || "Abarrotes / Supermercado",
+            monto,
+            fecha,
+            periodo_mes: periodoMes,
+            nota: nota || null
+          });
+        }
+      });
+
+      const totalSeleccionados =
+        loteBoletas.length +
+        loteTarjeta.length +
+        loteIngresos.length +
+        lotePrestamos.length +
+        abonosPorProcesar.length +
+        loteAportes.length;
+
+      if (totalSeleccionados === 0) {
+        mostrarError("Selecciona al menos un movimiento válido para guardar.");
+        return;
+      }
+
+      const promesas = [];
+      if (loteBoletas.length > 0) promesas.push(db.from("mis_cuentas_boletas").insert(loteBoletas));
+      if (loteTarjeta.length > 0) promesas.push(db.from("mis_cuentas_tarjeta").insert(loteTarjeta));
+      if (loteIngresos.length > 0) promesas.push(db.from("mis_cuentas_ingresos").insert(loteIngresos));
+      if (lotePrestamos.length > 0) promesas.push(db.from("mis_cuentas_prestamos").insert(lotePrestamos));
+      if (loteAportes.length > 0) promesas.push(db.from("mis_cuentas_aportes").insert(loteAportes));
+
+      const resultados = await Promise.all(promesas);
+      const errEncontrado = resultados.find(r => r.error);
+      if (errEncontrado) {
+        mostrarError("Error guardando lote del Multiverso: " + errEncontrado.error.message);
+        return;
+      }
+
+      // Procesar abonos a préstamos activos de la persona elegida
+      for (const ab of abonosPorProcesar) {
+        const prestamoActivo = state.prestamos.find(
+          p => Number(p.persona_id) === Number(ab.personaId) &&
+               String(p.estado || "activo").toLowerCase() === "activo" &&
+               saldoPendientePrestamo(p) > 0
+        );
+        if (prestamoActivo) {
+          const saldoAntes = saldoPendientePrestamo(prestamoActivo);
+          await db.from("mis_cuentas_prestamos_abonos").insert([{
+            prestamo_id: prestamoActivo.id,
+            monto_abono: ab.monto,
+            fecha_abono: ab.fecha,
+            nota: ab.nota || null,
+            nota_abono: ab.nota || null
+          }]);
+          if (ab.monto >= saldoAntes) {
+            await db.from("mis_cuentas_prestamos").update({ estado: "saldado" }).eq("id", prestamoActivo.id);
+          }
+        } else {
+          // Si esa persona no tenía préstamo activo, registrarlo como ingreso extra para no perder el dinero
+          await db.from("mis_cuentas_ingresos").insert([{
+            concepto: `Transferencia recibida (${ab.nota})`,
+            categoria: "Ingreso Extra",
+            monto: ab.monto,
+            fecha: ab.fecha,
+            periodo_mes: `${ab.fecha.slice(0, 7)}-01`,
+            es_recurrente: false,
+            nota: "Sin préstamo activo asociado"
+          }]);
+        }
+      }
+
+      const resumenGuardado = [];
+      if (loteBoletas.length) resumenGuardado.push(`${loteBoletas.length} cuenta(s)`);
+      if (loteTarjeta.length) resumenGuardado.push(`${loteTarjeta.length} TC`);
+      if (loteIngresos.length) resumenGuardado.push(`${loteIngresos.length} ingreso(s)`);
+      if (lotePrestamos.length) resumenGuardado.push(`${lotePrestamos.length} préstamo(s)`);
+      if (abonosPorProcesar.length) resumenGuardado.push(`${abonosPorProcesar.length} abono(s)`);
+      if (loteAportes.length) resumenGuardado.push(`${loteAportes.length} aporte(s)`);
+
+      limpiarPreviewMultiverso();
+      mostrarOk(`Multiverso guardado: ${resumenGuardado.join(", ")}.`);
+      await cargarDatosBD();
+    }
+
+    function limpiarPreviewMultiverso() {
+      state.mvScanItems = [];
+      document.getElementById("mvPreviewBox").style.display = "none";
+      document.getElementById("mvStatus").textContent = "";
+      document.getElementById("mvScanFiles").value = "";
+      document.getElementById("mvTextoLibre").value = "";
+    }
+
+    /* ============================================================
        SINCRONIZACIÓN REALTIME & CARGA DE TABLAS POSTGRESQL
        ============================================================ */
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v280-sync")
+        .channel("mis-cuentas-v290-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_personas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_prestamos" }, () => cargarDatosBD())
@@ -2485,7 +3036,7 @@
     }
 
     /* ============================================================
-       CARTOLA & RESUMEN POR PERSONA (INCLUYE EXTERNOS CON PRÉSTAMOS)
+       CARTOLA & RESUMEN POR PERSONA
        ============================================================ */
     function renderResumenYCartola() {
       const integrantesCasa = obtenerIntegrantesCasa();
@@ -2626,7 +3177,6 @@
         contResumen.appendChild(row);
       });
 
-      // Combinar externos con aporte fijo en boletas + externos con préstamos activos en BD
       const prestamosExternosActivos = prestamosFiltrados.filter(p => {
         const nombre = nombrePersonaPrestamo(p);
         const estP = String(p.estado || "activo").toLowerCase();
@@ -3973,7 +4523,6 @@ Reglas estrictas:
         return;
       }
 
-      // Si el abono cubre todo el saldo pendiente, marcar automáticamente el préstamo como saldado
       if (montoAbono >= saldoActual) {
         await db.from("mis_cuentas_prestamos").update({ estado: "saldado" }).eq("id", prestamoId);
       }
