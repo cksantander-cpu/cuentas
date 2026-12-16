@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v3.1.0</title>
+  <title>Mis Cuentas & Préstamos v3.2.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -596,6 +596,14 @@
       font-weight: 600;
     }
 
+    tr.mv-row-ambiguous {
+      background: rgba(245, 158, 11, 0.13);
+    }
+
+    tr.mv-row-ambiguous td:first-child {
+      border-left: 3px solid var(--warning);
+    }
+
     .status-pill {
       padding: 3px 8px;
       border-radius: 999px;
@@ -723,7 +731,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v3.1.0 · Resumen & Deudores</span>
+        <span class="badge">v3.2.0 · Desglose Ítem & Deudores</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -757,21 +765,21 @@
       <div id="globalError" class="alert-error"></div>
       <div id="globalOk" class="alert-ok"></div>
 
-      <!-- TAB 1: RESUMEN EJECUTIVO (SOLO RESÚMENES Y DEUDORES) -->
+      <!-- TAB 1: RESUMEN EJECUTIVO -->
       <section id="tabResumen" class="section active">
 
         <!-- ASISTENTE IA DEL MULTIVERSO -->
         <div class="card multiverse-card">
           <h3>
-            <span>Asistente IA del Multiverso — Todo en Una Pasada</span>
+            <span>Asistente IA del Multiverso — Desglose por Ítem</span>
             <div style="display:flex;gap:8px;align-items:center;">
-              <span class="badge-michi">Gemini 3.5 Flash-Lite · Multi-Tabla</span>
+              <span class="badge-michi">Gemini 3.5 Flash-Lite · Ítem x Ítem</span>
               <button class="btn-sm" onclick="toggleCuerpoMultiverso()" id="btnToggleMultiverso">Minimizar</button>
             </div>
           </h3>
           <div id="cuerpoMultiverso">
             <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
-              Sube <strong>una o varias capturas mezcladas</strong> (liquidación BICE Vida, comprobantes de transferencias hechas o recibidas, boletas de luz/agua/internet, cartola de tarjeta de crédito o boletas del súper/Susy) <strong>y/o pega un texto</strong>. La IA detecta automáticamente a qué tabla va cada movimiento y cruza los nombres con tus contactos reales de PostgreSQL.
+              Sube <strong>una o varias capturas</strong> (boleta del súper, transferencias, cuentas de luz/agua, cartola TC o liquidación BICE Vida). En boletas de tienda, la IA <strong>separa cada producto con su descuento aplicado</strong> y resalta en <span style="color:var(--warning);font-weight:600;">naranja</span> los ítems ambiguos para que tú elijas quién lo asume o si pasa directo a <strong>Deudores</strong>.
             </p>
             <div class="grid-form" style="margin-bottom:10px;">
               <div class="field">
@@ -779,8 +787,8 @@
                 <input type="file" id="mvScanFiles" accept="image/*" multiple />
               </div>
               <div class="field">
-                <label>Texto opcional (WhatsApp, correo banco, nota)</label>
-                <input type="text" id="mvTextoLibre" placeholder="Ej: Le transferí 50 lucas a Diego Alegria hoy y pagué la luz" />
+                <label>Nota corta opcional (solo si quieres aclarar algo rápido)</label>
+                <input type="text" id="mvTextoLibre" placeholder="Ej: Pisco es de Javier, Ramazzotti mío (o déjalo vacío)" />
               </div>
               <div style="display:flex;gap:8px;align-items:center;">
                 <button class="btn-primary" id="btnAnalizarMultiverso" onclick="analizarMultiversoIA()">Analizar Todo con IA</button>
@@ -796,9 +804,10 @@
                       <th>Usar</th>
                       <th>Destino en BD</th>
                       <th>Fecha</th>
-                      <th>Concepto / Comercio</th>
+                      <th>Producto / Concepto</th>
                       <th>Asignación / Categoría / Persona</th>
                       <th>Monto ($)</th>
+                      <th>Ya Pagado</th>
                       <th>Nota / Estado</th>
                     </tr>
                   </thead>
@@ -854,7 +863,7 @@
             <span class="badge-warn" id="badgePeriodo">0 deudores</span>
           </h3>
           <p style="margin:0 0 12px;font-size:0.84rem;color:var(--text-muted);line-height:1.45;">
-            Aunque ya hayas pagado una cuenta a la empresa (ej. Mundo o Luz), aquí siguen apareciendo todos los integrantes o externos que aún no te transfieren su cuota, sumado a cualquier préstamo vigente.
+            Aunque ya hayas pagado una cuenta a la empresa o en caja, aquí siguen apareciendo todos los integrantes o externos que aún no te transfieren su cuota, sumado a cualquier préstamo vigente.
           </p>
           <div id="resumenDeudoresContainer"></div>
         </div>
@@ -1049,10 +1058,10 @@
         </div>
       </section>
 
-      <!-- TAB 3: CUENTAS (GESTIÓN COMPLETA: ESCÁNER + INGRESO + PENDIENTES + CUOTAS POR PERSONA + HISTÓRICO) -->
+      <!-- TAB 3: CUENTAS -->
       <section id="tabCuentas" class="section">
         <div class="card">
-          <h3>Escáner Inteligente Masivo con Gemini IA</h3>
+          <h3>Escáner Inteligente Masivo de Cuentas / Servicios</h3>
           <div class="scanner-box">
             <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
               Sube una boleta o una captura con múltiples cuentas (ej. Servipag / banco). Gemini detectará todas las filas para revisarlas antes de guardar.
@@ -1107,7 +1116,7 @@
                 <option value="Compartida">Compartida (÷ 4)</option>
                 <option value="Seleccionados">Entre elegidos (2, 3 o más)</option>
                 <option value="Fijo + Reparto">César fijo + resto ÷ elegidos (4 o menos)</option>
-                <option value="César">César</option>
+                <option value="César">César (100% César en Casa)</option>
                 <option value="Menita">Menita</option>
                 <option value="Mario">Mario</option>
                 <option value="Javier">Javier</option>
@@ -1193,7 +1202,7 @@
                   <option value="Compartida">Compartida (÷ 4)</option>
                   <option value="Seleccionados">Entre elegidos (2, 3 o más)</option>
                   <option value="Fijo + Reparto">César fijo + resto ÷ elegidos (4 o menos)</option>
-                  <option value="César">César (individual)</option>
+                  <option value="César">César (100% César en Casa)</option>
                   <option value="Menita">Menita (individual)</option>
                   <option value="Mario">Mario (individual)</option>
                   <option value="Javier">Javier (individual)</option>
@@ -1236,14 +1245,14 @@
           </div>
         </div>
 
-        <!-- TABLA 2: CUENTAS PAGADAS A LA EMPRESA (CON CONTROL DE DEUDORES PENDIENTES) -->
+        <!-- TABLA 2: CUENTAS PAGADAS A LA EMPRESA -->
         <div class="card">
           <h3>
-            <span>Cuentas Pagadas a la Empresa (Histórico y Cuotas por Cobrar)</span>
+            <span>Cuentas Pagadas a la Empresa / Caja (Histórico y Cuotas por Cobrar)</span>
             <span class="badge" id="badgeCuentasPagadasCount">0 pagadas</span>
           </h3>
           <p style="margin:0 0 12px;font-size:0.83rem;color:var(--text-muted);">
-            Si pagaste una cuenta (ej. Mundo) y alguien aún no te transfiere, su píldora sigue en <span style="color:var(--warning);font-weight:600;">Naranja</span> y sumando en la pestaña <strong>Resumen</strong> hasta que le hagas clic para marcarla recibida.
+            Si pagaste una cuenta o boleta y alguien aún no te transfiere, su píldora sigue en <span style="color:var(--warning);font-weight:600;">Naranja</span> y sumando en la pestaña <strong>Resumen</strong> hasta que le hagas clic para marcarla recibida.
           </p>
           <div class="table-wrap">
             <table>
@@ -1453,6 +1462,7 @@
                 <select id="casaTcResponsable" onchange="toggleCasaTcParticipantes()">
                   <option value="Compartida">Compartida (÷ 4)</option>
                   <option value="Seleccionados">Entre elegidos (2 o 3)</option>
+                  <option value="César">César (100% César en Casa)</option>
                   <option value="Menita">Menita (individual)</option>
                   <option value="Mario">Mario (individual)</option>
                   <option value="Javier">Javier (individual)</option>
@@ -1664,7 +1674,7 @@
             </div>
             <div class="field">
               <label>Detalle / Motivo</label>
-              <input type="text" id="prestamoDetalle" placeholder="Ej: Asado compartido, Transferencia, Compra grupal" />
+              <input type="text" id="prestamoDetalle" placeholder="Ej: Pisco 40G, Transferencia, Compra grupal" />
             </div>
             <div class="field">
               <label id="lblPrestamoMonto">Monto Capital ($ CLP)</label>
@@ -1848,10 +1858,10 @@
         <div class="card">
           <h3>
             <span>Acerca de Mis Cuentas & Préstamos</span>
-            <span class="badge">v3.1.0 · Resumen & Deudores</span>
+            <span class="badge">v3.2.0 · Desglose Ítem & Deudores</span>
           </h3>
           <p style="font-size:0.9rem;line-height:1.6;color:var(--text-main);margin-top:0;">
-            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, seguimiento inteligente del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), lectura IA de liquidaciones BICE Vida, cartola de tarjeta de crédito con escáner OCR por lotes, aportes semanales y préstamos con reparto dinámico y abonos parciales.
+            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, desglose inteligente por ítem en boletas con aplicación automática de promociones, control del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), cartola de tarjeta de crédito con escáner OCR por lotes y préstamos con reparto dinámico y abonos parciales.
           </p>
           <div class="stats-grid" style="margin-bottom:0;">
             <div class="stat-box">
@@ -1862,7 +1872,7 @@
             <div class="stat-box">
               <div class="stat-label">Motor IA & OCR</div>
               <div class="stat-value" style="font-size:1rem;color:var(--tc-blue);">Gemini 3.5 Flash-Lite</div>
-              <div class="stat-sub">Multiverso + Liquidación BICE Vida</div>
+              <div class="stat-sub">Multiverso Ítem x Ítem + Liquidaciones</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Seguridad</div>
@@ -1885,7 +1895,7 @@
             <div class="grid-form">
               <div class="field">
                 <label>Versión</label>
-                <input type="text" id="verNumeroInput" placeholder="Ej: v3.1.1" />
+                <input type="text" id="verNumeroInput" placeholder="Ej: v3.2.1" />
               </div>
               <div class="field">
                 <label>Título</label>
@@ -2190,7 +2200,7 @@
         baseLabel = "Compartida";
       } else {
         const pagadoPor = String(b?.pagado_por || "").toLowerCase().trim();
-        if (pagadoPor === "cesar" || pagadoPor === "césar") baseLabel = "César";
+        if (pagadoPor === "cesar" || pagadoPor === "césar") baseLabel = "César (100% Casa)";
         else if (pagadoPor === "menita") baseLabel = "Menita";
         else if (pagadoPor === "mario") baseLabel = "Mario";
         else if (pagadoPor === "javier") baseLabel = "Javier";
@@ -2220,6 +2230,7 @@
     }
 
     function estadoBoleta(b) {
+      if (b?.pagada_por_cesar === true) return "pagada";
       const raw = String(b?.estado_boleta || b?.estado || "pendiente").toLowerCase().trim();
       if (raw === "pagada" || raw === "pagada_por_cesar" || raw === "pagado") return "pagada";
       return raw;
@@ -2489,7 +2500,7 @@
     }
 
     /* ============================================================
-       ASISTENTE IA DEL MULTIVERSO (UNIVERSAL MULTI-TABLA)
+       ASISTENTE IA DEL MULTIVERSO (ÍTEM POR ÍTEM + CLASIFICACIÓN)
        ============================================================ */
     function toggleCuerpoMultiverso() {
       const cuerpo = document.getElementById("cuerpoMultiverso");
@@ -2547,7 +2558,7 @@
       const btn = document.getElementById("btnAnalizarMultiverso");
       const status = document.getElementById("mvStatus");
       btn.disabled = true;
-      status.textContent = `Analizando ${files.length} imagen(es)${textoLibre ? " + texto" : ""} con Gemini 3.5 Flash-Lite...`;
+      status.textContent = `Analizando ${files.length} imagen(es)${textoLibre ? " + texto" : ""} ítem por ítem...`;
 
       try {
         const parts = [];
@@ -2562,40 +2573,46 @@
           .map(p => `ID#${p.id} ${nombrePersonaPrestamo(p)} (${detallePrestamo(p)}, saldo ${formatoCLP(saldoPendientePrestamo(p))})`)
           .join("; ");
 
-        const prompt = `Eres el Asistente IA del Multiverso de una aplicación financiera personal y familiar en Chile ("Mis Cuentas & Préstamos").
-Analiza TODAS las imágenes adjuntas y el texto proporcionado, y extrae TODOS los movimientos financieros en un único arreglo JSON puro (sin markdown, sin bloques \`\`\`json, sin explicaciones):
+        const prompt = `Eres el Asistente IA del Multiverso de "Mis Cuentas & Préstamos" (Chile).
+Analiza TODAS las imágenes adjuntas y el texto opcional, y devuelve un arreglo JSON puro (sin markdown, sin \`\`\`json, sin explicaciones):
 
 [
   {
     "destino": "boleta | tarjeta | ingreso | prestamo | abono_prestamo | aporte",
     "fecha": "YYYY-MM-DD",
-    "concepto": "Nombre claro del servicio, comercio o motivo",
-    "monto": 25000,
-    "subtipo": "Para boleta: Compartida/César/Menita/Mario/Javier | Para tarjeta: cargo/nota_credito/abono | Para ingreso/aporte: categoría | Para prestamo/abono_prestamo: nombre de la persona",
+    "concepto": "Nombre claro del producto, servicio o motivo",
+    "monto": 9990,
+    "subtipo": "Para boleta: Compartida / César / Menita / Mario / Javier | Para tarjeta: cargo/nota_credito/abono | Para ingreso/aporte: categoría",
     "categoria": "Categoría específica si aplica",
-    "persona_nombre": "Nombre de la persona si es préstamo, abono o cuenta individual",
-    "nota": "Detalle útil extraído (ej. UF, descuento Fonasa, banco, cuota)"
+    "persona_nombre": "Nombre de la persona si es préstamo, abono o asignación individual",
+    "ya_pagado": true,
+    "ambiguo": false,
+    "nota": "Detalle útil (ej. 4 packs con desc. -$1.160 aplicado, UF, etc.)"
   }
 ]
 
-Contexto real de la base de datos del usuario (César):
+Contexto de César:
 - Personas registradas: [${listaPersonasCtx}]
-- Préstamos activos actuales: [${prestamosActivosCtx || "ninguno"}]
-- Fecha por defecto si no se ve en el documento: "${hoyStr}"
+- Préstamos activos: [${prestamosActivosCtx || "ninguno"}]
+- Fecha por defecto si no se ve: "${hoyStr}"
 
-Reglas de clasificación por "destino":
-1. "ingreso": Liquidación de pensión BICE Vida (extrae el líquido a pagar y anota valor UF, bruto y descuento Fonasa/otros en "nota"), o transferencias recibidas por arriendo de propiedad en Santiago o arriendo semanal de auto Opel Grandland.
-2. "boleta": Cuentas de servicios básicos o del hogar (luz Frontel, agua Aguas Araucanía, internet Mundo, gas, Servipag, o estado de cuenta Cencosud compartido).
-3. "tarjeta": Movimientos de tarjeta de crédito personal (compras, suscripciones Disney+/Prime/YouTube, bencina Copec/Shell, seguros, comisiones). Si dice "Monto Cancelado" o pago de tarjeta usa subtipo "abono"; si dice "Nota De Credito" usa subtipo "nota_credito"; para compras usa "cargo".
-4. "prestamo": Comprobante de transferencia enviada por César a otra persona (ej. Diego Alegria, Chanito, Hualo Osses, Diego, Javier, etc.) o registro de dinero prestado. Pon el nombre exacto del destinatario en "persona_nombre".
-5. "abono_prestamo": Transferencia recibida por César desde una persona que tiene un préstamo activo para pagar o abonar su deuda. Pon su nombre en "persona_nombre".
-6. "aporte": Boletas de supermercado, feria, carnes o comida/arena de la gata Susy pagadas por César.
-7. "monto": Siempre número entero positivo en pesos chilenos (CLP) sin puntos ni signos. Si un movimiento aparece repetido entre capturas traslapadas, inclúyelo UNA sola vez.`;
+REGLAS CRÍTICAS DE EXTRACCIÓN:
+1. **BOLETAS DE SUPERMERCADO / TIENDA (Lider, Jumbo, Santa Isabel, etc.):**
+   - **NUNCA resumas toda la boleta en un solo total.** Extrae **CADA LÍNEA DE PRODUCTO POR SEPARADO** con su monto neto final.
+   - **DESCUENTOS PROMOCIONALES:** Si debajo de un producto aparece una línea de descuento negativo (ej. "RF Lleve N x $ -1.160" o similar), **réstalo directamente al producto de arriba** para entregar su precio neto real. La suma de los ítems extraídos debe cuadrar con el TOTAL pagado de la boleta.
+   - **GASTO MICHI (Comida/arena de gato, ALIM HUM, sobres, etc.):** Si hay varias líneas de alimento de gato en la misma boleta, agrúpalas en **UN SOLO ítem** llamado `"Gasto Michi"` (con todos los descuentos ya restados), pon \`"destino": "boleta"\`, \`"subtipo": "César"\` (para que quede en Gastos Casa 100% César sin dividir), \`"ya_pagado": true\` y \`"ambiguo": false\`.
+   - **INSUMOS / PICOTEO / HOGAR COMPARTIDO** (bebidas, snacks, bolsas basura, juegos de mesa como UNO Flip, abarrotes generales): pon \`"destino": "boleta"\`, \`"subtipo": "Compartida"\`, \`"ya_pagado": true\` y \`"ambiguo": false\`.
+   - **ÍTEMS AMBIGUOS EN BOLETAS** (alcoholes como pisco/ramazzotti/cerveza, artículos personales, cosas caras o regalos): pon \`"ambiguo": true\` (salvo que la nota del usuario ya aclare explícitamente de quién es; por ejemplo si dice "Pisco es de Javier", pon \`"destino": "prestamo"\`, \`"persona_nombre": "Javier"\`, \`"ambiguo": false\`).
+2. **CUENTAS BÁSICAS (Luz Frontel, Agua, Mundo Internet, Servipag):** \`"destino": "boleta"\`, \`"subtipo": "Compartida"\`, \`"ya_pagado": false\`.
+3. **TARJETA DE CRÉDITO:** \`"destino": "tarjeta"\`, subtipo \`"cargo"\`, \`"nota_credito"\` o \`"abono"\`.
+4. **INGRESOS:** Liquidación BICE Vida (\`"destino": "ingreso"\`, líquido a pagar y UF/descuentos en \`"nota"\`) o transferencias recibidas de arriendo auto/casa.
+5. **PRÉSTAMOS / ABONOS:** Transferencias enviadas a terceros (\`"prestamo"\`) o recibidas para pagar deudas (\`"abono_prestamo"\`).
+6. **"monto":** Siempre entero positivo en CLP. Sin duplicados entre fotos.`;
 
         parts.push({ text: prompt });
 
         if (textoLibre) {
-          parts.push({ text: `Texto adicional ingresado por el usuario:\n"${textoLibre}"` });
+          parts.push({ text: `Aclaración rápida del usuario:\n"${textoLibre}"` });
         }
 
         for (const f of files) {
@@ -2615,7 +2632,7 @@ Reglas de clasificación por "destino":
         const itemsRaw = JSON.parse(cleanJson);
 
         if (!Array.isArray(itemsRaw) || itemsRaw.length === 0) {
-          status.textContent = "No se detectaron movimientos claros. Prueba con otra imagen o más detalle en texto.";
+          status.textContent = "No se detectaron movimientos claros. Prueba con otra imagen.";
           btn.disabled = false;
           return;
         }
@@ -2624,7 +2641,7 @@ Reglas de clasificación por "destino":
         const vistosLote = new Set();
         const procesados = [];
 
-        itemsRaw.forEach(it => {
+        itemsRaw.forEach((it, indexRaw) => {
           const destinosValidos = ["boleta", "tarjeta", "ingreso", "prestamo", "abono_prestamo", "aporte"];
           const destino = destinosValidos.includes(String(it.destino || "").toLowerCase())
             ? String(it.destino).toLowerCase()
@@ -2635,8 +2652,9 @@ Reglas de clasificación por "destino":
           const monto = Math.abs(Math.round(Number(it.monto || 0)));
           if (!concepto || monto <= 0) return;
 
+          // En boletas de súper permitimos ítems distintos con mismo precio usando indexRaw si el concepto difiere
           const clave = `${destino}|${fecha}|${concepto.toLowerCase()}|${monto}`;
-          if (vistosLote.has(clave)) return;
+          if (vistosLote.has(clave) && destino === "tarjeta") return;
           vistosLote.add(clave);
 
           const personaIdDetectada = buscarPersonaIdPorNombre(it.persona_nombre || it.subtipo || "");
@@ -2650,6 +2668,8 @@ Reglas de clasificación por "destino":
             subtipo: String(it.subtipo || "").trim(),
             categoria: String(it.categoria || "").trim(),
             persona_id: personaIdDetectada || (state.personas[0]?.id || 1),
+            ya_pagado: Boolean(it.ya_pagado),
+            ambiguo: Boolean(it.ambiguo),
             nota: String(it.nota || "").trim(),
             yaExisteTc
           });
@@ -2657,7 +2677,8 @@ Reglas de clasificación por "destino":
 
         state.mvScanItems = procesados;
         renderPreviewMultiverso();
-        status.textContent = `Multiverso (${modeloUsado}) detectó ${procesados.length} movimiento(s). Revisa destino, persona y montos antes de confirmar.`;
+        const cantAmbiguos = procesados.filter(p => p.ambiguo).length;
+        status.textContent = `Multiverso (${modeloUsado}) detectó ${procesados.length} ítem(s)${cantAmbiguos > 0 ? ` (${cantAmbiguos} resaltado(s) en naranja para revisar asignación)` : ""}.`;
       } catch (err) {
         console.error(err);
         status.textContent = "";
@@ -2672,13 +2693,15 @@ Reglas de clasificación por "destino":
       const activas = state.personas.filter(p => p.activo !== false);
 
       if (dest === "boleta") {
-        const respSel = ["Compartida", "César", "Menita", "Mario", "Javier"].includes(item.subtipo)
-          ? item.subtipo
-          : "Compartida";
+        const subLow = String(item.subtipo || "").toLowerCase();
+        const respSel = subLow.includes("césar") || subLow.includes("cesar") ? "César" :
+          subLow.includes("menita") ? "Menita" :
+          subLow.includes("mario") ? "Mario" :
+          subLow.includes("javier") ? "Javier" : "Compartida";
         return `
           <select id="mvDet_${idx}">
             <option value="Compartida" ${respSel === "Compartida" ? "selected" : ""}>Compartida (÷ 4)</option>
-            <option value="César" ${respSel === "César" ? "selected" : ""}>Individual: César</option>
+            <option value="César" ${respSel === "César" ? "selected" : ""}>100% César (Gasto Casa)</option>
             <option value="Menita" ${respSel === "Menita" ? "selected" : ""}>Individual: Menita</option>
             <option value="Mario" ${respSel === "Mario" ? "selected" : ""}>Individual: Mario</option>
             <option value="Javier" ${respSel === "Javier" ? "selected" : ""}>Individual: Javier</option>
@@ -2739,6 +2762,8 @@ Reglas de clasificación por "destino":
       if (cell) {
         cell.innerHTML = construirCeldaDetalleMultiverso(state.mvScanItems[idx], idx);
       }
+      const tr = document.getElementById(`mvRow_${idx}`);
+      if (tr) tr.classList.remove("mv-row-ambiguous");
     }
 
     function renderPreviewMultiverso() {
@@ -2749,24 +2774,31 @@ Reglas de clasificación por "destino":
 
       state.mvScanItems.forEach((item, idx) => {
         const tr = document.createElement("tr");
+        tr.id = `mvRow_${idx}`;
+        if (item.ambiguo) tr.className = "mv-row-ambiguous";
+
         tr.innerHTML = `
           <td><input type="checkbox" id="mvChk_${idx}" ${item.yaExisteTc ? "" : "checked"} /></td>
           <td>
             <select id="mvDest_${idx}" onchange="cambiarDestinoFilaMultiverso(${idx}, this.value)">
               <option value="boleta" ${item.destino === "boleta" ? "selected" : ""}>Cuenta Hogar</option>
+              <option value="prestamo" ${item.destino === "prestamo" ? "selected" : ""}>Deuda / Préstamo</option>
+              <option value="aporte" ${item.destino === "aporte" ? "selected" : ""}>Mi Aporte / Personal</option>
               <option value="tarjeta" ${item.destino === "tarjeta" ? "selected" : ""}>Tarjeta Crédito</option>
               <option value="ingreso" ${item.destino === "ingreso" ? "selected" : ""}>Ingreso</option>
-              <option value="prestamo" ${item.destino === "prestamo" ? "selected" : ""}>Préstamo (Dar)</option>
               <option value="abono_prestamo" ${item.destino === "abono_prestamo" ? "selected" : ""}>Abono Préstamo</option>
-              <option value="aporte" ${item.destino === "aporte" ? "selected" : ""}>Mi Aporte / Susy</option>
             </select>
           </td>
           <td><input type="date" id="mvFec_${idx}" value="${escapeHTML(item.fecha)}" /></td>
           <td><input type="text" id="mvCon_${idx}" value="${escapeHTML(item.concepto)}" /></td>
           <td id="mvDetCell_${idx}">${construirCeldaDetalleMultiverso(item, idx)}</td>
           <td><input type="number" id="mvMon_${idx}" value="${item.monto}" style="width:105px;" /></td>
+          <td style="text-align:center;">
+            <input type="checkbox" id="mvPag_${idx}" title="Marcar si ya pagaste esta boleta en caja" ${item.ya_pagado ? "checked" : ""} />
+          </td>
           <td>
-            <input type="text" id="mvNot_${idx}" value="${escapeHTML(item.nota)}" placeholder="Nota" style="width:120px;" />
+            <input type="text" id="mvNot_${idx}" value="${escapeHTML(item.nota)}" placeholder="Nota" style="width:125px;" />
+            ${item.ambiguo ? '<span class="badge-warn">Revisar</span>' : ""}
             ${item.yaExisteTc ? '<span class="badge-warn">Ya en TC</span>' : ""}
           </td>
         `;
@@ -2792,6 +2824,7 @@ Reglas de clasificación por "destino":
         const concepto = document.getElementById(`mvCon_${idx}`).value.trim();
         const monto = Math.abs(Math.round(Number(document.getElementById(`mvMon_${idx}`).value || 0)));
         const nota = document.getElementById(`mvNot_${idx}`).value.trim();
+        const yaPagado = Boolean(document.getElementById(`mvPag_${idx}`)?.checked);
         const detalleVal = document.getElementById(`mvDet_${idx}`)?.value || "";
 
         if (!concepto || monto <= 0 || !fecha) return;
@@ -2799,6 +2832,7 @@ Reglas de clasificación por "destino":
 
         if (destino === "boleta") {
           const tipoRepartoBD = mapearTipoRepartoBD(detalleVal);
+          const estadoBD = yaPagado ? "pagada_por_cesar" : "pendiente";
           loteBoletas.push({
             concepto,
             servicio: concepto,
@@ -2809,8 +2843,10 @@ Reglas de clasificación por "destino":
             pagado_por: tipoRepartoBD === "individual" ? detalleVal : integrantesCasa.join(", "),
             monto_fijo_cesar: 0,
             notas: nota || null,
-            estado: "pendiente",
-            estado_boleta: "pendiente"
+            pagada_por_cesar: yaPagado,
+            fecha_pago_cesar: yaPagado ? fecha : null,
+            estado: estadoBD,
+            estado_boleta: estadoBD
           });
         } else if (destino === "tarjeta") {
           const tipoMov = document.getElementById(`mvSub_${idx}`)?.value || "cargo";
@@ -2934,12 +2970,12 @@ Reglas de clasificación por "destino":
       }
 
       const resumenGuardado = [];
-      if (loteBoletas.length) resumenGuardado.push(`${loteBoletas.length} cuenta(s)`);
+      if (loteBoletas.length) resumenGuardado.push(`${loteBoletas.length} cuenta(s) hogar`);
+      if (lotePrestamos.length) resumenGuardado.push(`${lotePrestamos.length} deuda(s)/préstamo(s)`);
+      if (loteAportes.length) resumenGuardado.push(`${loteAportes.length} aporte(s)`);
       if (loteTarjeta.length) resumenGuardado.push(`${loteTarjeta.length} TC`);
       if (loteIngresos.length) resumenGuardado.push(`${loteIngresos.length} ingreso(s)`);
-      if (lotePrestamos.length) resumenGuardado.push(`${lotePrestamos.length} préstamo(s)`);
       if (abonosPorProcesar.length) resumenGuardado.push(`${abonosPorProcesar.length} abono(s)`);
-      if (loteAportes.length) resumenGuardado.push(`${loteAportes.length} aporte(s)`);
 
       limpiarPreviewMultiverso();
       mostrarOk(`Multiverso guardado: ${resumenGuardado.join(", ")}.`);
@@ -2960,7 +2996,7 @@ Reglas de clasificación por "destino":
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v310-sync")
+        .channel("mis-cuentas-v320-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_personas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_detalle_persona" }, () => cargarDatosBD())
@@ -3356,14 +3392,19 @@ Reglas de clasificación por "destino":
         } else {
           const rawPagado = String(b?.pagado_por || "").toLowerCase().trim();
           const resp = rawPagado === "cesar" || rawPagado === "césar" ? "César" : responsableBoleta(b);
-          if (resp === "César") {
+          if (resp.startsWith("César")) {
             cuotaCesar = montoRestante;
           }
         }
 
         if (cuotaCesar > 0) {
           totalHogarCesar += cuotaCesar;
-          sumarCat("Hogar y Cuentas Básicas", cuotaCesar, `• ${escapeHTML(nombre)}: ${formatoCLP(cuotaCesar)}`);
+          const esMichiCasa = nombre.toLowerCase().includes("michi") || nombre.toLowerCase().includes("susy");
+          sumarCat(
+            esMichiCasa ? "Gasto Michi (en Casa)" : "Hogar y Cuentas Básicas",
+            cuotaCesar,
+            `• ${escapeHTML(nombre)}: ${formatoCLP(cuotaCesar)}`
+          );
         }
       });
 
@@ -3410,7 +3451,7 @@ Reglas de clasificación por "destino":
       const totalGeneralCesar = totalHogarCesar + totalTarjetaCesar + totalAportesCasa + totalMichi + totalPersonalAportes;
       const saldoDisponible = totalIngresosCesar - totalGeneralCesar;
 
-      // 4. Cálculo Unificado de Deudores hacia César (Cuotas impagas en mis_cuentas_detalle_persona + Préstamos activos)
+      // 4. Cálculo Unificado de Deudores hacia César
       const mapaDeudores = new Map();
 
       function asegurarDeudor(personaId, nombreFallback) {
@@ -3431,7 +3472,6 @@ Reglas de clasificación por "destino":
         return mapaDeudores.get(pid);
       }
 
-      // Cuotas impagas por persona en mis_cuentas_detalle_persona (excluyendo a César)
       const boletasMap = new Map(state.boletas.map(b => [Number(b.id), b]));
       state.detallePersonas.forEach(d => {
         const pagado = Boolean(d.pagado) || String(d.estado_transferencia || "").toLowerCase() === "pagado";
@@ -3454,7 +3494,6 @@ Reglas de clasificación por "destino":
         deudor.detalles.push(`Cuenta ${conceptoBoleta(boletaPadre)}${estEmpresa} (${formatoCLP(montoCuota)})`);
       });
 
-      // Préstamos activos con saldo > 0 (excluyendo a César)
       state.prestamos.forEach(p => {
         const estP = String(p.estado || "activo").toLowerCase();
         if (estP === "saldado" || estP === "pagado") return;
@@ -3528,7 +3567,6 @@ Reglas de clasificación por "destino":
         });
       }
 
-      // Render Tarjetas de Deudores en Resumen
       document.getElementById("badgePeriodo").textContent = `${listaDeudores.length} deudor(es)`;
       const contDeudores = document.getElementById("resumenDeudoresContainer");
       contDeudores.innerHTML = "";
@@ -3585,7 +3623,7 @@ Reglas de clasificación por "destino":
     }
 
     /* ============================================================
-       TAB 3: CUENTAS (PENDIENTES EMPRESA + CUOTAS POR PERSONA + HISTÓRICO)
+       TAB 3: CUENTAS
        ============================================================ */
     function renderChipsCuotasBoleta(boletaId) {
       const detalles = state.detallePersonas.filter(d => Number(d.cuenta_id) === Number(boletaId));
@@ -3612,9 +3650,7 @@ Reglas de clasificación por "destino":
     function renderCuentas() {
       const boletasDelPeriodo = filtrarPorPeriodo(state.boletas, fechaBoleta);
 
-      // Todas las cuentas pendientes de pago a la empresa (incluyendo arrastres impagos)
       const pendientesEmpresa = state.boletas.filter(b => estadoBoleta(b) !== "pagada");
-      // Cuentas pagadas a la empresa según el filtro de período
       const pagadasEmpresa = boletasDelPeriodo.filter(b => estadoBoleta(b) === "pagada");
 
       document.getElementById("badgeCuentasPendientesCount").textContent = `${pendientesEmpresa.length} pendiente(s)`;
@@ -3651,7 +3687,7 @@ Reglas de clasificación por "destino":
       tbodyPag.innerHTML = "";
 
       if (pagadasEmpresa.length === 0) {
-        tbodyPag.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin cuentas pagadas a empresas en el filtro seleccionado.</td></tr>`;
+        tbodyPag.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Sin cuentas pagadas en el filtro seleccionado.</td></tr>`;
       } else {
         pagadasEmpresa.forEach(b => {
           const fechaMostrar = fechaBoleta(b);
@@ -3664,7 +3700,7 @@ Reglas de clasificación por "destino":
             <td style="font-size:0.83rem;">${escapeHTML(responsableBoleta(b))}</td>
             <td style="font-size:0.83rem;">${fechaMostrar ? escapeHTML(String(fechaMostrar).slice(0, 10)) : "-"}</td>
             <td style="font-weight:700;">${formatoCLP(montoBoleta(b))}</td>
-            <td><span class="status-pill status-pagada">Pagada Empresa</span></td>
+            <td><span class="status-pill status-pagada">Pagada</span></td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn-sm" onclick="abrirEdicionBoleta(${b.id})">Editar</button>
               <button class="btn-sm" onclick="alternarEstadoBoleta(${b.id}, 'pendiente')">Reabrir</button>
@@ -3723,6 +3759,7 @@ Reglas de clasificación por "destino":
           pagado_por: pagadoPorValor,
           monto_fijo_cesar: montoFijoCesar,
           alias_referencia: extMonto > 0 ? `[EXT:${extNombre}|${extMonto}]` : null,
+          pagada_por_cesar: false,
           estado: "pendiente",
           estado_boleta: "pendiente"
         }])
@@ -3748,15 +3785,21 @@ Reglas de clasificación por "destino":
 
     async function alternarEstadoBoleta(id, nuevoEstado) {
       const estadoBD = mapearEstadoBoletaBD(nuevoEstado);
+      const pagada = estadoBD === "pagada_por_cesar";
       const { error } = await db
         .from("mis_cuentas_boletas")
-        .update({ estado: estadoBD, estado_boleta: estadoBD })
+        .update({
+          estado: estadoBD,
+          estado_boleta: estadoBD,
+          pagada_por_cesar: pagada,
+          fecha_pago_cesar: pagada ? new Date().toISOString().slice(0, 10) : null
+        })
         .eq("id", id);
       if (error) {
         mostrarError("Error actualizando estado: " + error.message);
       } else {
-        mostrarOk(estadoBD === "pagada_por_cesar"
-          ? "Boleta marcada como pagada a la empresa. Las cuotas impagas siguen activas en Resumen."
+        mostrarOk(pagada
+          ? "Boleta marcada como pagada. Las cuotas impagas siguen activas en Resumen."
           : "Boleta reabierta.");
         await cargarDatosBD();
       }
@@ -3911,15 +3954,10 @@ Extrae TODOS los ingresos netos/líquidos detectados en un único arreglo JSON p
 ]
 
 Reglas estrictas:
-1. Si es una liquidación de pensión (BICE Vida u otra):
-   - "monto" DEBE ser el **Líquido a Pagar** final (entero positivo en CLP).
-   - "categoria" debe ser "Pensión".
-   - En "nota" resume claramente: valor de la UF si aparece, monto bruto (22,37 UF), descuento de salud/Fonasa y cualquier otro descuento legal.
-2. Si es un comprobante de transferencia recibida por arriendo de auto ($100.000 o múltiplo):
-   - "categoria": "Arriendo Vehículo", "concepto": "Arriendo Opel Grandland".
-3. Si es transferencia de arriendo de casa/propiedad en Santiago:
-   - "categoria": "Arriendo Propiedad", "concepto": "Arriendo Casa Cerro Navia".
-4. "fecha": formato YYYY-MM-DD (si no aparece, usa "${hoyStr}").`;
+1. Si es una liquidación de pensión (BICE Vida u otra): "monto" DEBE ser el Líquido a Pagar final (entero positivo en CLP), "categoria": "Pensión", y en "nota" resume valor UF, bruto y descuentos.
+2. Si es arriendo de auto ($100.000 o múltiplo): "categoria": "Arriendo Vehículo", "concepto": "Arriendo Opel Grandland".
+3. Si es arriendo de casa/propiedad en Santiago: "categoria": "Arriendo Propiedad", "concepto": "Arriendo Casa Cerro Navia".
+4. "fecha": YYYY-MM-DD (por defecto "${hoyStr}").`;
 
         parts.push({ text: prompt });
 
@@ -4512,8 +4550,10 @@ Reglas estrictas:
           tipo_reparto: tipoRepartoBD,
           pagado_por: pagadoPorValor,
           monto_fijo_cesar: 0,
-          estado: "pendiente",
-          estado_boleta: "pendiente"
+          pagada_por_cesar: true,
+          fecha_pago_cesar: fecha,
+          estado: "pagada_por_cesar",
+          estado_boleta: "pagada_por_cesar"
         }])
         .select()
         .single();
@@ -4569,19 +4609,9 @@ Extrae TODOS los movimientos visibles en un único arreglo JSON puro sin markdow
 Reglas estrictas:
 1. "monto": número entero positivo en pesos chilenos sin puntos ni signos.
 2. "fecha": formato YYYY-MM-DD (si no aparece el año en el encabezado, infiérelo del contexto o usa "${fechaDefecto.slice(0, 4)}").
-3. "tipo_movimiento":
-   - Usa "abono" si dice "Monto Cancelado", pago de tarjeta o abono al cupo.
-   - Usa "nota_credito" si dice "Nota De Credito" o devolución de compra.
-   - Usa "cargo" para todas las compras, suscripciones, comisiones e impuestos.
-4. "categoria" debe ser EXACTAMENTE una de estas 7 opciones según el rubro real del comercio:
-   - "Auto, Seguros y Transporte" (incluye cuotas automotrices como Toku *Autofin, seguros como Club Del Seguro, bencineras como Copec/Shell y transporte como Bipaytemuco)
-   - "Suscripciones y Apps" (Disney+, Prime Video, Paramount+, CapCut, Google Play, YouTube)
-   - "Supermercado y Minimarket" (Lider, Jumbo, Santa Isabel, minimarkets, botillerías como Botellas Temuco)
-   - "Farmacia y Salud" (Cruz Verde, Salcobrand, Ahumada, centros médicos)
-   - "Telefonía e Internet" (Entel, Mundo, WOM, Movistar)
-   - "Comisiones e Impuestos" (Comisión Tc Fuera De Plan, Servicio Compra Internacional, IVA Uso Internacional)
-   - "Ferretería y Otros" (Constru-mart, Sodimac y otros comercios)
-5. Si un mismo movimiento aparece repetido entre dos capturas traslapadas, inclúyelo UNA sola vez.`;
+3. "tipo_movimiento": "abono" (Monto Cancelado / pago tarjeta), "nota_credito" (Nota De Credito / devolución), "cargo" (compras/suscripciones/comisiones).
+4. "categoria": EXACTAMENTE una de: "Auto, Seguros y Transporte", "Suscripciones y Apps", "Supermercado y Minimarket", "Farmacia y Salud", "Telefonía e Internet", "Comisiones e Impuestos", "Ferretería y Otros".
+5. Sin duplicados entre capturas traslapadas.`;
 
         parts.push({ text: prompt });
 
@@ -4887,7 +4917,7 @@ Reglas estrictas:
     }
 
     /* ============================================================
-       MÓDULO PRÉSTAMOS (ACTIVOS SIEMPRE VISIBLES + REPARTO DINÁMICO)
+       MÓDULO PRÉSTAMOS
        ============================================================ */
     function fechaPrestamo(p) {
       return p?.fecha_entrega || p?.fecha_cobro || p?.periodo_mes || p?.creado_en || "";
@@ -5518,7 +5548,7 @@ Reglas:
             <select id="scanRes_${idx}">
               <option value="Compartida" ${item.responsable === "Compartida" ? "selected" : ""}>Compartida</option>
               <option value="Fijo + Reparto" ${item.responsable === "Fijo + Reparto" ? "selected" : ""}>Fijo + Reparto</option>
-              <option value="César" ${item.responsable === "César" ? "selected" : ""}>César</option>
+              <option value="César" ${item.responsable === "César" ? "selected" : ""}>César (100% Casa)</option>
               <option value="Menita" ${item.responsable === "Menita" ? "selected" : ""}>Menita</option>
               <option value="Mario" ${item.responsable === "Mario" ? "selected" : ""}>Mario</option>
               <option value="Javier" ${item.responsable === "Javier" ? "selected" : ""}>Javier</option>
@@ -5560,6 +5590,7 @@ Reglas:
               pagado_por: tipoRepartoBD === "individual" ? responsable : integrantesCasa.join(", "),
               monto_fijo_cesar: montoFijoCesar,
               alias_referencia: extMon > 0 ? `[EXT:${extNom}|${extMon}]` : null,
+              pagada_por_cesar: false,
               estado: "pendiente",
               estado_boleta: "pendiente"
             });
