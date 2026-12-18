@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v3.2.0</title>
+  <title>Mis Cuentas & Préstamos v3.3.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -731,7 +731,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v3.2.0 · Desglose Ítem & Deudores</span>
+        <span class="badge">v3.3.0 · Vehículo & Categorías</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -1489,7 +1489,7 @@
       <section id="tabAportes" class="section">
         <div class="card">
           <h3>
-            <span>Resumen de Mis Aportes a la Casa & Michi</span>
+            <span>Resumen de Mis Aportes a la Casa & Gastos Propios</span>
             <span class="badge" id="badgePeriodoAportes"></span>
           </h3>
           <div class="stats-grid">
@@ -1499,7 +1499,7 @@
               <div class="stat-sub" id="statAportesCasaSub">Promedio semanal (÷ 4): $0</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Gasto Michi (Susy) & Personal</div>
+              <div class="stat-label">Michis, Vehículo & Gastos Propios</div>
               <div class="stat-value" style="color:var(--michi);" id="statAportesMichi">$0</div>
               <div class="stat-sub" id="statAportesMichiSub">0 compras registradas</div>
             </div>
@@ -1512,11 +1512,11 @@
         </div>
 
         <div class="card">
-          <h3>Registrar Compra Semanal o Gasto Michi</h3>
+          <h3>Registrar Compra Semanal, Vehículo o Gasto Propio</h3>
           <div class="grid-form">
             <div class="field">
               <label>Comercio / Detalle</label>
-              <input type="text" id="aporteConcepto" placeholder="Ej: Lider semanal, Feria, Comida Susy" />
+              <input type="text" id="aporteConcepto" placeholder="Ej: Mantención Grandland, Lider semanal, Comida Susy" />
             </div>
             <div class="field">
               <label>Categoría</label>
@@ -1525,13 +1525,18 @@
                 <option value="Feria / Verduras">Casa: Feria / Verduras</option>
                 <option value="Carnes / Pollo">Casa: Carnes / Pollo</option>
                 <option value="Pan / Gas / Otros Casa">Casa: Pan / Gas / Otros</option>
-                <option value="Gasto Michi (Susy)">Gasto Michi (Susy)</option>
-                <option value="Gasto Personal">Gasto Personal</option>
+                <option value="Gasto Michi (Susy)">Gasto Michi (Susy / Lana)</option>
+                <option value="Vehículo / Opel Grandland">Vehículo / Opel Grandland</option>
+                <option value="Propiedad Santiago">Propiedad Santiago (Cerro Navia)</option>
+                <option value="Gasto Personal">Gasto Personal / Gustos</option>
+                <option value="Suscripciones y Servicios">Suscripciones y Servicios</option>
+                <option value="Imprevistos / Salud">Imprevistos / Salud</option>
+                <option value="Fondo / Meta">Fondo / Meta (Mudanza / Viaje)</option>
               </select>
             </div>
             <div class="field">
               <label>Monto ($ CLP)</label>
-              <input type="number" id="aporteMonto" placeholder="35000" />
+              <input type="number" id="aporteMonto" placeholder="50000" />
             </div>
             <div class="field">
               <label>Fecha Compra</label>
@@ -1539,14 +1544,14 @@
             </div>
             <div class="field">
               <label>Nota (opcional)</label>
-              <input type="text" id="aporteNota" placeholder="Ej: Pure Balance + sobres, pollo, arroz" />
+              <input type="text" id="aporteNota" placeholder="Ej: Transferencia a Mario, Pure Balance + sobres" />
             </div>
             <button class="btn-primary" onclick="agregarAporte()">Guardar Aporte</button>
           </div>
         </div>
 
         <div class="card">
-          <h3>Historial de Mis Aportes y Gastos Michi</h3>
+          <h3>Historial de Mis Aportes, Vehículo y Gastos Propios</h3>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1578,8 +1583,13 @@
                   <option value="Feria / Verduras">Casa: Feria / Verduras</option>
                   <option value="Carnes / Pollo">Casa: Carnes / Pollo</option>
                   <option value="Pan / Gas / Otros Casa">Casa: Pan / Gas / Otros</option>
-                  <option value="Gasto Michi (Susy)">Gasto Michi (Susy)</option>
-                  <option value="Gasto Personal">Gasto Personal</option>
+                  <option value="Gasto Michi (Susy)">Gasto Michi (Susy / Lana)</option>
+                  <option value="Vehículo / Opel Grandland">Vehículo / Opel Grandland</option>
+                  <option value="Propiedad Santiago">Propiedad Santiago (Cerro Navia)</option>
+                  <option value="Gasto Personal">Gasto Personal / Gustos</option>
+                  <option value="Suscripciones y Servicios">Suscripciones y Servicios</option>
+                  <option value="Imprevistos / Salud">Imprevistos / Salud</option>
+                  <option value="Fondo / Meta">Fondo / Meta (Mudanza / Viaje)</option>
                 </select>
               </div>
               <div class="field">
@@ -1857,10 +1867,10 @@
         <div class="card">
           <h3>
             <span>Acerca de Mis Cuentas & Préstamos</span>
-            <span class="badge">v3.2.0 · Desglose Ítem & Deudores</span>
+            <span class="badge">v3.3.0 · Vehículo & Categorías</span>
           </h3>
           <p style="font-size:0.9rem;line-height:1.6;color:var(--text-main);margin-top:0;">
-            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, desglose por ítem en boletas con aplicación automática de promociones, control del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), cartola de tarjeta de crédito con escáner OCR por lotes y préstamos con reparto dinámico y abonos parciales.
+            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, desglose por ítem en boletas con aplicación automática de promociones, control del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), cartola de tarjeta de crédito con escáner OCR por lotes, gastos propios categorizados (vehículo, propiedad, michis, salud, suscripciones y metas) y préstamos con reparto dinámico y abonos parciales.
           </p>
           <div class="stats-grid" style="margin-bottom:0;">
             <div class="stat-box">
@@ -1894,11 +1904,11 @@
             <div class="grid-form">
               <div class="field">
                 <label>Versión</label>
-                <input type="text" id="verNumeroInput" placeholder="Ej: v3.2.1" />
+                <input type="text" id="verNumeroInput" placeholder="Ej: v3.3.0" />
               </div>
               <div class="field">
                 <label>Título</label>
-                <input type="text" id="verTituloInput" placeholder="Ej: Exportación PDF de Resumen" />
+                <input type="text" id="verTituloInput" placeholder="Ej: Vehículo & Categorías" />
               </div>
               <div class="field">
                 <label>Tipo</label>
@@ -1961,7 +1971,12 @@
       "Carnes / Pollo",
       "Pan / Gas / Otros Casa",
       "Gasto Michi (Susy)",
-      "Gasto Personal"
+      "Vehículo / Opel Grandland",
+      "Propiedad Santiago",
+      "Gasto Personal",
+      "Suscripciones y Servicios",
+      "Imprevistos / Salud",
+      "Fondo / Meta"
     ];
 
     let state = {
@@ -2531,8 +2546,13 @@
 
     function normalizarCategoriaAporte(catRaw) {
       const low = String(catRaw || "").toLowerCase();
-      if (low.includes("michi") || low.includes("susy") || low.includes("gato")) return "Gasto Michi (Susy)";
-      if (low.includes("personal")) return "Gasto Personal";
+      if (low.includes("auto") || low.includes("veh") || low.includes("opel") || low.includes("grandland") || low.includes("mantenc") || low.includes("repuesto") || low.includes("wisecity") || low.includes("permiso")) return "Vehículo / Opel Grandland";
+      if (low.includes("propiedad") || low.includes("santiago") || low.includes("cerro navia") || low.includes("enel") || low.includes("aguas andinas")) return "Propiedad Santiago";
+      if (low.includes("michi") || low.includes("susy") || low.includes("gato") || low.includes("lana")) return "Gasto Michi (Susy)";
+      if (low.includes("suscrip") || low.includes("mundo") || low.includes("entel") || low.includes("internet") || low.includes("cloud")) return "Suscripciones y Servicios";
+      if (low.includes("salud") || low.includes("farmacia") || low.includes("imprevisto") || low.includes("médic") || low.includes("medic")) return "Imprevistos / Salud";
+      if (low.includes("fondo") || low.includes("meta") || low.includes("ahorro") || low.includes("mudanza") || low.includes("viaje") || low.includes("italia")) return "Fondo / Meta";
+      if (low.includes("personal") || low.includes("gusto")) return "Gasto Personal";
       if (low.includes("feria") || low.includes("verdur") || low.includes("fruta")) return "Feria / Verduras";
       if (low.includes("carne") || low.includes("pollo") || low.includes("cerdo")) return "Carnes / Pollo";
       if (low.includes("pan") || low.includes("gas")) return "Pan / Gas / Otros Casa";
@@ -2597,15 +2617,16 @@ Contexto real de la base de datos del usuario (César):
 
 Reglas de clasificación y desglose:
 1. **BOLETAS DE SUPERMERCADO / TIENDA (Lider, Jumbo, Santa Isabel, etc.):**
-   - **NUNCA resumas toda la boleta en un solo total.** Extrae **CADA PRODUCTO POR SEPARADO** con su precio neto final.
-   - **DESCUENTOS PROMOCIONALES:** Si debajo de un producto aparece un descuento negativo (ej. "RF Lleve N x $ -1.160"), **réstalo directamente al producto de arriba** para entregar su valor neto real. La suma de los ítems debe cuadrar con el TOTAL de la boleta.
-   - **GASTO MICHI (Comida/arena de gato, ALIM HUM, sobres):** Si hay varias líneas de alimento de gato en la misma boleta, agrúpalas en **UN SOLO ítem** llamado \`"Gasto Michi"\` (con los descuentos ya restados), con \`"destino": "boleta"\`, \`"subtipo": "César"\` (para que quede en Gastos Casa 100% César sin dividir), \`"ya_pagado": true\` y \`"ambiguo": false\`.
-   - **COMPRAS COMPARTIDAS DEL HOGAR** (bebidas, snacks, bolsas basura, juegos como UNO Flip, abarrotes generales): \`"destino": "boleta"\`, \`"subtipo": "Compartida"\`, \`"ya_pagado": true\` y \`"ambiguo": false\`.
-   - **ÍTEMS AMBIGUOS EN BOLETAS** (alcoholes como pisco/ramazzotti/cerveza, artículos personales o regalos): pon \`"ambiguo": true\` para resaltarlos en naranja en la vista previa (salvo que la nota del usuario ya aclare explícitamente de quién es; por ejemplo si dice "Pisco es de Javier", pon \`"destino": "prestamo"\`, \`"persona_nombre": "Javier"\`, \`"ambiguo": false\`).
+  - **NUNCA resumas toda la boleta en un solo total.** Extrae **CADA PRODUCTO POR SEPARADO** con su precio neto final.
+  - **DESCUENTOS PROMOCIONALES:** Si debajo de un producto aparece un descuento negativo (ej. "RF Lleve N x $ -1.160"), **réstalo directamente al producto de arriba** para entregar su valor neto real. La suma de los ítems debe cuadrar con el TOTAL de la boleta.
+  - **GASTO MICHI (Comida/arena de gato, ALIM HUM, sobres):** Si hay varias líneas de alimento de gato en la misma boleta, agrúpalas en **UN SOLO ítem** llamado \`"Gasto Michi"\` (con los descuentos ya restados), con \`"destino": "boleta"\`, \`"subtipo": "César"\` (para que quede en Gastos Casa 100% César sin dividir), \`"ya_pagado": true\` y \`"ambiguo": false\`.
+  - **COMPRAS COMPARTIDAS DEL HOGAR** (bebidas, snacks, bolsas basura, juegos como UNO Flip, abarrotes generales): \`"destino": "boleta"\`, \`"subtipo": "Compartida"\`, \`"ya_pagado": true\` y \`"ambiguo": false\`.
+  - **ÍTEMS AMBIGUOS EN BOLETAS** (alcoholes como pisco/ramazzotti/cerveza, artículos personales o regalos): pon \`"ambiguo": true\` para resaltarlos en naranja en la vista previa (salvo que la nota del usuario ya aclare explícitamente de quién es; por ejemplo si dice "Pisco es de Javier", pon \`"destino": "prestamo"\`, \`"persona_nombre": "Javier"\`, \`"ambiguo": false\`).
 2. **"ingreso"**: Liquidación de pensión BICE Vida (líquido a pagar y UF/bruto/descuentos en "nota") o transferencias recibidas de arriendo auto/propiedad.
 3. **"boleta" (servicios básicos)**: Luz Frontel, agua Aguas Araucanía, internet Mundo, gas, Servipag (\`"subtipo": "Compartida"\`, \`"ya_pagado": false\`).
 4. **"tarjeta"**: Movimientos de tarjeta de crédito personal (subtipo \`"cargo"\`, \`"nota_credito"\` o \`"abono"\`).
 5. **"prestamo" / "abono_prestamo"**: Transferencias enviadas a terceros o recibidas para pagar deudas.
+5b. **"aporte"**: Gastos personales o específicos de César que NO se dividen en Cuenta Hogar ni son préstamos: mantención/repuestos del auto Opel Grandland ("categoria": "Vehículo / Opel Grandland"), gastos de la casa en Santiago/Cerro Navia ("Propiedad Santiago"), salud/farmacia ("Imprevistos / Salud"), suscripciones propias ("Suscripciones y Servicios"), gustos ("Gasto Personal") o plata separada para metas ("Fondo / Meta").
 6. **"monto"**: Siempre número entero positivo en CLP sin puntos ni signos. Sin duplicados entre capturas traslapadas.`;
 
         parts.push({ text: prompt });
@@ -2781,7 +2802,7 @@ Reglas de clasificación y desglose:
             <select id="mvDest_${idx}" onchange="cambiarDestinoFilaMultiverso(${idx}, this.value)">
               <option value="boleta" ${item.destino === "boleta" ? "selected" : ""}>Cuenta Hogar</option>
               <option value="prestamo" ${item.destino === "prestamo" ? "selected" : ""}>Préstamo (Dar)</option>
-              <option value="aporte" ${item.destino === "aporte" ? "selected" : ""}>Mi Aporte / Susy</option>
+              <option value="aporte" ${item.destino === "aporte" ? "selected" : ""}>Gasto Propio / Vehículo / Aporte</option>
               <option value="tarjeta" ${item.destino === "tarjeta" ? "selected" : ""}>Tarjeta Crédito</option>
               <option value="ingreso" ${item.destino === "ingreso" ? "selected" : ""}>Ingreso</option>
               <option value="abono_prestamo" ${item.destino === "abono_prestamo" ? "selected" : ""}>Abono Préstamo</option>
@@ -2973,7 +2994,7 @@ Reglas de clasificación y desglose:
       if (loteIngresos.length) resumenGuardado.push(`${loteIngresos.length} ingreso(s)`);
       if (lotePrestamos.length) resumenGuardado.push(`${lotePrestamos.length} préstamo(s)`);
       if (abonosPorProcesar.length) resumenGuardado.push(`${abonosPorProcesar.length} abono(s)`);
-      if (loteAportes.length) resumenGuardado.push(`${loteAportes.length} aporte(s)`);
+      if (loteAportes.length) resumenGuardado.push(`${loteAportes.length} aporte(s)/propio(s)`);
 
       limpiarPreviewMultiverso();
       mostrarOk(`Multiverso guardado: ${resumenGuardado.join(", ")}.`);
@@ -2994,7 +3015,7 @@ Reglas de clasificación y desglose:
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v320-sync")
+        .channel("mis-cuentas-v330-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_personas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_detalle_persona" }, () => cargarDatosBD())
@@ -3424,22 +3445,37 @@ Reglas de clasificación y desglose:
         }
       });
 
-      // 3. Mis Aportes
+      // 3. Mis Aportes y Gastos Propios por Categoría
       let totalAportesCasa = 0;
       let totalMichi = 0;
       let totalPersonalAportes = 0;
 
       aportesFiltrados.forEach(a => {
         const monto = Math.abs(Number(a?.monto || 0));
-        const catRaw = String(a?.categoria || "").toLowerCase();
+        const catNorm = normalizarCategoriaAporte(a?.categoria);
         const detalle = `• ${escapeHTML(a.concepto || "Aporte")}: ${formatoCLP(monto)}`;
 
-        if (catRaw.includes("michi") || catRaw.includes("susy")) {
+        if (catNorm === "Gasto Michi (Susy)") {
           totalMichi += monto;
           sumarCat("Gasto Michi (Susy)", monto, detalle);
-        } else if (catRaw.includes("personal")) {
+        } else if (catNorm === "Vehículo / Opel Grandland") {
           totalPersonalAportes += monto;
-          sumarCat("Ferretería y Otros", monto, detalle);
+          sumarCat("Vehículo / Opel Grandland", monto, detalle);
+        } else if (catNorm === "Propiedad Santiago") {
+          totalPersonalAportes += monto;
+          sumarCat("Propiedad Santiago", monto, detalle);
+        } else if (catNorm === "Suscripciones y Servicios") {
+          totalPersonalAportes += monto;
+          sumarCat("Suscripciones y Servicios", monto, detalle);
+        } else if (catNorm === "Imprevistos / Salud") {
+          totalPersonalAportes += monto;
+          sumarCat("Imprevistos / Salud", monto, detalle);
+        } else if (catNorm === "Fondo / Meta") {
+          totalPersonalAportes += monto;
+          sumarCat("Fondo / Meta", monto, detalle);
+        } else if (catNorm === "Gasto Personal") {
+          totalPersonalAportes += monto;
+          sumarCat("Gasto Personal / Gustos", monto, detalle);
         } else {
           totalAportesCasa += monto;
           sumarCat("Aportes Víveres Casa", monto, detalle);
@@ -3958,13 +3994,13 @@ Extrae TODOS los ingresos netos/líquidos detectados en un único arreglo JSON p
 
 Reglas estrictas:
 1. Si es una liquidación de pensión (BICE Vida u otra):
-   - "monto" DEBE ser el **Líquido a Pagar** final (entero positivo en CLP).
-   - "categoria" debe ser "Pensión".
-   - En "nota" resume claramente: valor de la UF si aparece, monto bruto (22,37 UF), descuento de salud/Fonasa y cualquier otro descuento legal.
+  - "monto" DEBE ser el **Líquido a Pagar** final (entero positivo en CLP).
+  - "categoria" debe ser "Pensión".
+  - En "nota" resume claramente: valor de la UF si aparece, monto bruto (22,37 UF), descuento de salud/Fonasa y cualquier otro descuento legal.
 2. Si es un comprobante de transferencia recibida por arriendo de auto ($100.000 o múltiplo):
-   - "categoria": "Arriendo Vehículo", "concepto": "Arriendo Opel Grandland".
+  - "categoria": "Arriendo Vehículo", "concepto": "Arriendo Opel Grandland".
 3. Si es transferencia de arriendo de casa/propiedad en Santiago:
-   - "categoria": "Arriendo Propiedad", "concepto": "Arriendo Casa Cerro Navia".
+  - "categoria": "Arriendo Propiedad", "concepto": "Arriendo Casa Cerro Navia".
 4. "fecha": formato YYYY-MM-DD (si no aparece, usa "${hoyStr}").`;
 
         parts.push({ text: prompt });
@@ -4618,17 +4654,17 @@ Reglas estrictas:
 1. "monto": número entero positivo en pesos chilenos sin puntos ni signos.
 2. "fecha": formato YYYY-MM-DD (si no aparece el año en el encabezado, infiérelo del contexto o usa "${fechaDefecto.slice(0, 4)}").
 3. "tipo_movimiento":
-   - Usa "abono" si dice "Monto Cancelado", pago de tarjeta o abono al cupo.
-   - Usa "nota_credito" si dice "Nota De Credito" o devolución de compra.
-   - Usa "cargo" para todas las compras, suscripciones, comisiones e impuestos.
+  - Usa "abono" si dice "Monto Cancelado", pago de tarjeta o abono al cupo.
+  - Usa "nota_credito" si dice "Nota De Credito" o devolución de compra.
+  - Usa "cargo" para todas las compras, suscripciones, comisiones e impuestos.
 4. "categoria" debe ser EXACTAMENTE una de estas 7 opciones según el rubro real del comercio:
-   - "Auto, Seguros y Transporte" (incluye cuotas automotrices como Toku *Autofin, seguros como Club Del Seguro, bencineras como Copec/Shell y transporte como Bipaytemuco)
-   - "Suscripciones y Apps" (Disney+, Prime Video, Paramount+, CapCut, Google Play, YouTube)
-   - "Supermercado y Minimarket" (Lider, Jumbo, Santa Isabel, minimarkets, botillerías como Botellas Temuco)
-   - "Farmacia y Salud" (Cruz Verde, Salcobrand, Ahumada, centros médicos)
-   - "Telefonía e Internet" (Entel, Mundo, WOM, Movistar)
-   - "Comisiones e Impuestos" (Comisión Tc Fuera De Plan, Servicio Compra Internacional, IVA Uso Internacional)
-   - "Ferretería y Otros" (Constru-mart, Sodimac y otros comercios)
+  - "Auto, Seguros y Transporte" (incluye cuotas automotrices como Toku *Autofin, seguros como Club Del Seguro, bencineras como Copec/Shell y transporte como Bipaytemuco)
+  - "Suscripciones y Apps" (Disney+, Prime Video, Paramount+, CapCut, Google Play, YouTube)
+  - "Supermercado y Minimarket" (Lider, Jumbo, Santa Isabel, minimarkets, botillerías como Botellas Temuco)
+  - "Farmacia y Salud" (Cruz Verde, Salcobrand, Ahumada, centros médicos)
+  - "Telefonía e Internet" (Entel, Mundo, WOM, Movistar)
+  - "Comisiones e Impuestos" (Comisión Tc Fuera De Plan, Servicio Compra Internacional, IVA Uso Internacional)
+  - "Ferretería y Otros" (Constru-mart, Sodimac y otros comercios)
 5. Si un mismo movimiento aparece repetido entre dos capturas traslapadas, inclúyelo UNA sola vez.`;
 
         parts.push({ text: prompt });
@@ -4775,7 +4811,19 @@ Reglas estrictas:
        ============================================================ */
     function esCategoriaMichiOPersonal(categoria) {
       const low = String(categoria || "").toLowerCase();
-      return low.includes("michi") || low.includes("susy") || low.includes("personal");
+      return (
+        low.includes("michi") ||
+        low.includes("susy") ||
+        low.includes("personal") ||
+        low.includes("veh") ||
+        low.includes("opel") ||
+        low.includes("propiedad") ||
+        low.includes("suscrip") ||
+        low.includes("salud") ||
+        low.includes("imprevisto") ||
+        low.includes("fondo") ||
+        low.includes("meta")
+      );
     }
 
     function renderAportes() {
@@ -4803,7 +4851,7 @@ Reglas estrictas:
       document.getElementById("statAportesCasaSub").textContent = `${cantCasa} compras · Promedio semanal (÷ 4): ${formatoCLP(promSemanalCasa)}`;
 
       document.getElementById("statAportesMichi").textContent = formatoCLP(totalMichiPersonal);
-      document.getElementById("statAportesMichiSub").textContent = `${cantMichiPersonal} compras personales / Susy`;
+      document.getElementById("statAportesMichiSub").textContent = `${cantMichiPersonal} compras propias / vehículo / michis`;
 
       document.getElementById("statAportesTotal").textContent = formatoCLP(totalGeneral);
       document.getElementById("statAportesTotalSub").textContent = `${lista.length} registros totales (uso propio)`;
