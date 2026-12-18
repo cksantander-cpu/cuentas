@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v3.3.0</title>
+  <title>Mis Cuentas & Préstamos v4.0.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -453,6 +453,35 @@
       margin-bottom: 14px;
     }
 
+    /* v4.0.0: Grilla compacta 2x2 en celular para el Resumen Ejecutivo */
+    .stats-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid-2x2 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .stats-grid-2x2 .stat-box {
+        padding: 11px 10px;
+      }
+      .stats-grid-2x2 .stat-label {
+        font-size: 0.73rem;
+        margin-bottom: 4px;
+      }
+      .stats-grid-2x2 .stat-value {
+        font-size: 1.05rem;
+      }
+      .stats-grid-2x2 .stat-sub {
+        font-size: 0.69rem;
+        line-height: 1.3;
+      }
+    }
+
     .stat-box {
       background: var(--bg-input);
       border: 1px solid var(--border);
@@ -519,6 +548,80 @@
       gap: 12px;
     }
 
+    /* v4.0.0: Acordeón para categorías del Resumen */
+    .cat-accordion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    details.cat-accordion {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    details.cat-accordion[open] {
+      border-color: var(--accent);
+    }
+
+    details.cat-accordion summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      user-select: none;
+    }
+
+    details.cat-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .cat-acc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .cat-acc-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .cat-acc-arrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-left: 4px;
+      transition: transform 0.18s ease;
+    }
+
+    details.cat-accordion[open] .cat-acc-arrow {
+      transform: rotate(90deg);
+    }
+
+    .cat-acc-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .cat-acc-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
     .cat-card {
       background: var(--bg-input);
       border: 1px solid var(--border);
@@ -550,7 +653,7 @@
       background: rgba(255, 255, 255, 0.06);
       border-radius: 999px;
       overflow: hidden;
-      margin: 6px 0 8px;
+      margin: 2px 0;
     }
 
     [data-theme="light"] .consolidado-bar-wrap {
@@ -731,7 +834,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v3.3.0 · Vehículo & Categorías</span>
+        <span class="badge">v4.0.0 · Resumen Ejecutivo 2x2 & Acordeón</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -831,29 +934,30 @@
               <span class="badge" id="badgePeriodoConsolidado"></span>
             </div>
           </h3>
-          <div class="stats-grid">
+          <div class="stats-grid-2x2">
             <div class="stat-box">
-              <div class="stat-label">Mis Ingresos del Período</div>
+              <div class="stat-label">Ingresos del Mes</div>
               <div class="stat-value" style="color:var(--tc-blue);" id="statConsolidadoIngresos">$0</div>
-              <div class="stat-sub" id="statConsolidadoIngresosSub">Pensión + Arriendos registrados</div>
+              <div class="stat-sub" id="statConsolidadoIngresosSub">Pensión + Arriendos</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Total Real Gastado por César</div>
+              <div class="stat-label">Total Gastado</div>
               <div class="stat-value" style="color:var(--warning);" id="statConsolidadoTotal">$0</div>
-              <div class="stat-sub" id="statConsolidadoTotalSub">Hogar (tu parte) + Tarjeta + Aportes</div>
+              <div class="stat-sub" id="statConsolidadoTotalSub">Hogar + TC + Aportes</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Saldo Disponible / Ahorro Real</div>
+              <div class="stat-label">Saldo Disponible</div>
               <div class="stat-value" id="statConsolidadoSaldo">$0</div>
-              <div class="stat-sub" id="statConsolidadoSaldoSub">Ingresos menos egresos del mes</div>
+              <div class="stat-sub" id="statConsolidadoSaldoSub">Ingresos menos egresos</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Total por Cobrar a Deudores</div>
+              <div class="stat-label">Por Cobrar</div>
               <div class="stat-value" style="color:var(--warning);" id="statConsolidadoPorCobrar">$0</div>
-              <div class="stat-sub" id="statConsolidadoPorCobrarSub">Cuotas cuentas impagas + préstamos</div>
+              <div class="stat-sub" id="statConsolidadoPorCobrarSub">Cuotas + préstamos</div>
             </div>
           </div>
-          <div id="consolidadoCategoriasGrid" class="cat-grid"></div>
+          <p class="cat-acc-hint">Toca cualquier categoría para ver o esconder el detalle de sus ítems.</p>
+          <div id="consolidadoCategoriasGrid" class="cat-accordion-list"></div>
         </div>
 
         <!-- RESUMEN DE TODOS LOS DEUDORES HACIA CÉSAR -->
@@ -1867,10 +1971,10 @@
         <div class="card">
           <h3>
             <span>Acerca de Mis Cuentas & Préstamos</span>
-            <span class="badge">v3.3.0 · Vehículo & Categorías</span>
+            <span class="badge">v4.0.0 · Resumen Ejecutivo 2x2 & Acordeón</span>
           </h3>
           <p style="font-size:0.9rem;line-height:1.6;color:var(--text-main);margin-top:0;">
-            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, desglose por ítem en boletas con aplicación automática de promociones, control del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), cartola de tarjeta de crédito con escáner OCR por lotes, gastos propios categorizados (vehículo, propiedad, michis, salud, suscripciones y metas) y préstamos con reparto dinámico y abonos parciales.
+            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, desglose por ítem en boletas con aplicación automática de promociones, control del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), cartola de tarjeta de crédito con escáner OCR por lotes, resumen ejecutivo en formato 2x2 con tarjetas desplegables (acordeón), gastos propios categorizados (créditos, cuentas básicas, supermercado, vehículo, propiedad, michis, salud, suscripciones y metas) y préstamos con reparto dinámico y abonos parciales.
           </p>
           <div class="stats-grid" style="margin-bottom:0;">
             <div class="stat-box">
@@ -1904,11 +2008,11 @@
             <div class="grid-form">
               <div class="field">
                 <label>Versión</label>
-                <input type="text" id="verNumeroInput" placeholder="Ej: v3.3.0" />
+                <input type="text" id="verNumeroInput" placeholder="Ej: v4.0.1" />
               </div>
               <div class="field">
                 <label>Título</label>
-                <input type="text" id="verTituloInput" placeholder="Ej: Vehículo & Categorías" />
+                <input type="text" id="verTituloInput" placeholder="Ej: Mejora visual" />
               </div>
               <div class="field">
                 <label>Tipo</label>
@@ -2248,6 +2352,31 @@
       const raw = String(b?.estado_boleta || b?.estado || "pendiente").toLowerCase().trim();
       if (raw === "pagada" || raw === "pagada_por_cesar" || raw === "pagado") return "pagada";
       return raw;
+    }
+
+    /* ============================================================
+       v4.0.0: CLASIFICADOR INTELIGENTE PARA EL RESUMEN EJECUTIVO
+       ============================================================ */
+    function clasificarBoletaParaResumen(conceptoRaw) {
+      const low = String(conceptoRaw || "").toLowerCase().trim();
+
+      if (low.includes("michi") || low.includes("susy") || low.includes("whiskas") || low.includes("gato") || low.includes("lana") || low.includes("arena")) {
+        return "Gasto Michis (Unificado)";
+      }
+
+      if (low.includes("crédito") || low.includes("credito") || low.includes("cuota") || low.includes("bice") || low.includes("mercado pago") || low.includes("mercadopago") || low.includes("prestamo") || low.includes("préstamo") || low.includes("banco") || low.includes("hipotecario") || low.includes("autofin")) {
+        return "Créditos y Cuotas";
+      }
+
+      if (low.includes("agua") || low.includes("luz") || low.includes("frontel") || low.includes("saesa") || low.includes("cge") || low.includes("enel") || low.includes("internet") || low.includes("mundo") || low.includes("wom") || low.includes("movistar") || low.includes("vtr") || low.includes("claro") || low.includes("entel") || low.includes("servipag") || /\bgas\b/.test(low) && !low.includes("gas cola")) {
+        return "Cuentas Básicas";
+      }
+
+      if (low.includes("llave") || low.includes("ferreter") || low.includes("sodimac") || low.includes("constru") || low.includes("arreglo") || low.includes("mantenc") || low.includes("gasfiter") || low.includes("uno flip") || low.includes("juego") || low.includes("regalo")) {
+        return "Hogar / Mantención y Otros";
+      }
+
+      return "Supermercado y Comida Casa";
     }
 
     /* ============================================================
@@ -3015,7 +3144,7 @@ Reglas de clasificación y desglose:
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v330-sync")
+        .channel("mis-cuentas-v400-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_personas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_detalle_persona" }, () => cargarDatosBD())
@@ -3367,7 +3496,7 @@ Reglas de clasificación y desglose:
     }
 
     /* ============================================================
-       TAB 1: RESUMEN EJECUTIVO & DEUDORES HACIA CÉSAR
+       TAB 1: RESUMEN EJECUTIVO 2x2 & ACORDEÓN (v4.0.0)
        ============================================================ */
     function renderResumenYDeudores() {
       const boletasDelPeriodo = filtrarPorPeriodo(state.boletas, fechaBoleta);
@@ -3386,7 +3515,7 @@ Reglas de clasificación y desglose:
         if (etiqueta) mapaCategorias[cat].items.push(etiqueta);
       }
 
-      // 1. Parte propia de César en Cuentas del Período
+      // 1. Parte propia de César en Cuentas del Período (separada automáticamente)
       let totalHogarCesar = 0;
       boletasDelPeriodo.forEach(b => {
         const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
@@ -3418,12 +3547,8 @@ Reglas de clasificación y desglose:
 
         if (cuotaCesar > 0) {
           totalHogarCesar += cuotaCesar;
-          const esMichiCasa = nombre.toLowerCase().includes("michi") || nombre.toLowerCase().includes("susy");
-          sumarCat(
-            esMichiCasa ? "Gasto Michi (en Casa)" : "Hogar y Cuentas Básicas",
-            cuotaCesar,
-            `• ${escapeHTML(nombre)}: ${formatoCLP(cuotaCesar)}`
-          );
+          const catBoleta = clasificarBoletaParaResumen(nombre);
+          sumarCat(catBoleta, cuotaCesar, `• ${escapeHTML(nombre)}: ${formatoCLP(cuotaCesar)}`);
         }
       });
 
@@ -3445,7 +3570,7 @@ Reglas de clasificación y desglose:
         }
       });
 
-      // 3. Mis Aportes y Gastos Propios por Categoría
+      // 3. Mis Aportes y Gastos Propios por Categoría (unificando Michis y Víveres)
       let totalAportesCasa = 0;
       let totalMichi = 0;
       let totalPersonalAportes = 0;
@@ -3457,7 +3582,7 @@ Reglas de clasificación y desglose:
 
         if (catNorm === "Gasto Michi (Susy)") {
           totalMichi += monto;
-          sumarCat("Gasto Michi (Susy)", monto, detalle);
+          sumarCat("Gasto Michis (Unificado)", monto, detalle);
         } else if (catNorm === "Vehículo / Opel Grandland") {
           totalPersonalAportes += monto;
           sumarCat("Vehículo / Opel Grandland", monto, detalle);
@@ -3478,7 +3603,7 @@ Reglas de clasificación y desglose:
           sumarCat("Gasto Personal / Gustos", monto, detalle);
         } else {
           totalAportesCasa += monto;
-          sumarCat("Aportes Víveres Casa", monto, detalle);
+          sumarCat("Supermercado y Comida Casa", monto, detalle);
         }
       });
 
@@ -3552,20 +3677,18 @@ Reglas de clasificación y desglose:
       const totalGlobalPorCobrar = listaDeudores.reduce((acc, d) => acc + d.totalCuentas + d.totalPrestamos, 0);
 
       document.getElementById("statConsolidadoIngresos").textContent = formatoCLP(totalIngresosCesar);
-      document.getElementById("statConsolidadoIngresosSub").textContent = `${ingresosFiltrados.length} fuente(s) de ingreso`;
+      document.getElementById("statConsolidadoIngresosSub").textContent = `${ingresosFiltrados.length} fuente(s)`;
 
       document.getElementById("statConsolidadoTotal").textContent = formatoCLP(totalGeneralCesar);
-      document.getElementById("statConsolidadoTotalSub").textContent = `Hogar (${formatoCLP(totalHogarCesar)}) + TC (${formatoCLP(totalTarjetaCesar)}) + Aportes`;
+      document.getElementById("statConsolidadoTotalSub").textContent = `Hogar ${formatoCLP(totalHogarCesar)} · TC ${formatoCLP(totalTarjetaCesar)}`;
 
       const elSaldo = document.getElementById("statConsolidadoSaldo");
       elSaldo.textContent = formatoCLP(saldoDisponible);
       elSaldo.style.color = saldoDisponible >= 0 ? "var(--accent)" : "var(--danger)";
-      document.getElementById("statConsolidadoSaldoSub").textContent = saldoDisponible >= 0
-        ? "Balance positivo del período"
-        : "Egresos superan ingresos registrados";
+      document.getElementById("statConsolidadoSaldoSub").textContent = saldoDisponible >= 0 ? "Balance positivo" : "Egresos > ingresos";
 
       document.getElementById("statConsolidadoPorCobrar").textContent = formatoCLP(totalGlobalPorCobrar);
-      document.getElementById("statConsolidadoPorCobrarSub").textContent = `${listaDeudores.length} persona(s) con deuda hacia ti`;
+      document.getElementById("statConsolidadoPorCobrarSub").textContent = `${listaDeudores.length} persona(s) pendiente(s)`;
 
       const ordenadas = Object.entries(mapaCategorias)
         .filter(([, data]) => data.total !== 0)
@@ -3586,20 +3709,25 @@ Reglas de clasificación y desglose:
         ordenadas.forEach(([catNombre, data]) => {
           const pct = totalGeneralCesar > 0 ? Math.max(0, Math.round((data.total / totalGeneralCesar) * 100)) : 0;
           const esMichi = catNombre.toLowerCase().includes("michi");
-          const colorMonto = esMichi ? "var(--michi)" : "var(--accent)";
-          const card = document.createElement("div");
-          card.className = "cat-card";
-          card.innerHTML = `
-            <div class="cat-card-header">
-              <span>${escapeHTML(catNombre)} <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem;">(${pct}%)</span></span>
-              <span style="color:${colorMonto};">${formatoCLP(data.total)}</span>
-            </div>
-            <div class="consolidado-bar-wrap">
-              <div class="consolidado-bar-fill" style="width:${Math.min(100, pct)}%;background:${colorMonto};"></div>
-            </div>
-            <div class="cat-card-items">${data.items.join("<br/>")}</div>
+          const esCredito = catNombre.toLowerCase().includes("crédito");
+          const colorMonto = esMichi ? "var(--michi)" : esCredito ? "var(--warning)" : "var(--accent)";
+          const cantItems = data.items.length;
+
+          const details = document.createElement("details");
+          details.className = "cat-accordion";
+          details.innerHTML = `
+            <summary>
+              <div class="cat-acc-top">
+                <span>${escapeHTML(catNombre)} <span class="cat-acc-meta">(${pct}% · ${cantItems} ítem${cantItems === 1 ? "" : "s"})</span><span class="cat-acc-arrow">▶</span></span>
+                <span style="color:${colorMonto};white-space:nowrap;">${formatoCLP(data.total)}</span>
+              </div>
+              <div class="consolidado-bar-wrap">
+                <div class="consolidado-bar-fill" style="width:${Math.min(100, pct)}%;background:${colorMonto};"></div>
+              </div>
+            </summary>
+            <div class="cat-acc-body">${data.items.join("<br/>")}</div>
           `;
-          grid.appendChild(card);
+          grid.appendChild(details);
         });
       }
 
