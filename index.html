@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Cuentas & Préstamos v4.0.0</title>
+  <title>Mis Cuentas & Préstamos v4.1.0</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -834,7 +834,7 @@
       <div class="brand">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
         <h1>Mis Cuentas & Préstamos</h1>
-        <span class="badge">v4.0.0 · Resumen Ejecutivo 2x2 & Acordeón</span>
+        <span class="badge">v4.1.0 · Caja Real & Saldo de Cierre</span>
       </div>
       <div class="header-controls">
         <input type="month" id="filtroMes" onchange="renderTodo()" />
@@ -954,6 +954,29 @@
               <div class="stat-label">Por Cobrar</div>
               <div class="stat-value" style="color:var(--warning);" id="statConsolidadoPorCobrar">$0</div>
               <div class="stat-sub" id="statConsolidadoPorCobrarSub">Cuotas + préstamos</div>
+            </div>
+          </div>
+          <!-- v4.1.0: Caja Real Hoy y Saldo de Cierre desde v_mis_cuentas_caja_real -->
+          <div class="stats-grid-2x2" style="margin-top:8px;">
+            <div class="stat-box" style="border-color:var(--accent);">
+              <div class="stat-label">Caja Real Hoy</div>
+              <div class="stat-value" id="statCajaRealHoy">$0</div>
+              <div class="stat-sub" id="statCajaRealHoySub">Ingresos recibidos menos salidas reales</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Ingresos Reales</div>
+              <div class="stat-value" style="color:var(--tc-blue);" id="statIngresosRealesResumen">$0</div>
+              <div class="stat-sub" id="statPorRecibirResumen">Por recibir: $0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Salidas Reales</div>
+              <div class="stat-value" style="color:var(--warning);" id="statSalidasRealesResumen">$0</div>
+              <div class="stat-sub" id="statSalidasRealesSub">Boletas + aportes + préstamos</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Saldo de Cierre</div>
+              <div class="stat-value" id="statSaldoCierre">$0</div>
+              <div class="stat-sub" id="statSaldoCierreSub">Proyectado fin de mes (antes TC)</div>
             </div>
           </div>
           <p class="cat-acc-hint">Toca cualquier categoría para ver o esconder el detalle de sus ítems.</p>
@@ -1114,9 +1137,9 @@
                 <tr>
                   <th>Concepto</th>
                   <th>Categoría</th>
-                  <th>Fecha</th>
-                  <th>Desglose / Nota</th>
-                  <th>Monto Líquido</th>
+                  <th>Fecha Est.</th>
+                  <th>Estado / Real</th>
+                  <th>Esperado / Recibido</th>
                   <th>Acción</th>
                 </tr>
               </thead>
@@ -1152,6 +1175,20 @@
               <div class="field">
                 <label>Nota</label>
                 <input type="text" id="editIngresoNota" />
+              </div>
+              <div class="field">
+                <label>Monto Recibido Real ($ CLP)</label>
+                <input type="number" id="editIngresoMontoRecibido" />
+              </div>
+              <div class="field">
+                <label>Fecha Recepción Real</label>
+                <input type="date" id="editIngresoFechaRecepcion" />
+              </div>
+              <div class="field">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-main);">
+                  <input type="checkbox" id="editIngresoRecibido" />
+                  ¿Ya recibido completo?
+                </label>
               </div>
             </div>
             <div style="margin-top:12px;display:flex;gap:10px;">
@@ -1971,10 +2008,10 @@
         <div class="card">
           <h3>
             <span>Acerca de Mis Cuentas & Préstamos</span>
-            <span class="badge">v4.0.0 · Resumen Ejecutivo 2x2 & Acordeón</span>
+            <span class="badge">v4.1.0 · Caja Real & Saldo de Cierre</span>
           </h3>
           <p style="font-size:0.9rem;line-height:1.6;color:var(--text-main);margin-top:0;">
-            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, desglose por ítem en boletas con aplicación automática de promociones, control del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes), cartola de tarjeta de crédito con escáner OCR por lotes, resumen ejecutivo en formato 2x2 con tarjetas desplegables (acordeón), gastos propios categorizados (créditos, cuentas básicas, supermercado, vehículo, propiedad, michis, salud, suscripciones y metas) y préstamos con reparto dinámico y abonos parciales.
+            Sistema personal y familiar de control financiero desarrollado a medida para la gestión de cuentas compartidas del hogar con seguimiento individual de pagos por persona, desglose por ítem en boletas con aplicación automática de promociones, control del ciclo de ingresos (jueves semanal, quincena en UF y fin de mes) con confirmación de recepción real, vista de Caja Real Hoy y Saldo de Cierre proyectado, cartola de tarjeta de crédito con escáner OCR por lotes, resumen ejecutivo en formato 2x2 con tarjetas desplegables (acordeón), gastos propios categorizados (créditos, cuentas básicas, supermercado, vehículo, propiedad, michis, salud, suscripciones y metas) y préstamos con reparto dinámico y abonos parciales.
           </p>
           <div class="stats-grid" style="margin-bottom:0;">
             <div class="stat-box">
@@ -2008,7 +2045,7 @@
             <div class="grid-form">
               <div class="field">
                 <label>Versión</label>
-                <input type="text" id="verNumeroInput" placeholder="Ej: v4.0.1" />
+                <input type="text" id="verNumeroInput" placeholder="Ej: v4.1.1" />
               </div>
               <div class="field">
                 <label>Título</label>
@@ -2092,6 +2129,7 @@
       aportes: [],
       tarjeta: [],
       ingresos: [],
+      cajaReal: [],
       versiones: [],
       config: {
         id: 1,
@@ -3144,7 +3182,7 @@ Reglas de clasificación y desglose:
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
-        .channel("mis-cuentas-v400-sync")
+        .channel("mis-cuentas-v410-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_personas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_boletas" }, () => cargarDatosBD())
         .on("postgres_changes", { event: "*", schema: "public", table: "mis_cuentas_detalle_persona" }, () => cargarDatosBD())
@@ -3167,6 +3205,7 @@ Reglas de clasificación y desglose:
         resAportes,
         resTarjeta,
         resIngresos,
+        resCajaReal,
         resVersiones
       ] = await Promise.all([
         db.from("mis_cuentas_personas").select("*").order("solo_prestamos", { ascending: true }).order("id", { ascending: true }),
@@ -3177,6 +3216,7 @@ Reglas de clasificación y desglose:
         db.from("mis_cuentas_aportes").select("*"),
         db.from("mis_cuentas_tarjeta").select("*"),
         db.from("mis_cuentas_ingresos").select("*"),
+        db.from("v_mis_cuentas_caja_real").select("*"),
         db.from("mis_cuentas_versiones").select("*").order("fecha", { ascending: false }).order("id", { ascending: false })
       ]);
 
@@ -3210,6 +3250,13 @@ Reglas de clasificación y desglose:
         state.ingresos = [];
       } else {
         state.ingresos = ordenarDesc(resIngresos.data || [], fechaIngreso);
+      }
+
+      if (resCajaReal.error) {
+        console.warn("Vista caja real error:", resCajaReal.error.message);
+        state.cajaReal = [];
+      } else {
+        state.cajaReal = resCajaReal.data || [];
       }
 
       if (resVersiones.error) {
@@ -3496,7 +3543,7 @@ Reglas de clasificación y desglose:
     }
 
     /* ============================================================
-       TAB 1: RESUMEN EJECUTIVO 2x2 & ACORDEÓN (v4.0.0)
+       TAB 1: RESUMEN EJECUTIVO 2x2 & ACORDEÓN (v4.1.0)
        ============================================================ */
     function renderResumenYDeudores() {
       const boletasDelPeriodo = filtrarPorPeriodo(state.boletas, fechaBoleta);
@@ -3689,6 +3736,34 @@ Reglas de clasificación y desglose:
 
       document.getElementById("statConsolidadoPorCobrar").textContent = formatoCLP(totalGlobalPorCobrar);
       document.getElementById("statConsolidadoPorCobrarSub").textContent = `${listaDeudores.length} persona(s) pendiente(s)`;
+
+      // v4.1.0: Caja Real Hoy y Saldo de Cierre desde v_mis_cuentas_caja_real
+      const mesSel = document.getElementById("filtroMes").value || "";
+      const filaCaja = state.cajaReal.find(c => String(c.periodo_mes || "").slice(0, 7) === mesSel);
+      const cajaRealHoy = Number(filaCaja?.caja_real_hoy || 0);
+      const ingReales = Number(filaCaja?.ingresos_reales || 0);
+      const ingPorRecibir = Number(filaCaja?.ingresos_por_recibir || 0);
+      const bolPagCesar = Number(filaCaja?.boletas_pagadas_cesar || 0);
+      const apReales = Number(filaCaja?.aportes_reales || 0);
+      const prestAct = Number(filaCaja?.prestamos_activos_mes || 0);
+      const salidasReales = bolPagCesar + apReales + prestAct;
+      const saldoCierre = Number(filaCaja?.saldo_cierre_proyectado || 0);
+
+      const elCajaHoy = document.getElementById("statCajaRealHoy");
+      elCajaHoy.textContent = formatoCLP(cajaRealHoy);
+      elCajaHoy.style.color = cajaRealHoy >= 0 ? "var(--accent)" : "var(--danger)";
+      document.getElementById("statCajaRealHoySub").textContent = filaCaja ? "Según v_mis_cuentas_caja_real" : "Sin datos para este mes";
+
+      document.getElementById("statIngresosRealesResumen").textContent = formatoCLP(ingReales);
+      document.getElementById("statPorRecibirResumen").textContent = `Por recibir: ${formatoCLP(ingPorRecibir)}`;
+
+      document.getElementById("statSalidasRealesResumen").textContent = formatoCLP(salidasReales);
+      document.getElementById("statSalidasRealesSub").textContent = `Bol ${formatoCLP(bolPagCesar)} · Ap ${formatoCLP(apReales)} · Pr ${formatoCLP(prestAct)}`;
+
+      const elCierre = document.getElementById("statSaldoCierre");
+      elCierre.textContent = formatoCLP(saldoCierre);
+      elCierre.style.color = saldoCierre >= 0 ? "var(--accent)" : "var(--danger)";
+      document.getElementById("statSaldoCierreSub").textContent = "Proyectado fin de mes (antes TC)";
 
       const ordenadas = Object.entries(mapaCategorias)
         .filter(([, data]) => data.total !== 0)
@@ -4069,14 +4144,32 @@ Reglas de clasificación y desglose:
 
       lista.forEach(i => {
         const fMostrar = fechaIngreso(i);
+        const esperado = Math.abs(Number(i.monto || 0));
+        const recibidoMonto = Math.max(0, Number(i.monto_recibido || 0));
+        const estaRecibido = Boolean(i.recibido) || (recibidoMonto >= esperado && esperado > 0);
+        const esParcial = !estaRecibido && recibidoMonto > 0;
+        const badgeEstado = estaRecibido
+          ? `<span class="status-pill status-pagada">Recibido</span>`
+          : esParcial
+            ? `<span class="status-pill status-pendiente">Parcial</span>`
+            : `<span class="status-pill status-pendiente">Pendiente</span>`;
+        const fReal = i.fecha_recepcion ? ` (${String(i.fecha_recepcion).slice(0, 10)})` : "";
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${escapeHTML(i.concepto || "-")}</td>
+          <td>
+            <div style="font-weight:600;">${escapeHTML(i.concepto || "-")}</div>
+            <div style="color:var(--text-muted);font-size:0.79rem;">${escapeHTML(i.nota || "")}</div>
+          </td>
           <td><span class="badge-tc">${escapeHTML(i.categoria || "Ingreso")}</span></td>
           <td>${fMostrar ? escapeHTML(String(fMostrar).slice(0, 10)) : "-"}</td>
-          <td style="color:var(--text-muted);font-size:0.83rem;">${escapeHTML(i.nota || "-")}</td>
-          <td style="font-weight:700;color:var(--tc-blue);">${formatoCLP(i.monto)}</td>
+          <td>${badgeEstado}<div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;">${fReal}</div></td>
+          <td>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Esp: ${formatoCLP(esperado)}</div>
+            <div style="font-weight:700;color:${recibidoMonto > 0 ? "var(--accent)" : "var(--text-muted)"};">Real: ${formatoCLP(recibidoMonto)}</div>
+          </td>
           <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${!estaRecibido ? `<button class="btn-sm btn-primary" onclick="confirmarIngresoRapido(${i.id})">Confirmar</button>` : ""}
             <button class="btn-sm" onclick="abrirEdicionIngreso(${i.id})">Editar</button>
             <button class="btn-sm btn-danger" onclick="eliminarIngreso(${i.id})">X</button>
           </td>
@@ -4352,6 +4445,9 @@ Reglas estrictas:
       document.getElementById("editIngresoMonto").value = Number(i.monto || 0);
       document.getElementById("editIngresoFecha").value = String(fechaIngreso(i)).slice(0, 10) || document.getElementById("ingresoFecha").value;
       document.getElementById("editIngresoNota").value = i.nota || "";
+      document.getElementById("editIngresoMontoRecibido").value = Number(i.monto_recibido || 0);
+      document.getElementById("editIngresoFechaRecepcion").value = i.fecha_recepcion ? String(i.fecha_recepcion).slice(0, 10) : "";
+      document.getElementById("editIngresoRecibido").checked = Boolean(i.recibido);
       document.getElementById("editIngresoPanel").style.display = "block";
     }
 
@@ -4366,6 +4462,9 @@ Reglas estrictas:
       const monto = Math.abs(Number(document.getElementById("editIngresoMonto").value));
       const fecha = document.getElementById("editIngresoFecha").value;
       const nota = document.getElementById("editIngresoNota").value.trim();
+      const montoRecibido = Math.max(0, Math.round(Number(document.getElementById("editIngresoMontoRecibido").value || 0)));
+      const fechaRecepcion = document.getElementById("editIngresoFechaRecepcion").value || null;
+      const recibido = Boolean(document.getElementById("editIngresoRecibido").checked);
 
       if (!concepto || !monto || !fecha) {
         mostrarError("Completa concepto, monto y fecha para guardar.");
@@ -4380,7 +4479,10 @@ Reglas estrictas:
           monto,
           fecha,
           periodo_mes: `${fecha.slice(0, 7)}-01`,
-          nota: nota || null
+          nota: nota || null,
+          monto_recibido: montoRecibido,
+          fecha_recepcion: fechaRecepcion,
+          recibido
         })
         .eq("id", id);
 
@@ -4391,6 +4493,27 @@ Reglas estrictas:
 
       cerrarEdicionIngreso();
       mostrarOk("Ingreso actualizado.");
+      await cargarDatosBD();
+    }
+
+    async function confirmarIngresoRapido(id) {
+      const i = state.ingresos.find(item => Number(item.id) === Number(id));
+      if (!i) return;
+      const hoyStr = new Date().toISOString().slice(0, 10);
+      const { error } = await db
+        .from("mis_cuentas_ingresos")
+        .update({
+          recibido: true,
+          monto_recibido: Math.abs(Number(i.monto || 0)),
+          fecha_recepcion: hoyStr
+        })
+        .eq("id", id);
+
+      if (error) {
+        mostrarError("Error confirmando ingreso: " + error.message);
+        return;
+      }
+      mostrarOk(`"${i.concepto}" marcado como recibido (${formatoCLP(i.monto)}).`);
       await cargarDatosBD();
     }
 
