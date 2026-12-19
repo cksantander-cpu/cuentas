@@ -39,7 +39,7 @@
       --watermark-opacity: 0.05;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
@@ -453,7 +453,6 @@
       margin-bottom: 14px;
     }
 
-    /* v4.0.0: Grilla compacta 2x2 en celular para el Resumen Ejecutivo */
     .stats-grid-2x2 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -548,7 +547,6 @@
       gap: 12px;
     }
 
-    /* v4.0.0: Acordeón para categorías del Resumen */
     .cat-accordion-list {
       display: flex;
       flex-direction: column;
@@ -943,12 +941,12 @@
             <div class="stat-box">
               <div class="stat-label">Total Gastado</div>
               <div class="stat-value" style="color:var(--warning);" id="statConsolidadoTotal">$0</div>
-              <div class="stat-sub" id="statConsolidadoTotalSub">Hogar + TC + Aportes</div>
+              <div class="stat-sub" id="statConsolidadoTotalSub">Hogar + Ap + TC</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Saldo Disponible</div>
               <div class="stat-value" id="statConsolidadoSaldo">$0</div>
-              <div class="stat-sub" id="statConsolidadoSaldoSub">Ingresos menos egresos</div>
+              <div class="stat-sub" id="statConsolidadoSaldoSub">Teórico: Ingresos − Gastos (sin préstamos)</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Por Cobrar</div>
@@ -1199,7 +1197,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: CUENTAS (GESTIÓN COMPLETA: ESCÁNER + INGRESO + PENDIENTES + CUOTAS POR PERSONA + HISTÓRICO) -->
+      <!-- TAB 3: CUENTAS -->
       <section id="tabCuentas" class="section">
         <div class="card">
           <h3>Escáner Inteligente Masivo con Gemini IA</h3>
@@ -1296,7 +1294,6 @@
           </div>
         </div>
 
-        <!-- TABLA 1: CUENTAS PENDIENTES A LA EMPRESA -->
         <div class="card">
           <h3>
             <span>Cuentas Pendientes de Pago a la Empresa</span>
@@ -1386,7 +1383,6 @@
           </div>
         </div>
 
-        <!-- TABLA 2: CUENTAS PAGADAS A LA EMPRESA (CON CONTROL DE DEUDORES PENDIENTES) -->
         <div class="card">
           <h3>
             <span>Cuentas Pagadas a la Empresa / Caja (Histórico y Cuotas por Cobrar)</span>
@@ -2392,9 +2388,6 @@
       return raw;
     }
 
-    /* ============================================================
-       v4.0.0: CLASIFICADOR INTELIGENTE PARA EL RESUMEN EJECUTIVO
-       ============================================================ */
     function clasificarBoletaParaResumen(conceptoRaw) {
       const low = String(conceptoRaw || "").toLowerCase().trim();
 
@@ -2417,9 +2410,6 @@
       return "Supermercado y Comida Casa";
     }
 
-    /* ============================================================
-       SINCRONIZACIÓN DE CUOTAS INDIVIDUALES EN mis_cuentas_detalle_persona
-       ============================================================ */
     async function asegurarPersonaIdPorNombre(nombreRaw) {
       const nombreLimpio = String(nombreRaw || "").trim();
       if (!nombreLimpio) return null;
@@ -2573,9 +2563,6 @@
       await cargarDatosBD();
     }
 
-    /* ============================================================
-       LOGIN Y CONFIGURACIÓN SEGURA VIA RPC POSTGRESQL
-       ============================================================ */
     async function verificarPin() {
       const ingresado = document.getElementById("pinInput").value.trim();
       if (!ingresado) return;
@@ -2680,9 +2667,6 @@
       document.getElementById(btn.dataset.tab).classList.add("active");
     }
 
-    /* ============================================================
-       ASISTENTE IA DEL MULTIVERSO (ÍTEM POR ÍTEM + CLASIFICACIÓN)
-       ============================================================ */
     function toggleCuerpoMultiverso() {
       const cuerpo = document.getElementById("cuerpoMultiverso");
       const btn = document.getElementById("btnToggleMultiverso");
@@ -3176,9 +3160,6 @@ Reglas de clasificación y desglose:
       document.getElementById("mvTextoLibre").value = "";
     }
 
-    /* ============================================================
-       SINCRONIZACIÓN REALTIME & CARGA DE TABLAS POSTGRESQL
-       ============================================================ */
     function suscribirCambiosTiempoReal() {
       if (realtimeChannel || typeof db.channel !== "function") return;
       realtimeChannel = db
@@ -3371,9 +3352,6 @@ Reglas de clasificación y desglose:
       renderAcercaDe();
     }
 
-    /* ============================================================
-       EDICIÓN Y REPARTO DE CUENTAS (BOLETAS)
-       ============================================================ */
     function toggleMontoFijoManual() {
       const val = document.getElementById("cuentaResponsable").value;
       const esFijo = val === "Fijo + Reparto";
@@ -3542,9 +3520,6 @@ Reglas de clasificación y desglose:
       return [...(lista || [])].sort((a, b) => String(fnFecha(b)).localeCompare(String(fnFecha(a))));
     }
 
-    /* ============================================================
-       TAB 1: RESUMEN EJECUTIVO 2x2 & ACORDEÓN (v4.1.0)
-       ============================================================ */
     function renderResumenYDeudores() {
       const boletasDelPeriodo = filtrarPorPeriodo(state.boletas, fechaBoleta);
       const tarjetaFiltrada = filtrarPorPeriodo(state.tarjeta, fechaTarjeta);
@@ -3562,7 +3537,6 @@ Reglas de clasificación y desglose:
         if (etiqueta) mapaCategorias[cat].items.push(etiqueta);
       }
 
-      // 1. Parte propia de César en Cuentas del Período (separada automáticamente)
       let totalHogarCesar = 0;
       boletasDelPeriodo.forEach(b => {
         const tipo = String(b?.tipo_reparto || "").toLowerCase().trim();
@@ -3599,7 +3573,6 @@ Reglas de clasificación y desglose:
         }
       });
 
-      // 2. Tarjeta de Crédito
       let totalTarjetaCesar = 0;
       tarjetaFiltrada.forEach(t => {
         const tipo = String(t?.tipo_movimiento || "cargo").toLowerCase();
@@ -3617,7 +3590,6 @@ Reglas de clasificación y desglose:
         }
       });
 
-      // 3. Mis Aportes y Gastos Propios por Categoría (unificando Michis y Víveres)
       let totalAportesCasa = 0;
       let totalMichi = 0;
       let totalPersonalAportes = 0;
@@ -3654,10 +3626,10 @@ Reglas de clasificación y desglose:
         }
       });
 
-      const totalGeneralCesar = totalHogarCesar + totalTarjetaCesar + totalAportesCasa + totalMichi + totalPersonalAportes;
+      const totalAportesCesar = totalAportesCasa + totalMichi + totalPersonalAportes;
+      const totalGeneralCesar = totalHogarCesar + totalTarjetaCesar + totalAportesCesar;
       const saldoDisponible = totalIngresosCesar - totalGeneralCesar;
 
-      // 4. Cálculo Unificado de Deudores hacia César (Cuotas impagas en mis_cuentas_detalle_persona + Préstamos activos)
       const mapaDeudores = new Map();
 
       function asegurarDeudor(personaId, nombreFallback) {
@@ -3678,7 +3650,6 @@ Reglas de clasificación y desglose:
         return mapaDeudores.get(pid);
       }
 
-      // Cuotas impagas por persona en mis_cuentas_detalle_persona (excluyendo a César)
       const boletasMap = new Map(state.boletas.map(b => [Number(b.id), b]));
       state.detallePersonas.forEach(d => {
         const pagado = Boolean(d.pagado) || String(d.estado_transferencia || "").toLowerCase() === "pagado";
@@ -3701,7 +3672,6 @@ Reglas de clasificación y desglose:
         deudor.detalles.push(`Cuenta ${conceptoBoleta(boletaPadre)}${estEmpresa} (${formatoCLP(montoCuota)})`);
       });
 
-      // Préstamos activos con saldo > 0 (excluyendo a César)
       state.prestamos.forEach(p => {
         const estP = String(p.estado || "activo").toLowerCase();
         if (estP === "saldado" || estP === "pagado") return;
@@ -3727,17 +3697,16 @@ Reglas de clasificación y desglose:
       document.getElementById("statConsolidadoIngresosSub").textContent = `${ingresosFiltrados.length} fuente(s)`;
 
       document.getElementById("statConsolidadoTotal").textContent = formatoCLP(totalGeneralCesar);
-      document.getElementById("statConsolidadoTotalSub").textContent = `Hogar ${formatoCLP(totalHogarCesar)} · TC ${formatoCLP(totalTarjetaCesar)}`;
+      document.getElementById("statConsolidadoTotalSub").textContent = `Hogar ${formatoCLP(totalHogarCesar)} · Ap ${formatoCLP(totalAportesCesar)} · TC ${formatoCLP(totalTarjetaCesar)}`;
 
       const elSaldo = document.getElementById("statConsolidadoSaldo");
       elSaldo.textContent = formatoCLP(saldoDisponible);
       elSaldo.style.color = saldoDisponible >= 0 ? "var(--accent)" : "var(--danger)";
-      document.getElementById("statConsolidadoSaldoSub").textContent = saldoDisponible >= 0 ? "Balance positivo" : "Egresos > ingresos";
+      document.getElementById("statConsolidadoSaldoSub").textContent = "Teórico: Ingresos − Gastos (sin préstamos)";
 
       document.getElementById("statConsolidadoPorCobrar").textContent = formatoCLP(totalGlobalPorCobrar);
       document.getElementById("statConsolidadoPorCobrarSub").textContent = `${listaDeudores.length} persona(s) pendiente(s)`;
 
-      // v4.1.0: Caja Real Hoy y Saldo de Cierre desde v_mis_cuentas_caja_real
       const mesSel = document.getElementById("filtroMes").value || "";
       const filaCaja = state.cajaReal.find(c => String(c.periodo_mes || "").slice(0, 7) === mesSel);
       const cajaRealHoy = Number(filaCaja?.caja_real_hoy || 0);
@@ -3806,7 +3775,6 @@ Reglas de clasificación y desglose:
         });
       }
 
-      // Render Tarjetas de Deudores en Resumen
       document.getElementById("badgePeriodo").textContent = `${listaDeudores.length} deudor(es)`;
       const contDeudores = document.getElementById("resumenDeudoresContainer");
       contDeudores.innerHTML = "";
@@ -3862,9 +3830,6 @@ Reglas de clasificación y desglose:
       mostrarOk("Resumen consolidado copiado.");
     }
 
-    /* ============================================================
-       TAB 3: CUENTAS (PENDIENTES EMPRESA + CUOTAS POR PERSONA + HISTÓRICO)
-       ============================================================ */
     function renderChipsCuotasBoleta(boletaId) {
       const detalles = state.detallePersonas.filter(d => Number(d.cuenta_id) === Number(boletaId));
       if (detalles.length === 0) {
@@ -3890,9 +3855,7 @@ Reglas de clasificación y desglose:
     function renderCuentas() {
       const boletasDelPeriodo = filtrarPorPeriodo(state.boletas, fechaBoleta);
 
-      // Todas las cuentas pendientes de pago a la empresa (incluyendo arrastres impagos)
       const pendientesEmpresa = state.boletas.filter(b => estadoBoleta(b) !== "pagada");
-      // Cuentas pagadas a la empresa según el filtro de período
       const pagadasEmpresa = boletasDelPeriodo.filter(b => estadoBoleta(b) === "pagada");
 
       document.getElementById("badgeCuentasPendientesCount").textContent = `${pendientesEmpresa.length} pendiente(s)`;
@@ -4055,9 +4018,6 @@ Reglas de clasificación y desglose:
       else await cargarDatosBD();
     }
 
-    /* ============================================================
-       MÓDULO INGRESOS MENSUALES
-       ============================================================ */
     function renderIngresos() {
       const mesSel = document.getElementById("filtroMes").value || new Date().toISOString().slice(0, 7);
       const juevesMes = contarJuevesDelMes(mesSel);
@@ -4524,9 +4484,6 @@ Reglas estrictas:
       else await cargarDatosBD();
     }
 
-    /* ============================================================
-       MÓDULO TARJETA DE CRÉDITO PERSONAL
-       ============================================================ */
     function normalizarCategoriaTc(catRaw) {
       const low = String(catRaw || "").toLowerCase();
       if (low.includes("auto") || low.includes("seguro") || low.includes("bencina") || low.includes("transporte") || low.includes("autofin") || low.includes("copec")) {
@@ -5057,9 +5014,6 @@ Reglas estrictas:
       document.getElementById("tcScanFiles").value = "";
     }
 
-    /* ============================================================
-       MÓDULO MIS APORTES
-       ============================================================ */
     function esCategoriaMichiOPersonal(categoria) {
       const low = String(categoria || "").toLowerCase();
       return (
@@ -5233,9 +5187,6 @@ Reglas estrictas:
       mostrarOk(`Resumen de ${persona} copiado al portapapeles.`);
     }
 
-    /* ============================================================
-       MÓDULO PRÉSTAMOS (ACTIVOS SIEMPRE VISIBLES + REPARTO DINÁMICO)
-       ============================================================ */
     function fechaPrestamo(p) {
       return p?.fecha_entrega || p?.fecha_cobro || p?.periodo_mes || p?.creado_en || "";
     }
@@ -5703,9 +5654,6 @@ Reglas estrictas:
       else await cargarDatosBD();
     }
 
-    /* ============================================================
-       MÓDULO ACERCA DE & VERSIONES (POSTGRESQL)
-       ============================================================ */
     function toggleFormNuevaVersion() {
       const box = document.getElementById("formNuevaVersionBox");
       box.style.display = box.style.display === "none" ? "block" : "none";
@@ -5783,9 +5731,6 @@ Reglas estrictas:
       });
     }
 
-    /* ============================================================
-       ESCÁNER MASIVO DE BOLETAS (GEMINI 3.5 FLASH-LITE + FALLBACK)
-       ============================================================ */
     function archivoABase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
